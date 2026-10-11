@@ -1,7 +1,4 @@
-import { GoogleGenAI } from "@google/genai";
-
 export default async function handler(req: any, res: any) {
-  // CORS
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET,POST,OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
@@ -15,13 +12,24 @@ export default async function handler(req: any, res: any) {
   }
 
   try {
-    const { bookTitle, author, queryType, userQuery } = req.body || {};
+    let body = req.body;
+    if (typeof body === 'string') {
+      try {
+        body = JSON.parse(body);
+      } catch (e) {
+        // use raw
+      }
+    }
+
+    const { bookTitle, author, queryType, userQuery } = body || {};
 
     if (!bookTitle) {
       return res.status(400).json({ error: 'Book title is required' });
     }
 
-    const apiKey = process.env.GEMINI_API_KEY;
+    const rawKey = process.env.GEMINI_API_KEY || '';
+    const apiKey = rawKey.replace(/^["']|["']$/g, '').trim();
+
     if (!apiKey) {
       return res.status(503).json({
         error: 'Gemini API Key is not configured on Vercel.',
@@ -32,15 +40,6 @@ export default async function handler(req: any, res: any) {
         fallback: true
       });
     }
-
-    const ai = new GoogleGenAI({
-      apiKey,
-      httpOptions: {
-        headers: {
-          'User-Agent': 'aistudio-build',
-        },
-      },
-    });
 
     const isCoding = queryType === 'coding_tutor' || bookTitle === 'Coding Tutorial';
     let prompt = '';
@@ -70,19 +69,40 @@ Provide a brilliant, engaging, analytical response that encourages creative crit
       systemInstruction = 'You are The Obsidian Oracle, a dark academia literary mentor for creative, analytical teenagers.';
     }
 
-    const modelsToTry = ['gemini-3.6-flash', 'gemini-2.5-flash', 'gemini-1.5-flash'];
+    const modelsToTry = ['gemini-1.5-flash', 'gemini-1.5-pro', 'gemini-2.0-flash'];
     let text = '';
     let lastErr: any = null;
 
     for (const model of modelsToTry) {
       try {
-        const response = await ai.models.generateContent({
-          model,
-          contents: prompt,
-          config: { systemInstruction },
-        });
-        text = response.text || '';
-        if (text) break;
+        const response = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [
+                {
+                  role: 'user',
+                  parts: [
+                    {
+                      text: `${systemInstruction}\n\n${prompt}`
+                    }
+                  ]
+                }
+              ]
+            })
+          }
+        );
+
+        if (response.ok) {
+          const data = await response.json();
+          text = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+          if (text) break;
+        } else {
+          const errData = await response.text();
+          lastErr = new Error(`Model ${model} returned ${response.status}: ${errData}`);
+        }
       } catch (e) {
         lastErr = e;
       }
