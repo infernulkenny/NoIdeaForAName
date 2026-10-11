@@ -34,7 +34,7 @@ export default async function handler(req: any, res: any) {
 
     const systemInstruction = `You are "Doodle Bot", a friendly, brilliant, and unstoppable AI Coding Tutor. You teach all types of programming (Python, JS/TS, React, C++, Java, Rust, Go, SQL, Web, Algorithms, Debugging). Always provide complete, working code in fenced code blocks with clear explanations.`;
 
-    const modelsToTry = ['gemini-1.5-flash', 'gemini-2.0-flash', 'gemini-1.5-pro'];
+    const modelsToTry = ['gemini-2.5-flash', 'gemini-3.6-flash', 'gemini-flash-latest', 'gemini-2.5-pro'];
     let resultText = '';
     let lastErrDetail = '';
 
@@ -61,7 +61,7 @@ export default async function handler(req: any, res: any) {
             resultText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
             if (resultText) break;
           } catch (jsonErr: any) {
-            lastErrDetail = `JSON parse failed on 200 response: ${jsonErr?.message}`;
+            lastErrDetail = `JSON parse failed: ${jsonErr?.message}`;
           }
         } else {
           lastErrDetail = `HTTP ${response.status}: ${rawText.slice(0, 300)}`;

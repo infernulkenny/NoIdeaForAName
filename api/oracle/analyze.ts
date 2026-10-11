@@ -13,11 +13,11 @@ export default async function handler(req: any, res: any) {
 
   try {
     let body = req.body;
-    if (typeof body === 'string') {
+    if (!body || typeof body === 'string') {
       try {
-        body = JSON.parse(body);
+        body = typeof body === 'string' ? JSON.parse(body) : {};
       } catch (e) {
-        // use raw
+        body = {};
       }
     }
 
@@ -69,47 +69,49 @@ Provide a brilliant, engaging, analytical response that encourages creative crit
       systemInstruction = 'You are The Obsidian Oracle, a dark academia literary mentor for creative, analytical teenagers.';
     }
 
-    const modelsToTry = ['gemini-1.5-flash', 'gemini-1.5-pro', 'gemini-2.0-flash'];
+    const modelsToTry = ['gemini-2.5-flash', 'gemini-3.6-flash', 'gemini-flash-latest', 'gemini-2.5-pro'];
     let text = '';
-    let lastErr: any = null;
+    let lastErrDetail = '';
 
     for (const model of modelsToTry) {
       try {
-        const response = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
-          {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              contents: [
-                {
-                  role: 'user',
-                  parts: [
-                    {
-                      text: `${systemInstruction}\n\n${prompt}`
-                    }
-                  ]
-                }
-              ]
-            })
-          }
-        );
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+        const response = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [
+              {
+                role: 'user',
+                parts: [{ text: `${systemInstruction}\n\n${prompt}` }]
+              }
+            ]
+          })
+        });
 
+        const rawText = await response.text();
         if (response.ok) {
-          const data = await response.json();
-          text = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-          if (text) break;
+          try {
+            const data = JSON.parse(rawText);
+            text = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+            if (text) break;
+          } catch (jsonErr: any) {
+            lastErrDetail = `JSON parse failed: ${jsonErr?.message}`;
+          }
         } else {
-          const errData = await response.text();
-          lastErr = new Error(`Model ${model} returned ${response.status}: ${errData}`);
+          lastErrDetail = `HTTP ${response.status}: ${rawText.slice(0, 300)}`;
         }
-      } catch (e) {
-        lastErr = e;
+      } catch (fetchErr: any) {
+        lastErrDetail = `Fetch failed: ${fetchErr?.message}`;
       }
     }
 
     if (!text) {
-      throw lastErr || new Error('No response from AI models');
+      return res.status(500).json({
+        error: 'Failed to query Oracle',
+        details: lastErrDetail,
+        fallback: true
+      });
     }
 
     return res.status(200).json({
