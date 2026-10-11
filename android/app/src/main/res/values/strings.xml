@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Obsidian Athenaeum</string>
+    <string name="title_activity_main">Obsidian Athenaeum</string>
+    <string name="package_name">com.obsidian.athenaeum</string>
+    <string name="custom_url_scheme">com.obsidian.athenaeum</string>
+</resources>

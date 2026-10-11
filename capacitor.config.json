@@ -1,0 +1,8 @@
+{
+  "appId": "com.obsidian.athenaeum",
+  "appName": "Obsidian Athenaeum",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  }
+}

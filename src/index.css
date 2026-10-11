@@ -1,0 +1,347 @@
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Share+Tech+Mono&family=Spectral:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;500;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&family=Permanent+Marker&family=Patrick+Hand&display=swap');
+@import "tailwindcss";
+
+/* ═══════════════════════════════════════════════════════════
+   CSS VARIABLES — Set dynamically by ThemeContext.tsx
+   ═══════════════════════════════════════════════════════════ */
+:root {
+  --theme-primary: #8b0000;
+  --theme-primary-hover: #a00000;
+  --theme-accent: #8b0000;
+  --theme-accent-glow: rgba(139, 0, 0, 0.4);
+  --theme-bg-base: #050505;
+  --theme-bg-card: #0a0a0a;
+  --theme-bg-header: #0a0a0a;
+  --theme-border: #2a1a1a;
+  --theme-text-primary: #e5e5e5;
+  --theme-text-secondary: #d1d1d1;
+  --theme-text-muted: #7a7a7a;
+  --theme-selection-bg: #8b0000;
+  --theme-selection-text: #ffffff;
+  --theme-scroll-thumb: #2a1a1a;
+  --theme-scroll-thumb-hover: #8b0000;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   BASE STYLES
+   ═══════════════════════════════════════════════════════════ */
+body {
+  background-color: var(--theme-bg-base);
+  color: var(--theme-text-secondary);
+  transition: background-color 0.4s ease, color 0.4s ease;
+}
+
+::selection {
+  background: var(--theme-selection-bg);
+  color: var(--theme-selection-text);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   FONT UTILITIES
+   ═══════════════════════════════════════════════════════════ */
+@layer utilities {
+  .font-cinzel {
+    font-family: 'Cinzel', serif;
+  }
+  .font-cinzel-deco {
+    font-family: 'Cinzel Decorative', serif;
+  }
+  .font-garamond {
+    font-family: 'Cormorant Garamond', serif;
+  }
+  .font-mono-code {
+    font-family: 'Fira Code', monospace;
+  }
+  /* Gamer fonts */
+  .font-orbitron {
+    font-family: 'Orbitron', sans-serif;
+  }
+  .font-share-tech {
+    font-family: 'Share Tech Mono', monospace;
+  }
+  /* Magician fonts */
+  .font-spectral {
+    font-family: 'Spectral', serif;
+  }
+  /* Student fonts */
+  .font-inter {
+    font-family: 'Inter', sans-serif;
+  }
+  .font-source-serif {
+    font-family: 'Source Serif 4', serif;
+  }
+  /* Cartoon fonts */
+  .font-marker {
+    font-family: 'Permanent Marker', cursive;
+  }
+  .font-hand {
+    font-family: 'Patrick Hand', cursive;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   THEME-SPECIFIC FONT OVERRIDES
+   Each theme class overrides heading & body font families
+   ═══════════════════════════════════════════════════════════ */
+.theme-gothic {
+  --heading-font: 'Cinzel', serif;
+  --body-font: 'Cormorant Garamond', serif;
+  --mono-font: 'Fira Code', monospace;
+}
+
+.theme-gamer {
+  --heading-font: 'Orbitron', sans-serif;
+  --body-font: 'Share Tech Mono', monospace;
+  --mono-font: 'Share Tech Mono', monospace;
+}
+
+.theme-magician {
+  --heading-font: 'Cinzel Decorative', serif;
+  --body-font: 'Spectral', serif;
+  --mono-font: 'Fira Code', monospace;
+}
+
+.theme-student {
+  --heading-font: 'Inter', sans-serif;
+  --body-font: 'Source Serif 4', serif;
+  --mono-font: 'Fira Code', monospace;
+}
+
+.theme-cartoon {
+  --heading-font: 'Permanent Marker', cursive;
+  --body-font: 'Patrick Hand', cursive;
+  --mono-font: 'Patrick Hand', cursive;
+}
+
+/* Apply heading font to cinzel class based on current theme */
+.theme-gamer .font-cinzel { font-family: var(--heading-font); }
+.theme-magician .font-cinzel { font-family: var(--heading-font); }
+.theme-student .font-cinzel { font-family: var(--heading-font); }
+.theme-cartoon .font-cinzel { font-family: var(--heading-font); }
+
+.theme-gamer .font-garamond { font-family: var(--body-font); }
+.theme-magician .font-garamond { font-family: var(--body-font); }
+.theme-student .font-garamond { font-family: var(--body-font); }
+.theme-cartoon .font-garamond { font-family: var(--body-font); }
+
+.theme-gamer .font-mono, .theme-gamer .font-mono-code { font-family: var(--mono-font); }
+.theme-cartoon .font-mono, .theme-cartoon .font-mono-code { font-family: var(--mono-font); }
+
+/* ═══════════════════════════════════════════════════════════
+   SCROLLBAR — Theme-aware
+   ═══════════════════════════════════════════════════════════ */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--theme-bg-base);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--theme-scroll-thumb);
+  border-radius: 2px;
+  border: 1px solid var(--theme-primary);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--theme-scroll-thumb-hover);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   VILLAIN MODE (Gothic theme only)
+   ═══════════════════════════════════════════════════════════ */
+.villain-glow-red {
+  box-shadow: 0 0 35px rgba(220, 38, 38, 0.5), 0 0 10px rgba(185, 28, 28, 0.8);
+  animation: villainPulse 3s infinite alternate;
+}
+
+.villain-glow-purple {
+  box-shadow: 0 0 35px rgba(168, 85, 247, 0.4), 0 0 15px rgba(147, 51, 234, 0.6);
+}
+
+.villain-card {
+  background: linear-gradient(145deg, rgba(15, 10, 25, 0.95), rgba(5, 5, 10, 0.98));
+  border: 1px solid rgba(220, 38, 38, 0.4);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.8), inset 0 0 15px rgba(220, 38, 38, 0.1);
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.villain-card:hover {
+  border-color: rgba(239, 68, 68, 0.8);
+  box-shadow: 0 12px 40px rgba(220, 38, 38, 0.35), inset 0 0 25px rgba(220, 38, 38, 0.2);
+  transform: translateY(-3px) scale(1.01);
+}
+
+@keyframes villainPulse {
+  0% { box-shadow: 0 0 20px rgba(220, 38, 38, 0.4), 0 0 5px rgba(185, 28, 28, 0.6); }
+  50% { box-shadow: 0 0 45px rgba(239, 68, 68, 0.7), 0 0 15px rgba(220, 38, 38, 0.9); }
+  100% { box-shadow: 0 0 20px rgba(220, 38, 38, 0.4), 0 0 5px rgba(185, 28, 28, 0.6); }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   THEME-SPECIFIC ANIMATIONS & EFFECTS
+   ═══════════════════════════════════════════════════════════ */
+
+/* Gothic crimson glow */
+.gothic-glow-crimson {
+  box-shadow: 0 0 20px rgba(139, 0, 0, 0.4);
+}
+
+/* Gamer neon scanline effect */
+.theme-gamer::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  pointer-events: none;
+  z-index: 9998;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0, 255, 65, 0.015) 2px,
+    rgba(0, 255, 65, 0.015) 4px
+  );
+}
+
+@keyframes neonFlicker {
+  0%, 95%, 100% { opacity: 1; }
+  96% { opacity: 0.85; }
+  97% { opacity: 1; }
+  98% { opacity: 0.9; }
+}
+
+.theme-gamer .neon-text {
+  animation: neonFlicker 4s ease-in-out infinite;
+  text-shadow: 0 0 10px var(--theme-primary), 0 0 20px var(--theme-primary), 0 0 40px var(--theme-accent);
+}
+
+/* Magician floating particles */
+@keyframes floatParticle {
+  0%, 100% { transform: translateY(0px) rotate(0deg); opacity: 0.6; }
+  25% { transform: translateY(-30px) rotate(90deg); opacity: 1; }
+  50% { transform: translateY(-15px) rotate(180deg); opacity: 0.8; }
+  75% { transform: translateY(-25px) rotate(270deg); opacity: 0.9; }
+}
+
+.magician-particle {
+  animation: floatParticle 6s ease-in-out infinite;
+}
+
+/* Magician mystic glow */
+@keyframes mysticGlow {
+  0%, 100% { box-shadow: 0 0 15px rgba(124, 58, 237, 0.3), 0 0 5px rgba(251, 191, 36, 0.2); }
+  50% { box-shadow: 0 0 30px rgba(124, 58, 237, 0.6), 0 0 15px rgba(251, 191, 36, 0.4); }
+}
+
+.mystic-glow {
+  animation: mysticGlow 3s ease-in-out infinite;
+}
+
+/* Cartoon sketch border effect */
+.theme-cartoon * {
+  border-radius: 0 !important;
+}
+
+.cartoon-border {
+  border: 3px solid #222 !important;
+  box-shadow: 4px 4px 0px #222;
+  position: relative;
+}
+
+.cartoon-border:hover {
+  box-shadow: 6px 6px 0px #222;
+  transform: translate(-2px, -2px);
+}
+
+/* Cartoon halftone dot pattern overlay */
+.theme-cartoon .cartoon-dots {
+  background-image: radial-gradient(circle, #00000010 1px, transparent 1px);
+  background-size: 8px 8px;
+}
+
+/* Student clean card style */
+.student-card {
+  border-radius: 12px;
+  border: 1px solid var(--theme-border);
+  background: var(--theme-bg-card);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1), 0 4px 12px rgba(0, 0, 0, 0.05);
+  transition: all 0.2s ease;
+}
+
+.student-card:hover {
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.15), 0 8px 24px rgba(0, 0, 0, 0.1);
+  transform: translateY(-2px);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   THEME TRANSITION FLASH
+   ═══════════════════════════════════════════════════════════ */
+@keyframes themeFlash {
+  0% { opacity: 0; }
+  30% { opacity: 0.6; }
+  100% { opacity: 0; }
+}
+
+.animate-theme-flash {
+  animation: themeFlash 0.5s ease-out forwards;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   GENERAL ANIMATION UTILITIES
+   ═══════════════════════════════════════════════════════════ */
+@keyframes floatSparks {
+  0% { transform: translateY(0px) rotate(0deg); opacity: 0.8; }
+  50% { transform: translateY(-15px) rotate(180deg); opacity: 1; }
+  100% { transform: translateY(0px) rotate(360deg); opacity: 0.8; }
+}
+
+.animate-sparks {
+  animation: floatSparks 4s ease-in-out infinite;
+}
+
+/* Smooth page transitions */
+.theme-gothic, .theme-gamer, .theme-magician, .theme-student, .theme-cartoon {
+  transition: background-color 0.4s ease, color 0.4s ease;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   CUTE B&W CARTOON DOODLE STYLES (.theme-cartoon)
+   ═══════════════════════════════════════════════════════════ */
+.theme-cartoon {
+  font-family: 'Patrick Hand', 'Permanent Marker', cursive, sans-serif !important;
+}
+
+.theme-cartoon button, 
+.theme-cartoon .cute-btn {
+  border: 2px solid #000000 !important;
+  box-shadow: 3px 3px 0px 0px #000000 !important;
+  border-radius: 8px !important;
+  font-weight: bold !important;
+  transition: all 0.15s ease-in-out !important;
+}
+
+.theme-cartoon button:hover, 
+.theme-cartoon .cute-btn:hover {
+  transform: translate(-2px, -2px) !important;
+  box-shadow: 5px 5px 0px 0px #000000 !important;
+}
+
+.theme-cartoon button:active, 
+.theme-cartoon .cute-btn:active {
+  transform: translate(2px, 2px) !important;
+  box-shadow: 1px 1px 0px 0px #000000 !important;
+}
+
+.theme-cartoon .cute-bubble {
+  position: relative;
+  background: #ffffff;
+  border: 2px solid #000000;
+  border-radius: 16px 16px 16px 2px;
+  box-shadow: 3px 3px 0px 0px #000000;
+  padding: 6px 12px;
+  font-family: 'Patrick Hand', cursive;
+  font-size: 13px;
+  font-weight: bold;
+}

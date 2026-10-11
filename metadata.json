@@ -1,0 +1,6 @@
+{
+  "name": "The Obsidian Athenaeum",
+  "description": "A gothic library portal with interactive PDF reader, analytical AI companion, cryptograms, and book issue system.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
