@@ -1,7 +1,7 @@
 import React from 'react';
 import { UserAccount } from '../types';
 import { useTheme } from '../themes/ThemeContext';
-import { BookOpen, Skull, Shield, Search, Key, Sparkles, Smartphone, Monitor, Feather, UserCheck, LogOut, Award, FileText, Compass, Zap, Target, Heart, Gift, Swords, Eye, Trophy, Timer, User, Dice1, Bot } from 'lucide-react';
+import { BookOpen, Skull, Shield, Search, Key, Sparkles, Smartphone, Monitor, Feather, UserCheck, LogOut, Award, FileText, Compass, Zap, Target, Heart, Gift, Swords, Eye, Trophy, Timer, User, Dice1, Bot, Cpu, Code } from 'lucide-react';
 
 interface HeaderProps {
   user: UserAccount | null;
@@ -189,15 +189,44 @@ export const Header: React.FC<HeaderProps> = ({
             </button>
           )}
 
-          {/* 🤖 AI Coding Tutor (Cartoon Section) */}
+          {/* ⚡ CYBER CODER IDE (Gamer Theme) */}
+          {onOpenCodingTutor && theme.id === 'gamer' && (
+            <button
+              onClick={onOpenCodingTutor}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-mono font-bold uppercase tracking-wider bg-black/90 border border-cyan-400 text-cyan-300 shadow-[0_0_15px_rgba(0,212,255,0.4)] hover:shadow-[0_0_25px_rgba(0,255,65,0.6)] hover:border-emerald-400 hover:text-emerald-300 transition-all hover:scale-105 active:scale-95"
+              title="CYBER CODER IDE — Faster than Antigravity IDE with Full Multi-File Project Coding!"
+            >
+              <Cpu className="w-3.5 h-3.5 text-emerald-400 animate-pulse" />
+              <span className="bg-gradient-to-r from-cyan-400 to-emerald-400 bg-clip-text text-transparent font-bold">
+                CYBER CODER IDE ⚡
+              </span>
+              <span className="text-[9px] px-1 py-0.5 rounded bg-cyan-950 border border-cyan-500/50 text-cyan-200">
+                PRO
+              </span>
+            </button>
+          )}
+
+          {/* 🤖 AI Coding Tutor (Cartoon Theme) */}
           {onOpenCodingTutor && theme.id === 'cartoon' && (
             <button
               onClick={onOpenCodingTutor}
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-marker bg-white border-2 border-black text-black shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] hover:bg-yellow-100 transition uppercase tracking-wider"
-              title="Doodle Bot — Free AI Coding Tutor for Students!"
+              title="Doodle Bot — Free AI Coding Tutor & Project Studio!"
             >
               <Bot className="w-3.5 h-3.5 text-purple-600" />
               <span>Coding Tutor 🤖</span>
+            </button>
+          )}
+
+          {/* 💻 AI Coder Studio (Other Themes) */}
+          {onOpenCodingTutor && theme.id !== 'cartoon' && theme.id !== 'gamer' && (
+            <button
+              onClick={onOpenCodingTutor}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-mono-code bg-purple-950/60 border border-purple-500/60 text-purple-300 hover:bg-purple-900/60 transition uppercase tracking-wider shadow"
+              title="AI Coding Tutor & Project Studio"
+            >
+              <Code className="w-3.5 h-3.5 text-purple-400" />
+              <span>AI Coder 💻</span>
             </button>
           )}
 
