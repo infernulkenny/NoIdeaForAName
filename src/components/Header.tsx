@@ -1,7 +1,12 @@
 import React from 'react';
 import { UserAccount } from '../types';
 import { useTheme } from '../themes/ThemeContext';
-import { BookOpen, Skull, Shield, Search, Key, Sparkles, Smartphone, Monitor, Feather, UserCheck, LogOut, Award, FileText, Compass, Zap, Target, Heart, Gift, Swords, Eye, Trophy, Timer, User, Dice1, Bot, Cpu, Code } from 'lucide-react';
+import {
+  BookOpen, Skull, Shield, Search, Key, Sparkles, Smartphone, Monitor,
+  UserCheck, LogOut, Award, FileText, Compass, Zap, Target, Heart, Gift,
+  Swords, Eye, Trophy, Timer, User, Dice1, Bot, Cpu, Code, Menu, X,
+  ChevronDown, Users, Link, Pencil,
+} from 'lucide-react';
 
 interface HeaderProps {
   user: UserAccount | null;
@@ -35,7 +40,25 @@ interface HeaderProps {
   setIsVillainMode?: (val: boolean) => void;
   onOpenNumberGuess?: () => void;
   onOpenCodingTutor?: () => void;
+  onOpenBookTrade?: () => void;
+  onOpenAlternateEnding?: () => void;
 }
+
+const SECONDARY_TOOLS = [
+  { id: 'wheel', label: 'Wheel 🎡', icon: Gift, onOpen: 'onOpenWheel' },
+  { id: 'boss', label: 'Boss Arena ⚔️', icon: Swords, onOpen: 'onOpenBossBattle' },
+  { id: 'tarot', label: 'Tarot 🔮', icon: Eye, onOpen: 'onOpenTarot' },
+  { id: 'leaderboard', label: 'Leaderboard 🏆', icon: Trophy, onOpen: 'onOpenLeaderboard' },
+  { id: 'speedrun', label: 'Speed Run ⚡', icon: Timer, onOpen: 'onOpenSpeedRun' },
+  { id: 'number', label: 'Number Game 🎲', icon: Dice1, onOpen: 'onOpenNumberGuess' },
+  { id: 'coding', label: 'AI Coder 💻', icon: Code, onOpen: 'onOpenCodingTutor' },
+  { id: 'quiz', label: 'Vibe Quiz 🧭', icon: Compass, onOpen: 'onOpenQuiz' },
+  { id: 'goals', label: 'Goals 🎯', icon: Target, onOpen: 'onOpenGoals' },
+  { id: 'notes', label: 'Notes 📝', icon: FileText, onOpen: 'onOpenNotes' },
+  { id: 'achievements', label: 'Badges 🏅', icon: Award, onOpen: 'onOpenAchievements' },
+  { id: 'booktrade', label: 'Book Trade 📖', icon: BookOpen, onOpen: 'onOpenBookTrade' },
+  { id: 'alternateending', label: 'Alt. Ending ✍️', icon: Pencil, onOpen: 'onOpenAlternateEnding' },
+] as const;
 
 export const Header: React.FC<HeaderProps> = ({
   user,
@@ -45,9 +68,9 @@ export const Header: React.FC<HeaderProps> = ({
   setSearchQuery,
   selectedCategory,
   setSelectedCategory,
+  categories,
   activeTab,
   setActiveTab,
-  categories,
   issuedCount,
   isMobileFrame,
   setIsMobileFrame,
@@ -73,8 +96,23 @@ export const Header: React.FC<HeaderProps> = ({
   const { theme } = useTheme();
   const discountPercent = user ? Math.round((1 - user.discountRate) * 100) : 0;
   const [isLightMode, setIsLightMode] = React.useState(false);
+  const [toolsOpen, setToolsOpen] = React.useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = React.useState(false);
 
-  // Apply light/dark class to document root
+  const toolHandlers: Record<string, () => void | undefined> = {
+    onOpenWheel: onOpenWheel,
+    onOpenBossBattle: onOpenBossBattle,
+    onOpenTarot: onOpenTarot,
+    onOpenLeaderboard: onOpenLeaderboard,
+    onOpenSpeedRun: onOpenSpeedRun,
+    onOpenNumberGuess: onOpenNumberGuess,
+    onOpenCodingTutor: onOpenCodingTutor,
+    onOpenQuiz: onOpenQuiz,
+    onOpenGoals: onOpenGoals,
+    onOpenNotes: onOpenNotes,
+    onOpenAchievements: onOpenAchievements,
+  };
+
   React.useEffect(() => {
     const root = document.documentElement;
     if (isLightMode) {
@@ -88,18 +126,18 @@ export const Header: React.FC<HeaderProps> = ({
 
   const getAvatarEmoji = (avatar?: string) => {
     switch (avatar) {
-      case 'raven': return '🐦‍⬛ Raven';
-      case 'gargoyle': return '🗿 Gargoyle';
-      case 'phantom': return '👻 Phantom';
-      case 'alchemist': return '🧪 Alchemist';
-      case 'vampire': return '🧛 Vampire';
-      default: return '📜 Scholar';
+      case 'raven': return '🐦‍⬛';
+      case 'gargoyle': return '🗿';
+      case 'phantom': return '👻';
+      case 'alchemist': return '⚗️';
+      case 'vampire': return '🧛';
+      default: return '📜';
     }
   };
 
   return (
     <header
-      className={`relative border-b pb-4 pt-5 px-4 sm:px-8 transition-colors duration-300 ${isVillainMode
+      className={`relative border-b transition-colors duration-300 ${isVillainMode
         ? 'bg-gradient-to-r from-red-950 via-black to-purple-950 border-red-800 shadow-2xl shadow-red-950/80 text-red-100'
         : ''
         }`}
@@ -109,396 +147,272 @@ export const Header: React.FC<HeaderProps> = ({
         color: isVillainMode ? undefined : theme.colors.textPrimary,
       }}
     >
-      {/* Top Banner Accent */}
-      <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+      {/* ════════════════════════════════════════════════════════════
+         ROW 1: BRAND | NAV | USER ACTIONS
+         ═════════════════════════════════════════════════════════ */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3.5">
+        <div className="flex flex-col md:flex-row items-center justify-between gap-4">
 
-        {/* Brand & Title */}
-        <div className="flex items-center gap-4 cursor-pointer" onClick={() => setActiveTab('library')}>
-          <div
-            className={`w-10 h-10 border-2 rotate-45 flex items-center justify-center bg-black shrink-0 ${isVillainMode ? 'border-red-500 villain-glow-red' : 'gothic-glow-crimson'
-              }`}
-            style={{ borderColor: isVillainMode ? undefined : theme.colors.primary }}
-          >
-            <span
-              className={`font-bold text-lg -rotate-45 font-cinzel ${isVillainMode ? 'text-red-500 animate-pulse' : ''
+          {/* Brand */}
+          <div className="flex items-center gap-3 cursor-pointer" onClick={() => setActiveTab('library')}>
+            <div
+              className={`w-10 h-10 border-2 rotate-45 flex items-center justify-center bg-black shrink-0 ${isVillainMode ? 'border-red-500 villain-glow-red' : 'gothic-glow-crimson'
                 }`}
-              style={{ color: isVillainMode ? undefined : theme.colors.primary }}
+              style={{ borderColor: isVillainMode ? undefined : theme.colors.primary }}
             >
-              {isVillainMode ? '💀' : theme.logoSymbol}
-            </span>
-          </div>
-          <div>
-            <div className="flex items-center gap-3">
+              <span
+                className={`font-bold text-lg -rotate-45 font-cinzel ${isVillainMode ? 'text-red-500 animate-pulse' : ''
+                  }`}
+                style={{ color: isVillainMode ? undefined : theme.colors.primary }}
+              >
+                {isVillainMode ? '💀' : theme.logoSymbol}
+              </span>
+            </div>
+            <div className="hidden sm:flex flex-col items-start">
               <h1 className={`font-cinzel text-xl sm:text-2xl tracking-[0.2em] font-light uppercase transition ${isVillainMode ? 'text-red-100 font-bold drop-shadow-[0_0_10px_rgba(220,38,38,0.8)]' : 'text-[#e5e5e5]'
                 }`}>
                 {isVillainMode ? 'The Villainous Athenaeum' : theme.brandTitle}
               </h1>
-
-              {/* Cute Mascot Bubble for Cartoon Theme */}
-              {theme.id === 'cartoon' && (
-                <div className="hidden sm:flex items-center gap-1.5 bg-white text-black border-2 border-black px-2.5 py-0.5 rounded-full shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] text-[11px] font-bold animate-bounce">
-                  <span>(⁠ฅ⁠^⁠•⁠ﻌ⁠•⁠^⁠ฅ)</span>
-                  <span>"Doodle Mode Active!" ✏️✨</span>
-                </div>
-              )}
+              <p className="font-garamond italic text-[10px] text-[#7a7a7a] mt-0.5">
+                {isVillainMode ? '⚡ Realm of Dark Overlords' : theme.brandSubtitle}
+              </p>
             </div>
-            <p className="font-garamond italic text-xs text-[#7a7a7a]">
-              {isVillainMode ? '⚡ Realm of Dark Overlords, Forbidden Arcana & Phonk Beats' : theme.brandSubtitle}
-            </p>
           </div>
-        </div>
 
-        {/* User Account Bar & Frame Toggle & Feature Buttons */}
-        <div className="flex flex-wrap items-center gap-2">
-          {/* VILLAIN MODE TOGGLE BUTTON (Only if supported by theme or villain mode active) */}
-          {setIsVillainMode && (theme.supportsVillainMode || isVillainMode) && (
-            <button
-              onClick={() => setIsVillainMode(!isVillainMode)}
-              className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded text-xs font-mono font-bold transition-all uppercase tracking-wider ${isVillainMode
-                ? 'bg-red-600 text-white border-2 border-red-400 villain-glow-red animate-pulse'
-                : 'bg-gradient-to-r from-red-950 to-purple-950 border border-red-800 text-red-400 hover:text-red-200 hover:border-red-500 shadow-md'
-                }`}
-              title="Toggle Villain Mode Theme"
-            >
-              <Skull className={`w-4 h-4 ${isVillainMode ? 'text-white animate-spin' : 'text-red-400'}`} />
-              <span>{isVillainMode ? '💀 VILLAIN MODE ON' : '😈 VILLAIN MODE'}</span>
-            </button>
-          )}
-
-          {/* Speed Run Quiz Button */}
-          {onOpenSpeedRun && (
-            <button
-              onClick={onOpenSpeedRun}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-mono-code bg-emerald-950/60 border border-emerald-500/60 text-emerald-300 hover:bg-emerald-900/60 transition uppercase tracking-wider shadow"
-              title="Speed Run Trivia Challenge"
-            >
-              <Timer className="w-3.5 h-3.5 text-emerald-400" />
-              <span>Speed Run ⚡</span>
-            </button>
-          )}
-
-          {/* 🎯 Number Guessing Game */}
-          {onOpenNumberGuess && (
-            <button
-              onClick={onOpenNumberGuess}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-mono-code bg-pink-950/60 border border-pink-500/60 text-pink-300 hover:bg-pink-900/60 transition uppercase tracking-wider shadow animate-pulse"
-              title="Number Oracle — Guess the number & earn rewards!"
-            >
-              <Dice1 className="w-3.5 h-3.5 text-pink-400" />
-              <span>Number Game 🎲</span>
-            </button>
-          )}
-
-          {/* ⚡ CYBER CODER IDE (Gamer Theme) */}
-          {onOpenCodingTutor && theme.id === 'gamer' && (
-            <button
-              onClick={onOpenCodingTutor}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-mono font-bold uppercase tracking-wider bg-black/90 border border-cyan-400 text-cyan-300 shadow-[0_0_15px_rgba(0,212,255,0.4)] hover:shadow-[0_0_25px_rgba(0,255,65,0.6)] hover:border-emerald-400 hover:text-emerald-300 transition-all hover:scale-105 active:scale-95"
-              title="CYBER CODER IDE — Faster than Antigravity IDE with Full Multi-File Project Coding!"
-            >
-              <Cpu className="w-3.5 h-3.5 text-emerald-400 animate-pulse" />
-              <span className="bg-gradient-to-r from-cyan-400 to-emerald-400 bg-clip-text text-transparent font-bold">
-                CYBER CODER IDE ⚡
-              </span>
-              <span className="text-[9px] px-1 py-0.5 rounded bg-cyan-950 border border-cyan-500/50 text-cyan-200">
-                PRO
-              </span>
-            </button>
-          )}
-
-          {/* 🤖 AI Coding Tutor (Cartoon Theme) */}
-          {onOpenCodingTutor && theme.id === 'cartoon' && (
-            <button
-              onClick={onOpenCodingTutor}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-marker bg-white border-2 border-black text-black shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] hover:bg-yellow-100 transition uppercase tracking-wider"
-              title="Doodle Bot — Free AI Coding Tutor & Project Studio!"
-            >
-              <Bot className="w-3.5 h-3.5 text-purple-600" />
-              <span>Coding Tutor 🤖</span>
-            </button>
-          )}
-
-          {/* 💻 AI Coder Studio (Other Themes) */}
-          {onOpenCodingTutor && theme.id !== 'cartoon' && theme.id !== 'gamer' && (
-            <button
-              onClick={onOpenCodingTutor}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-mono-code bg-purple-950/60 border border-purple-500/60 text-purple-300 hover:bg-purple-900/60 transition uppercase tracking-wider shadow"
-              title="AI Coding Tutor & Project Studio"
-            >
-              <Code className="w-3.5 h-3.5 text-purple-400" />
-              <span>AI Coder 💻</span>
-            </button>
-          )}
-
-          {/* Leaderboard Button */}
-          {onOpenLeaderboard && (
-            <button
-              onClick={onOpenLeaderboard}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-mono-code bg-amber-950/60 border border-amber-500/60 text-amber-300 hover:bg-amber-900/60 transition uppercase tracking-wider shadow"
-              title="Leaderboard & Rankings"
-            >
-              <Trophy className="w-3.5 h-3.5 text-amber-400" />
-              <span>Leaderboard 🏆</span>
-            </button>
-          )}
-
-          {/* Scholar Lounge & Friends Hub Button */}
-          {onOpenFriends && (
-            <button
-              onClick={onOpenFriends}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-mono-code bg-teal-950/60 border border-teal-500/60 text-teal-300 hover:bg-teal-900/60 transition uppercase tracking-wider shadow"
-              title="Scholar Lounge, Friends & Book Gifting Hub"
-            >
-              <user className="w-3.5 h-3.5 text-teal-400" />
-              <span>Lounge 💬</span>
-            </button>
-          )}
-
-          {onOpenWheel && (
-            <button
-              onClick={onOpenWheel}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-mono-code bg-red-950/60 border border-red-500/60 text-red-300 hover:bg-red-900/60 transition uppercase tracking-wider shadow"
-              title="Dark Alchemy Wheel of Fate"
-            >
-              <Gift className="w-3.5 h-3.5 text-red-400" />
-              <span>Wheel 🎡</span>
-            </button>
-          )}
-
-          {/* Boss Battle Arena */}
-          {onOpenBossBattle && (
-            <button
-              onClick={onOpenBossBattle}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-mono-code bg-purple-950/60 border border-purple-500/60 text-purple-300 hover:bg-purple-900/60 transition uppercase tracking-wider shadow"
-              title="Boss Battle Arena"
-            >
-              <Swords className="w-3.5 h-3.5 text-amber-400" />
-              <span>Boss Arena ⚔️</span>
-            </button>
-          )}
-
-          {/* Gothic Tarot Reading */}
-          {onOpenTarot && (
-            <button
-              onClick={onOpenTarot}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-mono-code bg-indigo-950/60 border border-indigo-500/60 text-indigo-300 hover:bg-indigo-900/60 transition uppercase tracking-wider shadow"
-              title="Tarot Reading & Divination"
-            >
-              <Eye className="w-3.5 h-3.5 text-indigo-400" />
-              <span>Tarot 🔮</span>
-            </button>
-          )}
-
-          {/* Crazy Quizzes */}
-          <button
-            onClick={onOpenCrazyQuizzes}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-mono-code bg-amber-950/40 border border-amber-500/50 text-amber-300 hover:bg-amber-900/50 transition uppercase tracking-wider shadow"
-            title="Gothic Crazy Quizzes & Trivia Arena"
-          >
-            <Zap className="w-3.5 h-3.5 text-amber-400" />
-            <span>Crazy Quizzes</span>
-          </button>
-
-          {/* Reading Goals & Timer */}
-          <button
-            onClick={onOpenGoals}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-mono-code bg-emerald-950/40 border border-emerald-500/50 text-emerald-300 hover:bg-emerald-900/50 transition uppercase tracking-wider shadow"
-            title="Reading Goals & Focus Timer"
-          >
-            <Target className="w-3.5 h-3.5 text-emerald-400" />
-            <span className="hidden sm:inline">Goals & Timer</span>
-          </button>
-
-          {/* Favorites Toggle Filter */}
-          {setShowFavoritesOnly && (
-            <button
-              onClick={() => setShowFavoritesOnly(!showFavoritesOnly)}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-mono-code border transition uppercase tracking-wider ${showFavoritesOnly
-                ? 'bg-rose-950/80 border-rose-500 text-rose-300 shadow-md'
-                : 'bg-[#080808] border-[#2a1a1a] text-purple-400 hover:border-purple-600'
-                }`}
-              title="Show Favorites"
-            >
-              <Heart className={`w-3.5 h-3.5 ${showFavoritesOnly ? 'fill-rose-400 text-rose-400' : 'text-purple-400'}`} />
-              <span className="hidden sm:inline">Favorites</span>
-            </button>
-          )}
-
-          {/* Sorting Ceremony Quiz */}
-          <button
-            onClick={onOpenQuiz}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-mono-code bg-[#080808] border border-[#2a1a1a] text-purple-400 hover:text-purple-200 hover:border-purple-600 transition uppercase tracking-wider shadow-sm"
-            title="Oracle Sorting Ceremony Quiz"
-          >
-            <Compass className="w-3.5 h-3.5 text-purple-400" />
-            <span className="hidden sm:inline">Vibe Quiz</span>
-          </button>
-
-          {/* Scriptorium Notes */}
-          <button
-            onClick={onOpenNotes}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-mono-code bg-[#080808] border border-[#2a1a1a] text-indigo-400 hover:text-indigo-200 hover:border-indigo-600 transition uppercase tracking-wider shadow-sm"
-            title="Scriptorium Book Notes"
-          >
-            <FileText className="w-3.5 h-3.5 text-indigo-400" />
-            <span className="hidden sm:inline">Notes</span>
-          </button>
-
-          {/* Scholar Achievements */}
-          <button
-            onClick={onOpenAchievements}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-mono-code bg-[#080808] border border-[#2a1a1a] text-amber-400 hover:text-amber-200 hover:border-amber-600 transition uppercase tracking-wider shadow-sm"
-            title="Scholar's Badges & Achievements"
-          >
-            <Award className="w-3.5 h-3.5 text-amber-400" />
-            <span className="hidden sm:inline">Badges</span>
-          </button>
-
-          {/* Mobile Frame Preview Toggle */}
-          <button
-            onClick={() => setIsMobileFrame(!isMobileFrame)}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-mono-code bg-[#080808] border border-[#2a1a1a] text-[#7a7a7a] hover:text-[#e5e5e5] hover:border-[#8b0000] transition uppercase tracking-wider"
-            title="Toggle App Frame View"
-          >
-            {isMobileFrame ? <Monitor className="w-3.5 h-3.5" /> : <Smartphone className="w-3.5 h-3.5" />}
-            <span>{isMobileFrame ? 'Desktop' : 'App Frame'}</span>
-          </button>
-
-          {/* User Auth Info & Obsidian Coins Balance */}
-          {user ? (
-            <div className="flex items-center gap-3 bg-black/60 border border-[#2a1a1a] px-3.5 py-1.5 rounded-xl text-xs sm:text-sm">
-              {/* Clickable Profile Card */}
+          {/* Main Nav Tabs */}
+          <nav className="hidden md:flex items-center gap-1">
+            {[
+              { id: 'library', label: 'Library Archives', icon: BookOpen },
+              { id: 'vault', label: 'My Issued Vault', icon: Shield, badge: issuedCount },
+              { id: 'ciphers', label: 'Gothic Ciphers', icon: Key },
+            ].map((tab) => (
               <button
-                onClick={onOpenProfile}
-                className="flex items-center gap-2 group/prof hover:opacity-90 transition text-left"
-                title="Click to view & edit Profile, Title, Avatar & Google Account"
+                key={tab.id}
+                onClick={() => setActiveTab(tab.id)}
+                className={`flex items-center gap-2 px-3 py-2 font-mono text-[10px] uppercase tracking-wider transition-all border-b-2 ${activeTab === tab.id
+                  ? 'text-[#8b0000] border-[#8b0000] bg-[#050505]/50'
+                  : 'text-[#7a7a7a] border-transparent hover:text-white'
+                }`}
               >
-                <span className="text-base group-hover/prof:scale-110 transition-transform">{getAvatarEmoji(user.avatar)}</span>
-                <div>
-                  <div className="flex items-center gap-1.5">
+                <tab.icon className={`w-3.5 h-3.5 ${activeTab === tab.id ? 'text-[#8b0000]' : ''}`} />
+                <span>{tab.label}</span>
+                {tab.badge > 0 && (
+                  <span className="ml-1 px-1 py-0.5 bg-[#8b0000] text-white text-[9px] font-mono rounded">
+                    {tab.badge}
+                  </span>
+                )}
+              </button>
+            ))}
+          </nav>
+
+          {/* Right: User / Coins / Auth */}
+          <div className="flex items-center gap-2">
+            {setIsVillainMode && (theme.supportsVillainMode || isVillainMode) && (
+              <button
+                onClick={() => setIsVillainMode(!isVillainMode)}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-mono font-bold transition-all uppercase tracking-wider ${isVillainMode
+                  ? 'bg-red-600 text-white border-2 border-red-400 villain-glow-red animate-pulse'
+                  : 'bg-gradient-to-r from-red-950 to-purple-950 border border-red-800 text-red-400 hover:text-red-200 hover:border-red-500 shadow-md'
+                }`}
+                title="Toggle Villain Mode Theme"
+              >
+                <Skull className={`w-3.5 h-3.5 ${isVillainMode ? 'text-white animate-spin' : 'text-red-400'}`} />
+                <span className="hidden sm:inline">{isVillainMode ? '💀 VILLAIN ON' : '😈 VILLAIN'}</span>
+              </button>
+            )}
+
+            {user ? (
+              <div className="flex items-center gap-2 bg-black/60 border border-[#2a1a1a] px-3 py-1.5 rounded-xl">
+                <button
+                  onClick={onOpenProfile}
+                  className="flex items-center gap-1.5 group/prof hover:opacity-90 transition text-left"
+                  title="View & edit Profile"
+                >
+                  <span className="text-base group-hover/prof:scale-110 transition-transform">{getAvatarEmoji(user.avatar)}</span>
+                  <div className="hidden sm:flex flex-col">
                     <span className="font-mono text-xs font-bold tracking-wider text-[#e5e5e5] group-hover/prof:text-amber-300">{user.username}</span>
-                    {user.googleAccount && (
-                      <span className="text-[10px] text-emerald-400" title="Google Account Synced">✓</span>
+                    {user.title && (
+                      <span className="text-[9px] font-mono text-amber-300/80 block truncate max-w-[120px]">👑 {user.title}</span>
                     )}
                   </div>
-                  {user.title && (
-                    <span className="text-[9px] font-mono text-amber-300/80 block truncate max-w-[110px]">
-                      👑 {user.title}
-                    </span>
-                  )}
-                </div>
-              </button>
-
-              {/* Obsidian Coins Currency Badge */}
+                </button>
+                <button
+                  onClick={onOpenWheel}
+                  className="flex items-center gap-1 bg-amber-950/70 border border-amber-500/80 text-amber-300 hover:bg-amber-900 px-2 py-1 rounded-lg text-[10px] font-mono font-bold shadow-inner transition animate-pulse"
+                  title="Obsidian Coins Balance"
+                >
+                  <span className="text-xs">🪙</span>
+                  <span>{user.coins ?? 200}</span>
+                </button>
+                {discountPercent > 0 && (
+                  <span className="bg-[#8b0000]/20 border border-[#8b0000] text-[#8b0000] text-[10px] px-2 py-0.5 rounded font-mono font-bold">
+                    {discountPercent}% OFF
+                  </span>
+                )}
+                <button
+                  onClick={onLogout}
+                  className="text-[#7a7a7a] hover:text-[#8b0000] p-1 transition"
+                  title="Logout"
+                >
+                  <LogOut className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            ) : (
               <button
-                onClick={onOpenWheel}
-                className="flex items-center gap-1 bg-amber-950/70 border border-amber-500/80 text-amber-300 hover:bg-amber-900 px-2 py-0.5 rounded-lg text-[11px] font-mono font-bold shadow-inner transition animate-pulse"
-                title="Obsidian Coins Balance - Click to spin wheel & earn more!"
+                onClick={onOpenAuth}
+                className="flex items-center gap-2 px-4 py-1.5 bg-[#8b0000] hover:bg-[#a00000] text-white font-mono text-xs uppercase tracking-[0.15em] transition shadow"
               >
-                <span className="text-sm">🪙</span>
-                <span>{user.coins ?? 200}</span>
+                <UserCheck className="w-3.5 h-3.5 text-white" />
+                <span className="hidden sm:inline">Enter Vault</span>
               </button>
-
-              {discountPercent > 0 && (
-                <span className="bg-[#8b0000]/20 border border-[#8b0000] text-[#8b0000] text-[10px] px-2 py-0.5 rounded font-mono font-bold">
-                  {discountPercent}% OFF
-                </span>
-              )}
-
-              <button
-                onClick={onLogout}
-                className="text-[#7a7a7a] hover:text-[#8b0000] p-1 transition"
-                title="Logout"
-              >
-                <LogOut className="w-4 h-4" />
-              </button>
-            </div>
-          ) : (
-            <button
-              onClick={onOpenAuth}
-              className="flex items-center gap-2 px-5 py-2 bg-[#8b0000] hover:bg-[#a00000] text-white font-mono text-xs uppercase tracking-[0.15em] transition shadow"
-            >
-              <UserCheck className="w-4 h-4 text-white" />
-              <span>Enter Vault (Login / Register)</span>
-            </button>
-          )}
+            )}
+          </div>
         </div>
       </div>
 
-      {/* Nav Tabs */}
-      <div className="max-w-7xl mx-auto mt-5 flex flex-wrap items-center justify-between gap-4 border-t border-[#2a1a1a] pt-4 font-mono text-[11px] uppercase tracking-widest">
-        <nav className="flex items-center gap-2">
-          <button
-            onClick={() => setActiveTab('library')}
-            className={`flex items-center gap-2 px-4 py-2 font-mono text-xs uppercase tracking-[0.15em] transition border-b-2 ${activeTab === 'library'
-              ? 'text-[#8b0000] border-[#8b0000] bg-[#050505]'
-              : 'text-[#7a7a7a] border-transparent hover:text-white'
-              }`}
-          >
-            <BookOpen className="w-4 h-4" />
-            <span>Library Archives</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab('vault')}
-            className={`flex items-center gap-2 px-4 py-2 font-mono text-xs uppercase tracking-[0.15em] transition border-b-2 relative ${activeTab === 'vault'
-              ? 'text-[#8b0000] border-[#8b0000] bg-[#050505]'
-              : 'text-[#7a7a7a] border-transparent hover:text-white'
-              }`}
-          >
-            <Shield className="w-4 h-4 text-[#8b0000]" />
-            <span>My Issued Vault</span>
-            {issuedCount > 0 && (
-              <span className="ml-1 px-1.5 py-0.2 bg-[#8b0000] text-white text-[10px] font-mono">
-                {issuedCount}
-              </span>
+      {/* ═══════════════════════════════════════════════════════════
+         ROW 2: SEARCH + CATEGORY PILLS (Library tab only)
+         ═════════════════════════════════════════════════════════ */}
+      {activeTab === 'library' && (
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-2">
+          <div className="flex items-center gap-3">
+            <div className="relative flex-grow max-w-md">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[#7a7a7a]" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search titles, authors, themes…"
+                className="w-full pl-9 pr-4 py-2 rounded-xl border border-[#2a1a1a] bg-[#050505] text-xs text-[#e5e5e5] placeholder-[#4a4a4a] font-mono focus:outline-none focus:border-[#8b0000] focus:ring-1 focus:ring-[#8b0000] transition-all"
+              />
+            </div>
+            {setShowFavoritesOnly && (
+              <button
+                onClick={() => setShowFavoritesOnly(!showFavoritesOnly)}
+                className={`px-3 py-2 rounded-xl text-xs font-mono font-bold uppercase tracking-wider transition-all ${showFavoritesOnly
+                  ? 'bg-rose-950/80 border-rose-500 text-rose-300 shadow-md'
+                  : 'bg-[#080808] border-[#2a1a1a] text-purple-400 hover:border-purple-600'
+                }`}
+                title="Show Favorites"
+              >
+                <Heart className={`w-3.5 h-3.5 ${showFavoritesOnly ? 'fill-rose-400 text-rose-400' : 'text-purple-400'}`} />
+              </button>
             )}
-          </button>
+          </div>
 
-          <button
-            onClick={() => setActiveTab('ciphers')}
-            className={`flex items-center gap-2 px-4 py-2 font-mono text-xs uppercase tracking-[0.15em] transition border-b-2 ${activeTab === 'ciphers'
-              ? 'text-[#8b0000] border-[#8b0000] bg-[#050505]'
-              : 'text-[#7a7a7a] border-transparent hover:text-white'
-              }`}
-          >
-            <Key className="w-4 h-4 text-amber-500" />
-            <span>Gothic Ciphers</span>
-          </button>
-        </nav>
+          <div className="mt-2 flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none font-mono text-[10px] tracking-widest uppercase">
+            <span className="flex-shrink-0 text-[#7a7a7a] ml-[1px]">Realm</span>
+            {categories.map((cat) => (
+              <button
+                key={cat}
+                onClick={() => setSelectedCategory(cat)}
+                className={`flex-shrink-0 px-3 py-1.5 rounded-full whitespace-nowrap border text-xs font-mono tracking-wider transition-all ${selectedCategory === cat
+                  ? `bg-[#8b0000] text-white border-[#8b0000] shadow-lg shadow-[#7b1f2e]/25`
+                  : `bg-white/5 text-[#7a7a7a] border-[#2a1a1a] hover:bg-white/10 hover:border-[#8b0000]/50 hover:text-white`
+                }`}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
 
-        {/* Search Bar */}
-        {activeTab === 'library' && (
-          <div className="relative flex-grow max-w-md">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#7a7a7a]" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search by title, author, or theme..."
-              className="w-full bg-[#050505] border border-[#2a1a1a] rounded pl-9 pr-4 py-2 text-xs text-[#e5e5e5] placeholder-[#4a4a4a] focus:outline-none focus:border-[#8b0000] font-mono"
-            />
+      {/* ════════════════════════════════════════════════════════════
+         TOOLS DROPDOWN (secondary features)
+         ═════════════════════════════════════════════════════════ */}
+      {(onOpenCrazyQuizzes || onOpenWheel || onOpenBossBattle || onOpenTarot || onOpenLeaderboard ||
+        onOpenSpeedRun || onOpenNumberGuess || onOpenCodingTutor || onOpenQuiz || onOpenGoals ||
+        onOpenNotes || onOpenAchievements || onOpenFriends) && (
+        <div className="max-w-7xl mx-auto px-4 sm:px-6">
+          <div className="flex items-center justify-between gap-3 mb-2">
+            <button
+              onClick={() => setToolsOpen(!toolsOpen)}
+              className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-[#2a1a1a] bg-black/40 text-xs font-mono font-bold uppercase tracking-wider hover:bg-white/10 transition-all group"
+            >
+              <Menu className={`w-3.5 h-3.5 ${toolsOpen ? 'rotate-180' : ''}`} />
+              <span>Scholar's Tools</span>
+              <ChevronDown className="w-3 h-3 transition-transform" style={{ transform: toolsOpen ? 'rotate(180deg)' : 'rotate(0deg)' }} />
+            </button>
+
+            {onOpenFriends && (
+              <button
+                onClick={onOpenFriends}
+                className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-teal-500/60 bg-teal-950/10 text-teal-300 text-xs font-mono font-bold uppercase tracking-wider hover:bg-teal-950/20 hover:border-teal-500 transition-all"
+              >
+                <Users className="w-3.5 h-3.5 text-teal-400" />
+                <span className="hidden sm:inline">Lounge 💬</span>
+              </button>
+            )}
+          </div>
+
+          {toolsOpen && (
+            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-2 mb-4">
+              {SECONDARY_TOOLS.map((tool) => {
+                const handler = toolHandlers[tool.onOpen];
+
+                if (!handler) return null;
+
+                return (
+                  <button
+                    key={tool.id}
+                    onClick={() => { handler(); setToolsOpen(false); }}
+                    className="flex flex-col items-center gap-1 px-2 py-2 rounded-xl border border-[#2a1a1a] bg-white/5 text-[10px] font-mono font-bold uppercase tracking-wider text-[#7a7a7a] hover:bg-white/10 hover:border-[#8b0000]/50 hover:text-white transition-all group"
+                  >
+                    <tool.icon className={`w-4 h-4 mb-0.5 ${tool.id === 'coding' ? 'text-purple-400' : tool.id === 'speedrun' ? 'text-emerald-400' : tool.id === 'number' ? 'text-pink-400' : tool.id === 'leaderboard' ? 'text-amber-400' : tool.id === 'boss' ? 'text-purple-400' : tool.id === 'tarot' ? 'text-indigo-400' : tool.id === 'quiz' ? 'text-purple-400' : tool.id === 'goals' ? 'text-emerald-400' : tool.id === 'notes' ? 'text-indigo-400' : tool.id === 'achievements' ? 'text-amber-400' : 'text-[#7a7a7a]'}`} />
+                    <span>{tool.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* ════════════════════════════════════════════════════════════
+         MOBILE MENU TRIGGER
+         ══════════════════════════════════════════════════════════ */}
+      <div className="md:hidden max-w-7xl mx-auto px-4 py-2 border-t border-[#2a1a1a]">
+        <button
+          onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+          className="flex items-center justify-between w-full px-4 py-2 rounded-xl border border-[#2a1a1a] bg-black/40 text-[#e5e5e5] font-mono text-xs font-bold uppercase tracking-wider transition-all hover:bg-white/10"
+        >
+          <span>More Options</span>
+          <ChevronDown className="w-3.5 h-3.5 transition-transform" style={{ transform: isMobileMenuOpen ? 'rotate(180deg)' : 'rotate(0deg)' }} />
+        </button>
+
+        {isMobileMenuOpen && (
+          <div className="mt-2 space-y-1">
+            <div className="grid grid-cols-2 gap-2">
+              {SECONDARY_TOOLS.map((tool) => {
+                const handler = toolHandlers[tool.onOpen];
+
+                if (!handler) return null;
+
+                return (
+                  <button
+                    key={tool.id}
+                    onClick={() => { handler(); setIsMobileMenuOpen(false); }}
+                    className="flex items-center justify-between px-3 py-2 rounded-lg border border-[#2a1a1a] bg-black/40 text-xs font-mono font-bold text-[#e5e5e5] transition-all hover:bg-white/10"
+                  >
+                    <span>{tool.label}</span>
+                    <tool.icon className="w-3.5 h-3.5" />
+                  </button>
+                );
+              })}
+            </div>
+            {onOpenFriends && (
+              <button
+                onClick={() => { onOpenFriends(); setIsMobileMenuOpen(false); }}
+                className="flex items-center gap-2 px-3 py-2 rounded-lg border border-teal-500/60 bg-teal-950/10 text-teal-300 text-xs font-mono font-bold hover:bg-teal-950/20 transition-all"
+              >
+                <Users className="w-3.5 h-3.5 text-teal-400" />
+                <span>Lounge 💬</span>
+              </button>
+            )}
           </div>
         )}
       </div>
-
-      {/* Category Pills */}
-      {activeTab === 'library' && (
-        <div className="max-w-7xl mx-auto mt-3 flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none font-mono text-[10px] tracking-wider uppercase">
-          {categories.map((cat) => (
-            <button
-              key={cat}
-              onClick={() => setSelectedCategory(cat)}
-              className={`px-3 py-1 rounded-sm whitespace-nowrap border transition ${selectedCategory === cat
-                ? 'bg-[#8b0000] text-white border-[#8b0000]'
-                : 'bg-[#080808] text-[#7a7a7a] border-[#2a1a1a] hover:text-white hover:border-[#8b0000]'
-                }`}
-            >
-              {cat}
-            </button>
-          ))}
-        </div>
-      )}
     </header>
   );
 };

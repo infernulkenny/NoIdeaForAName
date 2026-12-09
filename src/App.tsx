@@ -28,6 +28,8 @@ import { FriendsHubModal } from './components/FriendsHubModal';
 import { PremiumLibrary } from './components/PremiumLibrary';
 import { ChatPage } from './components/ChatPage';
 import { NumberGuessGame } from './components/NumberGuessGame';
+import { BookTradeModal } from './components/BookTradeModal';
+import { AlternateEndingModal } from './components/AlternateEndingModal';
 import { AICodingTutor } from './components/AICodingTutor';
 import { BookOpen, Skull, Sparkles, Shield, Key } from 'lucide-react';
 
@@ -75,6 +77,8 @@ export default function App() {
   const [isFriendsOpen, setIsFriendsOpen] = useState(false);
   const [isNumberGuessOpen, setIsNumberGuessOpen] = useState(false);
   const [isCodingTutorOpen, setIsCodingTutorOpen] = useState(false);
+  const [isBookTradeOpen, setIsBookTradeOpen] = useState(false);
+  const [isAlternateEndingOpen, setIsAlternateEndingOpen] = useState(false);
 
   // Dedicated realtime chat page (shareable via #chat-<room> URL)
   const [isChatPage, setIsChatPage] = useState(false);
@@ -520,6 +524,8 @@ export default function App() {
           setIsVillainMode={setIsVillainMode}
           onOpenNumberGuess={() => setIsNumberGuessOpen(true)}
           onOpenCodingTutor={() => setIsCodingTutorOpen(true)}
+          onOpenBookTrade={() => setIsBookTradeOpen(true)}
+          onOpenAlternateEnding={() => setIsAlternateEndingOpen(true)}
         />
 
         {/* VILLAIN MODE TICKER BANNER */}
@@ -756,6 +762,22 @@ export default function App() {
         onAddCoins={handleAddCoins}
         onUpdateUserStats={handleUpdateUserStats}
         onUnlockBookDirect={handleUnlockBookDirect}
+      />
+
+      <BookTradeModal
+        isOpen={isBookTradeOpen}
+        onClose={() => setIsBookTradeOpen(false)}
+        user={user}
+        allBooks={BOOKS_DATA}
+        onAddCoins={handleAddCoins}
+        onUpdateUserStats={handleUpdateUserStats}
+      />
+
+      <AlternateEndingModal
+        isOpen={isAlternateEndingOpen}
+        onClose={() => setIsAlternateEndingOpen(false)}
+        user={user}
+        allBooks={BOOKS_DATA}
       />
 
       {/* Theme Switcher Floating Picker */}

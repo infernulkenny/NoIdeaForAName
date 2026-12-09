@@ -5,6 +5,7 @@ import { Server as SocketIOServer } from "socket.io";
 import { createServer as createViteServer } from "vite";
 import { GoogleGenAI } from "@google/genai";
 import dotenv from "dotenv";
+import { BookTrade, AlternateEnding } from "./src/types";
 
 dotenv.config();
 
@@ -459,6 +460,92 @@ Provide a brilliant, engaging, analytical response that encourages creative crit
     const { username, friend } = _req.params;
     removeFriendship(username, friend);
     res.json({ success: true });
+  });
+
+  // ─── Book Trade API ────────────────────────────────────────────────────────
+  const bookTrades = new Map<string, BookTrade>();
+
+  app.get("/api/book-trades/:username", (_req, res) => {
+    const { username } = _req.params;
+    const trades = Array.from(bookTrades.values()).filter(
+      (t) => t.from === username || t.to === username
+    );
+    res.json({ trades });
+  });
+
+  app.post("/api/book-trades", (_req, res) => {
+    const { from, to, bookId, bookTitle } = _req.body;
+    if (!from || !to || !bookId || !bookTitle || from === to) {
+      return res.status(400).json({ error: "Invalid trade request" });
+    }
+    const trade: BookTrade = {
+      id: `trade-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      from,
+      to,
+      bookId,
+      bookTitle,
+      status: "pending",
+      createdAt: new Date().toISOString(),
+    };
+    bookTrades.set(trade.id, trade);
+    res.json({ success: true, trade });
+  });
+
+  app.post("/api/book-trades/respond", (_req, res) => {
+    const { tradeId, action } = _req.body;
+    const trade = bookTrades.get(tradeId);
+    if (!trade) {
+      return res.status(404).json({ error: "Trade not found" });
+    }
+    if (trade.status !== "pending") {
+      return res.status(400).json({ error: "Trade already handled" });
+    }
+    if (action === "accept") {
+      trade.status = "accepted";
+      res.json({ success: true, action: "accepted" });
+    } else {
+      trade.status = "rejected";
+      res.json({ success: true, action: "rejected" });
+    }
+  });
+
+  // ─── Alternate Ending API ─────────────────────────────────────────────────
+  const alternateEndings = new Map<string, AlternateEnding>();
+
+  app.get("/api/alternate-endings/:bookId", (_req, res) => {
+    const { bookId } = _req.params;
+    const endings = Array.from(alternateEndings.values()).filter(
+      (e) => e.bookId === bookId
+    );
+    res.json({ endings });
+  });
+
+  app.post("/api/alternate-endings", (_req, res) => {
+    const { bookId, bookTitle, author, endingText } = _req.body;
+    if (!bookId || !bookTitle || !author || !endingText) {
+      return res.status(400).json({ error: "Missing required fields" });
+    }
+    const ending: AlternateEnding = {
+      id: `ending-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      bookId,
+      bookTitle,
+      author,
+      endingText,
+      createdAt: new Date().toISOString(),
+      likes: 0,
+    };
+    alternateEndings.set(ending.id, ending);
+    res.json({ success: true, ending });
+  });
+
+  app.post("/api/alternate-endings/:endingId/like", (_req, res) => {
+    const { endingId } = _req.params;
+    const ending = alternateEndings.get(endingId);
+    if (!ending) {
+      return res.status(404).json({ error: "Ending not found" });
+    }
+    ending.likes += 1;
+    res.json({ success: true, likes: ending.likes });
   });
 
   // Vite middleware in development vs Static serving in production

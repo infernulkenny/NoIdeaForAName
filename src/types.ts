@@ -102,6 +102,8 @@ export interface BookNote {
   createdAt: string;
 }
 
+export type ChallengeType = 'cipher' | 'anagram';
+
 export interface CipherChallenge {
   id: string;
   title: string;
@@ -111,6 +113,7 @@ export interface CipherChallenge {
   rewardToken: string;
   discountRate: number;
   unlocked: boolean;
+  type?: ChallengeType;
 }
 
 export interface OracleAnalysisRequest {
@@ -173,5 +176,25 @@ export interface SharedBook {
   bookTitle: string;
   message: string;
   sentAt: string;
+}
+
+export interface BookTrade {
+  id: string;
+  from: string;
+  to: string;
+  bookId: string;
+  bookTitle: string;
+  status: 'pending' | 'accepted' | 'rejected' | 'completed';
+  createdAt: string;
+}
+
+export interface AlternateEnding {
+  id: string;
+  bookId: string;
+  bookTitle: string;
+  author: string;
+  endingText: string;
+  createdAt: string;
+  likes: number;
 }
 
