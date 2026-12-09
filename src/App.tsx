@@ -25,6 +25,8 @@ import { LeaderboardModal } from './components/LeaderboardModal';
 import { SpeedRunQuizModal } from './components/SpeedRunQuizModal';
 import { UserProfileModal } from './components/UserProfileModal';
 import { FriendsHubModal } from './components/FriendsHubModal';
+import { PremiumLibrary } from './components/PremiumLibrary';
+import { ChatPage } from './components/ChatPage';
 import { NumberGuessGame } from './components/NumberGuessGame';
 import { AICodingTutor } from './components/AICodingTutor';
 import { BookOpen, Skull, Sparkles, Shield, Key } from 'lucide-react';
@@ -74,6 +76,9 @@ export default function App() {
   const [isNumberGuessOpen, setIsNumberGuessOpen] = useState(false);
   const [isCodingTutorOpen, setIsCodingTutorOpen] = useState(false);
 
+  // Dedicated realtime chat page (shareable via #chat-<room> URL)
+  const [isChatPage, setIsChatPage] = useState(false);
+
   // App Layout Frame Mode & Villain Theme
   const [isMobileFrame, setIsMobileFrame] = useState(false);
   const [isVillainMode, setIsVillainMode] = useState(false);
@@ -112,6 +117,21 @@ export default function App() {
     loadNotes();
     loadFavorites();
   }, []);
+
+  // Hash-based routing for the shareable realtime chat page (#chat-<room>)
+  useEffect(() => {
+    const onHashChange = () => {
+      const hash = window.location.hash;
+      if (hash.startsWith('#chat-')) {
+        setIsChatPage(true);
+      } else if (isChatPage) {
+        setIsChatPage(false);
+      }
+    };
+    onHashChange();
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, [isChatPage]);
 
   const loadNotes = () => {
     const data = localStorage.getItem('obsidian_book_notes');
@@ -513,68 +533,54 @@ export default function App() {
         )}
 
         {/* Main Body View */}
-        <main className="pb-16">
-          {activeTab === 'library' && (
-            <div className="max-w-7xl mx-auto px-4 sm:px-8 py-6 space-y-8">
-              
-              {/* Token Submission Panel */}
-              <TokenDiscountPanel
-                user={user}
-                onApplyTokenSuccess={handleApplyTokenSuccess}
-                onApplyRngDiscountSuccess={handleApplyRngDiscountSuccess}
-                onOpenAuth={() => setIsAuthOpen(true)}
-                onDeductCoins={handleDeductCoins}
-                allBooks={BOOKS_DATA}
-              />
+        {isChatPage ? (
+          <main className="pb-16">
+            <ChatPage
+              user={user}
+              onBackToLibrary={() => {
+                setIsChatPage(false);
+                window.location.hash = '';
+                setActiveTab('library');
+              }}
+            />
+          </main>
+        ) : (
+          <main className="pb-16">
+            {activeTab === 'library' && (
+              <div className="max-w-7xl mx-auto px-4 sm:px-8 py-6 space-y-8">
+                
+                {/* Token Submission Panel */}
+                <TokenDiscountPanel
+                  user={user}
+                  onApplyTokenSuccess={handleApplyTokenSuccess}
+                  onApplyRngDiscountSuccess={handleApplyRngDiscountSuccess}
+                  onOpenAuth={() => setIsAuthOpen(true)}
+                  onDeductCoins={handleDeductCoins}
+                  allBooks={BOOKS_DATA}
+                />
 
-              {/* Book Grid Header */}
-              <div className="flex items-center justify-between border-b border-[#2a1a1a] pb-3">
-                <h2 className="font-cinzel text-lg uppercase tracking-[0.15em] font-light text-[#e5e5e5] flex items-center gap-2">
-                  <BookOpen className="w-5 h-5" style={{ color: theme.colors.primary }} />
-                  {theme.archivesLabel(filteredBooks.length)}
-                </h2>
-                <div className="flex items-center gap-3">
-                  {showFavoritesOnly && (
-                    <span className="text-xs font-mono text-rose-400 bg-rose-950/60 border border-rose-600 px-2 py-0.5 uppercase tracking-wider">
-                      ♥ Favorites Filter Active
-                    </span>
-                  )}
-                  <span className="text-xs font-mono text-[#7a7a7a] uppercase tracking-wider">
-                    {selectedCategory}
-                  </span>
-                </div>
+                <PremiumLibrary
+                  books={filteredBooks}
+                  user={user}
+                  issuedBooks={issuedBooks}
+                  favorites={favorites}
+                  searchQuery={searchQuery}
+                  setSearchQuery={setSearchQuery}
+                  selectedCategory={selectedCategory}
+                  setSelectedCategory={setSelectedCategory}
+                  categories={CATEGORIES}
+                  showFavoritesOnly={showFavoritesOnly}
+                  setShowFavoritesOnly={setShowFavoritesOnly}
+                  onToggleFavorite={handleToggleFavorite}
+                  onIssue={handleIssueBook}
+                  onReturn={handleReturnBook}
+                  onReadPdf={(b) => setSelectedPdfBook(b)}
+                  onOpenOracle={(b) => setSelectedOracleBook(b)}
+                  onUnlockWithCoins={handleUnlockWithCoins}
+                  onBuyWithRealMoney={(b) => setSelectedPaymentBook(b)}
+                />
               </div>
-
-              {/* Book Grid */}
-              {filteredBooks.length === 0 ? (
-                <div className="p-12 text-center rounded-none bg-[#0a0a0a] border border-[#2a1a1a] text-[#7a7a7a] font-mono text-xs">
-                  No manuscripts matched your search or favorite criteria in the shadows.
-                </div>
-              ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-                  {filteredBooks.map((book) => {
-                    const issued = issuedBooks.find((i) => i.title === book.title);
-                    return (
-                      <BookCard
-                        key={book.id}
-                        book={book}
-                        issuedBook={issued}
-                        user={user}
-                        isFavorite={favorites.includes(book.id)}
-                        onToggleFavorite={handleToggleFavorite}
-                        onIssue={handleIssueBook}
-                        onReturn={handleReturnBook}
-                        onReadPdf={(b) => setSelectedPdfBook(b)}
-                        onOpenOracle={(b) => setSelectedOracleBook(b)}
-                        onUnlockWithCoins={handleUnlockWithCoins}
-                        onBuyWithRealMoney={(b) => setSelectedPaymentBook(b)}
-                      />
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-          )}
+            )}
 
           {activeTab === 'vault' && (
             <IssuedBooksVault
@@ -596,6 +602,7 @@ export default function App() {
             />
           )}
         </main>
+        )}
       </div>
 
       {/* Footer */}

@@ -1,15 +1,201 @@
 import express from "express";
 import path from "path";
+import { createServer as createHttpServer } from "http";
+import { Server as SocketIOServer } from "socket.io";
 import { createServer as createViteServer } from "vite";
 import { GoogleGenAI } from "@google/genai";
 import dotenv from "dotenv";
 
 dotenv.config();
 
+// ─── Chat Room Types ───────────────────────────────────────────────────────────
+interface RoomUser {
+  socketId: string;
+  username: string;
+  avatar: string;
+}
+
+interface RoomMessage {
+  id: string;
+  sender: string;
+  avatar: string;
+  text: string;
+  timestamp: string;
+}
+
+// In-memory store: roomId → { users, messages }
+const rooms = new Map<string, { users: RoomUser[]; messages: RoomMessage[] }>();
+
+function getOrCreateRoom(roomId: string) {
+  if (!rooms.has(roomId)) {
+    rooms.set(roomId, { users: [], messages: [] });
+  }
+  return rooms.get(roomId)!;
+}
+
 async function startServer() {
   const app = express();
-  const PORT = Number(process.env.PORT) || 3000;
+  const httpServer = createHttpServer(app);
 
+  // ─── Socket.IO ──────────────────────────────────────────────────────────────
+  const io = new SocketIOServer(httpServer, {
+    cors: { origin: "*", methods: ["GET", "POST"] },
+  });
+
+  // ─── Friend Store (inside startServer so io is in scope) ──────────────────
+  interface FriendRequest {
+    id: string;
+    from: string;
+    to: string;
+    status: 'pending' | 'accepted' | 'rejected';
+    createdAt: string;
+  }
+
+  const friendRequests = new Map<string, FriendRequest>();
+  const friendships = new Map<string, Set<string>>();
+  const userSockets = new Map<string, Set<string>>(); // username → socketIds
+  const socketUserInfo = new Map<string, { username: string; avatar: string }>(); // socketId → info
+  const userProfiles = new Map<string, { avatar: string }>(); // username → profile
+
+  function getFriendSet(username: string): Set<string> {
+    if (!friendships.has(username)) friendships.set(username, new Set());
+    return friendships.get(username)!;
+  }
+
+  function areFriends(a: string, b: string) {
+    return getFriendSet(a).has(b);
+  }
+
+  function addFriendship(a: string, b: string) {
+    getFriendSet(a).add(b);
+    getFriendSet(b).add(a);
+  }
+
+  function removeFriendship(a: string, b: string) {
+    getFriendSet(a).delete(b);
+    getFriendSet(b).delete(a);
+  }
+
+  function getProfile(username: string) {
+    return userProfiles.get(username) || { avatar: '📜' };
+  }
+
+  function notifyFriends(username: string, payload: any) {
+    const friends = getFriendSet(username);
+    friends.forEach((friend) => {
+      const sockets = userSockets.get(friend);
+      if (sockets) {
+        sockets.forEach((sid) => io.to(sid).emit('friend_status', payload));
+      }
+    });
+  }
+
+  io.on("connection", (socket) => {
+    let currentRoom: string | null = null;
+    let currentUser: RoomUser | null = null;
+
+    // Join a chat room
+    socket.on("join_room", ({ roomId, username, avatar }: { roomId: string; username: string; avatar: string }) => {
+      const safeRoom = roomId.trim().toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, 32) || "general";
+      const room = getOrCreateRoom(safeRoom);
+
+      currentRoom = safeRoom;
+      currentUser = { socketId: socket.id, username, avatar };
+
+      // Track online status & profile
+      userProfiles.set(username, { avatar });
+      if (!userSockets.has(username)) userSockets.set(username, new Set());
+      userSockets.get(username)!.add(socket.id);
+      socketUserInfo.set(socket.id, { username, avatar });
+
+      // Remove old entry for same socket
+      room.users = room.users.filter((u) => u.socketId !== socket.id);
+      room.users.push(currentUser);
+
+      socket.join(safeRoom);
+
+      // Notify friends this user came online
+      notifyFriends(username, { username, online: true, avatar, timestamp: new Date().toISOString() });
+
+      // Send recent chat history (last 50 messages) to the joiner
+      socket.emit("chat_history", room.messages.slice(-50));
+
+      // Broadcast updated user list to everyone in the room
+      io.to(safeRoom).emit("room_users", room.users);
+
+      // System join message
+      const joinMsg: RoomMessage = {
+        id: `sys-${Date.now()}`,
+        sender: "📣 System",
+        avatar: "📣",
+        text: `${username} joined the chat! 👋`,
+        timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+      };
+      room.messages.push(joinMsg);
+      io.to(safeRoom).emit("new_message", joinMsg);
+    });
+
+    // Send a message
+    socket.on("send_message", ({ text }: { text: string }) => {
+      if (!currentRoom || !currentUser || !text?.trim()) return;
+      const room = rooms.get(currentRoom);
+      if (!room) return;
+
+      const msg: RoomMessage = {
+        id: `msg-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        sender: currentUser.username,
+        avatar: currentUser.avatar,
+        text: text.trim().slice(0, 500),
+        timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+      };
+
+      room.messages.push(msg);
+      // Keep only last 200 messages per room
+      if (room.messages.length > 200) room.messages = room.messages.slice(-200);
+
+      io.to(currentRoom).emit("new_message", msg);
+    });
+
+    // Disconnect
+    socket.on("disconnect", () => {
+      // Handle offline status for friends
+      const info = socketUserInfo.get(socket.id);
+      if (info) {
+        const { username } = info;
+        const sockets = userSockets.get(username);
+        if (sockets) {
+          sockets.delete(socket.id);
+          if (sockets.size === 0) {
+            userSockets.delete(username);
+            socketUserInfo.delete(socket.id);
+            notifyFriends(username, { username, online: false, avatar: info.avatar, timestamp: new Date().toISOString() });
+          }
+        }
+      }
+
+      if (!currentRoom || !currentUser) return;
+      const room = rooms.get(currentRoom);
+      if (!room) return;
+
+      room.users = room.users.filter((u) => u.socketId !== socket.id);
+      io.to(currentRoom).emit("room_users", room.users);
+
+      const leaveMsg: RoomMessage = {
+        id: `sys-leave-${Date.now()}`,
+        sender: "📣 System",
+        avatar: "📣",
+        text: `${currentUser.username} left the chat.`,
+        timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+      };
+      room.messages.push(leaveMsg);
+      io.to(currentRoom).emit("new_message", leaveMsg);
+
+      // Clean empty rooms
+      if (room.users.length === 0) rooms.delete(currentRoom);
+    });
+  });
+
+  const PORT = Number(process.env.PORT) || 3000;
   app.use(express.json());
 
   // Initialize Gemini client on server side
@@ -190,6 +376,91 @@ Provide a brilliant, engaging, analytical response that encourages creative crit
     }
   });
 
+  // ─── Friends API ────────────────────────────────────────────────────────────
+  app.get("/api/friends/:username", (_req, res) => {
+    const { username } = _req.params;
+    const friends = Array.from(getFriendSet(username)).map((f) => {
+      const sockets = userSockets.get(f);
+      const online = Boolean(sockets && sockets.size > 0);
+      return {
+        username: f,
+        online,
+        avatar: getProfile(f).avatar,
+      };
+    });
+    res.json({ friends });
+  });
+
+  app.get("/api/friends/requests/:username", (_req, res) => {
+    const { username } = _req.params;
+    const received = Array.from(friendRequests.values()).filter(
+      (r) => r.to === username && r.status === "pending"
+    );
+    const sent = Array.from(friendRequests.values()).filter(
+      (r) => r.from === username && r.status === "pending"
+    );
+    res.json({ received, sent });
+  });
+
+  app.post("/api/friends/request", (_req, res) => {
+    const { from, to } = _req.body;
+    if (!from || !to || from === to) {
+      return res.status(400).json({ error: "Invalid friend request" });
+    }
+    if (areFriends(from, to)) {
+      return res.status(400).json({ error: "Already friends" });
+    }
+    const alreadyPending = Array.from(friendRequests.values()).find(
+      (r) =>
+        ((r.from === from && r.to === to) || (r.from === to && r.to === from)) &&
+        r.status === "pending"
+    );
+    if (alreadyPending) {
+      return res.status(400).json({ error: "Request already pending" });
+    }
+    const request: FriendRequest = {
+      id: `fr-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      from,
+      to,
+      status: "pending",
+      createdAt: new Date().toISOString(),
+    };
+    friendRequests.set(request.id, request);
+    res.json({ success: true, request });
+  });
+
+  app.post("/api/friends/respond", (_req, res) => {
+    const { requestId, action } = _req.body; // action: 'accept' | 'reject'
+    const req_ = friendRequests.get(requestId);
+    if (!req_) {
+      return res.status(404).json({ error: "Request not found" });
+    }
+    if (req_.status !== "pending") {
+      return res.status(400).json({ error: "Request already handled" });
+    }
+    if (action === "accept") {
+      req_.status = "accepted";
+      addFriendship(req_.from, req_.to);
+      // Notify requester that request was accepted
+      const fromSockets = userSockets.get(req_.from);
+      if (fromSockets) {
+        fromSockets.forEach((sid) =>
+          io.to(sid).emit("friend_request_accepted", { from: req_.to, to: req_.from })
+        );
+      }
+      res.json({ success: true, action: "accepted" });
+    } else {
+      req_.status = "rejected";
+      res.json({ success: true, action: "rejected" });
+    }
+  });
+
+  app.delete("/api/friends/:username/:friend", (_req, res) => {
+    const { username, friend } = _req.params;
+    removeFriendship(username, friend);
+    res.json({ success: true });
+  });
+
   // Vite middleware in development vs Static serving in production
   if (process.env.NODE_ENV !== "production") {
     const vite = await createViteServer({
@@ -205,7 +476,7 @@ Provide a brilliant, engaging, analytical response that encourages creative crit
     });
   }
 
-  app.listen(PORT, "0.0.0.0", () => {
+  httpServer.listen(PORT, "0.0.0.0", () => {
     console.log(`Gothic Library Server running at http://0.0.0.0:${PORT}`);
   });
 }
