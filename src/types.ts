@@ -226,3 +226,21 @@ export interface AlternateEnding {
   likes: number;
 }
 
+export interface GossipPost {
+  id: string;
+  author: string;
+  authorAvatar: string;
+  content: string;
+  image?: string;
+  likes: string[]; // usernames who liked
+  comments: GossipComment[];
+  createdAt: string;
+}
+
+export interface GossipComment {
+  id: string;
+  author: string;
+  content: string;
+  createdAt: string;
+}
+

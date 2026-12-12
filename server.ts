@@ -5,7 +5,7 @@ import { Server as SocketIOServer } from "socket.io";
 import { createServer as createViteServer } from "vite";
 import { GoogleGenAI } from "@google/genai";
 import dotenv from "dotenv";
-import { BookTrade, AlternateEnding, UserAccount } from "./src/types";
+import { BookTrade, AlternateEnding, UserAccount, GossipPost, GossipComment } from "./src/types";
 
 dotenv.config();
 
@@ -614,6 +614,85 @@ Provide a brilliant, engaging, analytical response that encourages creative crit
       return res.status(404).json({ error: "User not found" });
     }
     res.json({ success: true, user: account });
+  });
+
+  // ─── Gossip / Tea Feed API (Instagram-style social feed) ──────────────────
+  const gossipPosts = new Map<string, GossipPost>();
+
+  app.get("/api/gossip/feed", (_req, res) => {
+    const posts = Array.from(gossipPosts.values()).sort(
+      (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+    );
+    res.json({ success: true, posts });
+  });
+
+  app.post("/api/gossip/post", (_req, res) => {
+    const { author, authorAvatar, content, image } = _req.body;
+    if (!author || !content) {
+      return res.status(400).json({ error: "Missing author or content" });
+    }
+    const post: GossipPost = {
+      id: `gossip-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      author,
+      authorAvatar: authorAvatar || '📜',
+      content,
+      image,
+      likes: [],
+      comments: [],
+      createdAt: new Date().toISOString(),
+    };
+    gossipPosts.set(post.id, post);
+    res.json({ success: true, post });
+  });
+
+  app.post("/api/gossip/like", (_req, res) => {
+    const { postId, username } = _req.body;
+    if (!postId || !username) {
+      return res.status(400).json({ error: "Missing postId or username" });
+    }
+    const post = gossipPosts.get(postId);
+    if (!post) {
+      return res.status(404).json({ error: "Post not found" });
+    }
+    if (post.likes.includes(username)) {
+      post.likes = post.likes.filter((u) => u !== username);
+    } else {
+      post.likes.push(username);
+    }
+    res.json({ success: true, likes: post.likes.length, liked: post.likes.includes(username) });
+  });
+
+  app.post("/api/gossip/comment", (_req, res) => {
+    const { postId, author, content } = _req.body;
+    if (!postId || !author || !content) {
+      return res.status(400).json({ error: "Missing fields" });
+    }
+    const post = gossipPosts.get(postId);
+    if (!post) {
+      return res.status(404).json({ error: "Post not found" });
+    }
+    const comment: GossipComment = {
+      id: `comment-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      author,
+      content,
+      createdAt: new Date().toISOString(),
+    };
+    post.comments.push(comment);
+    res.json({ success: true, comment });
+  });
+
+  app.delete("/api/gossip/post/:postId", (_req, res) => {
+    const { postId } = _req.params;
+    const { username } = _req.query;
+    const post = gossipPosts.get(postId);
+    if (!post) {
+      return res.status(404).json({ error: "Post not found" });
+    }
+    if (post.author !== username && username !== OVERSEER_USERNAME) {
+      return res.status(403).json({ error: "Not authorized to delete this post" });
+    }
+    gossipPosts.delete(postId);
+    res.json({ success: true });
   });
 
   // Vite middleware in development vs Static serving in production

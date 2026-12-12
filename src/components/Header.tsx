@@ -43,6 +43,7 @@ interface HeaderProps {
   onOpenBookTrade?: () => void;
   onOpenAlternateEnding?: () => void;
   onOpenOverseer?: () => void;
+  onOpenGossip?: () => void;
 }
 
 const SECONDARY_TOOLS = [
@@ -60,6 +61,7 @@ const SECONDARY_TOOLS = [
   { id: 'booktrade', label: 'Book Trade 📖', icon: BookOpen, onOpen: 'onOpenBookTrade' },
   { id: 'alternateending', label: 'Alt. Ending ✍️', icon: Pencil, onOpen: 'onOpenAlternateEnding' },
   { id: 'overseer', label: 'Overseer 👁️', icon: Shield, onOpen: 'onOpenOverseer' },
+  { id: 'gossip', label: 'Tea & Gossip ☕', icon: Users, onOpen: 'onOpenGossip' },
 ] as const;
 
 export const Header: React.FC<HeaderProps> = ({
@@ -94,6 +96,7 @@ export const Header: React.FC<HeaderProps> = ({
   setIsVillainMode,
   onOpenNumberGuess,
   onOpenCodingTutor,
+  onOpenGossip,
 }) => {
   const { theme } = useTheme();
   const discountPercent = user ? Math.round((1 - user.discountRate) * 100) : 0;
@@ -113,6 +116,7 @@ export const Header: React.FC<HeaderProps> = ({
     onOpenGoals: onOpenGoals,
     onOpenNotes: onOpenNotes,
     onOpenAchievements: onOpenAchievements,
+    onOpenGossip: onOpenGossip,
   };
 
   React.useEffect(() => {
@@ -370,7 +374,7 @@ export const Header: React.FC<HeaderProps> = ({
                     onClick={() => { handler(); setToolsOpen(false); }}
                     className="flex flex-col items-center gap-1 px-2 py-2 rounded-xl border border-[#2a1a1a] bg-white/5 text-[10px] font-mono font-bold uppercase tracking-wider text-[#7a7a7a] hover:bg-white/10 hover:border-[#8b0000]/50 hover:text-white transition-all group"
                   >
-                    <tool.icon className={`w-4 h-4 mb-0.5 ${tool.id === 'coding' ? 'text-purple-400' : tool.id === 'speedrun' ? 'text-emerald-400' : tool.id === 'number' ? 'text-pink-400' : tool.id === 'leaderboard' ? 'text-amber-400' : tool.id === 'boss' ? 'text-purple-400' : tool.id === 'tarot' ? 'text-indigo-400' : tool.id === 'quiz' ? 'text-purple-400' : tool.id === 'goals' ? 'text-emerald-400' : tool.id === 'notes' ? 'text-indigo-400' : tool.id === 'achievements' ? 'text-amber-400' : 'text-[#7a7a7a]'}`} />
+                    <tool.icon className={`w-4 h-4 mb-0.5 ${tool.id === 'coding' ? 'text-purple-400' : tool.id === 'speedrun' ? 'text-emerald-400' : tool.id === 'number' ? 'text-pink-400' : tool.id === 'leaderboard' ? 'text-amber-400' : tool.id === 'boss' ? 'text-purple-400' : tool.id === 'tarot' ? 'text-indigo-400' : tool.id === 'quiz' ? 'text-purple-400' : tool.id === 'goals' ? 'text-emerald-400' : tool.id === 'notes' ? 'text-indigo-400' : tool.id === 'achievements' ? 'text-amber-400' : tool.id === 'gossip' ? 'text-amber-400' : 'text-[#7a7a7a]'}`} />
                     <span>{tool.label}</span>
                   </button>
                 );

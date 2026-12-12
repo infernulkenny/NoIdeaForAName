@@ -31,6 +31,7 @@ import { NumberGuessGame } from './components/NumberGuessGame';
 import { BookTradeModal } from './components/BookTradeModal';
 import { AlternateEndingModal } from './components/AlternateEndingModal';
 import { OverseerModal } from './components/OverseerModal';
+import { GossipFeedModal } from './components/GossipFeedModal';
 import { AICodingTutor } from './components/AICodingTutor';
 import { BookOpen, Skull, Sparkles, Shield, Key } from 'lucide-react';
 
@@ -157,6 +158,7 @@ export default function App() {
   const [isBookTradeOpen, setIsBookTradeOpen] = useState(false);
   const [isAlternateEndingOpen, setIsAlternateEndingOpen] = useState(false);
   const [isOverseerOpen, setIsOverseerOpen] = useState(false);
+  const [isGossipOpen, setIsGossipOpen] = useState(false);
 
   // Dedicated realtime chat page (shareable via #chat-<room> URL)
   const [isChatPage, setIsChatPage] = useState(false);
@@ -641,6 +643,7 @@ export default function App() {
           onOpenBookTrade={() => setIsBookTradeOpen(true)}
           onOpenAlternateEnding={() => setIsAlternateEndingOpen(true)}
           onOpenOverseer={() => setIsOverseerOpen(true)}
+          onOpenGossip={() => setIsGossipOpen(true)}
         />
 
         {/* VILLAIN MODE TICKER BANNER */}
@@ -898,6 +901,12 @@ export default function App() {
       <OverseerModal
         isOpen={isOverseerOpen}
         onClose={() => setIsOverseerOpen(false)}
+        user={user}
+      />
+
+      <GossipFeedModal
+        isOpen={isGossipOpen}
+        onClose={() => setIsGossipOpen(false)}
         user={user}
       />
 
