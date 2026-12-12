@@ -249,6 +249,15 @@ export const Header: React.FC<HeaderProps> = ({
                     {discountPercent}% OFF
                   </span>
                 )}
+                {/* XP Level Badge */}
+                <span className="bg-purple-950/40 border border-purple-600/50 text-purple-300 text-[10px] px-2 py-0.5 rounded font-mono font-bold">
+                  LV {user.level ?? 1}
+                </span>
+                {/* Reading Streak */}
+                <span className="bg-emerald-950/40 border border-emerald-600/50 text-emerald-300 text-[10px] px-2 py-0.5 rounded font-mono font-bold flex items-center gap-1">
+                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                  🔥 {(user.readingStreak ?? 0)}
+                </span>
                 <button
                   onClick={onLogout}
                   className="text-[#7a7a7a] hover:text-[#8b0000] p-1 transition"

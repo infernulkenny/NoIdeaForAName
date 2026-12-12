@@ -44,15 +44,18 @@ export interface UserAccount {
   solvedCiphers: string[];
   favorites?: string[];
   xp?: number;
+  level?: number;
   quizHighScore?: number;
   villainResult?: string;
   coins?: number;
   unlockedBookIds?: string[];
   rngBookDiscounts?: Record<string, number>;
   readingStreak?: number;
+  lastReadDate?: string;
+  readMinutesTotal?: number;
   targetBooksYear?: number;
   targetDailyMinutes?: number;
-  readMinutesTotal?: number;
+  booksCompleted?: string[];
   upgrades?: {
     xpMultiplier?: number; // e.g. 2.0
     coinMagnet?: number; // e.g. 1.25
@@ -72,6 +75,30 @@ export interface UserAccount {
     avatarUrl: string;
     connectedAt: string;
   };
+}
+
+export interface ReadingSession {
+  id: string;
+  bookId: string;
+  bookTitle: string;
+  minutes: number;
+  date: string;
+  xpEarned: number;
+}
+
+export interface BossBattle {
+  id: string;
+  bookId: string;
+  bookTitle: string;
+  bossName: string;
+  bossHp: number;
+  playerHp: number;
+  requiredPages: number;
+  pagesRead: number;
+  rewardToken: string;
+  rewardCoins: number;
+  status: 'active' | 'won' | 'lost';
+  createdAt: string;
 }
 
 export interface StoreItem {

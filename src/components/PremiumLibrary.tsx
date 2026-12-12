@@ -1,10 +1,27 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  BookOpen, Search, Heart, Shield, CreditCard, MoreHorizontal,
+  BookOpen, Search, Heart, Shield, CreditCard, MoreHorizontal, Moon, Star,
 } from 'lucide-react';
 import { Book, IssuedBook, UserAccount } from '../types';
 import { useTheme } from '../themes/ThemeContext';
+
+// ─── Daily Oracle Quotes ───────────────────────────────────────────────────
+const ORACLE_QUOTES = [
+  { text: 'The first page holds the secret the last page conceals.', author: '— The Athenaeum' },
+  { text: 'A book is a dream that you hold in your hands.', author: '— Neil Gaiman' },
+  { text: 'In the silence between words, the truth hides.', author: '— The Oracle' },
+  { text: 'Read not to contradict, but to weigh and consider.', author: '— Francis Bacon' },
+  { text: 'The library is a sanctuary for the restless mind.', author: '— Athenaeum Inscription' },
+  { text: 'Every book is a door. Open one and step through.', author: '— The Librarian' },
+  { text: 'Knowledge is the only treasure that multiplies when shared.', author: '— Ancient Proverb' },
+  { text: 'Gothic shadows hide the brightest insights.', author: '— The Athenaeum' },
+];
+
+const getDailyQuote = () => {
+  const dayIndex = Math.floor(Date.now() / 86400000) % ORACLE_QUOTES.length;
+  return ORACLE_QUOTES[dayIndex];
+};
 
 interface PremiumLibraryProps {
   books: Book[];
@@ -71,6 +88,38 @@ export const PremiumLibrary: React.FC<PremiumLibraryProps> = ({
 
   return (
     <section className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-10">
+
+      {/* ─── Daily Oracle Quote ─── */}
+      <div className="px-2">
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6 }}
+          className="rounded-2xl border border-purple-500/30 bg-gradient-to-r from-[#1a102e] to-[#0f081a] p-4 md:p-6 shadow-xl shadow-purple-900/30 relative overflow-hidden"
+        >
+          <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-20 pointer-events-none" />
+          <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <Moon className="w-6 h-6 text-purple-400 animate-pulse" />
+              <div>
+                <p className="text-[10px] font-mono text-purple-400/70 uppercase tracking-wider">
+                  Daily Oracle Reading
+                </p>
+                <p className="text-purple-200 font-serif text-lg md:text-xl italic leading-relaxed">
+                  "{getDailyQuote().text}"
+                </p>
+                <p className="text-xs font-mono text-purple-400 mt-1">{getDailyQuote().author}</p>
+              </div>
+            </div>
+            <div className="hidden md:flex items-center gap-2">
+              <Star className="w-4 h-4 text-amber-400 animate-pulse" />
+              <span className="text-xs font-mono text-amber-300">
+                ✨ Return tomorrow for a new prophecy
+              </span>
+            </div>
+          </div>
+        </motion.div>
+      </div>
 
       {/* ─── Hero Banner ─── */}
       <div className="relative px-2">

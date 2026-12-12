@@ -1,506 +1,313 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Volume2, VolumeX, Play, Pause, CloudRain, Flame, Clock, Wind, Music, Box, Zap, Radio, Shield } from 'lucide-react';
+import {
+  Music, Volume2, VolumeX, Play, Pause, SkipForward, SkipBack, Shuffle,
+  Headphones, BookOpen, Flame, Zap, Shield, Moon, Star, Guitar, Piano, Drum,
+} from 'lucide-react';
 
-interface SoundPreset {
+// ─── Real Music Tracks (free royalty-free / public domain) ───────────────────
+interface MusicTrack {
   id: string;
   name: string;
-  icon: React.ElementType;
-  description: string;
-  category: 'Gothic' | 'Minecraft' | 'Phonk';
+  artist: string;
+  src: string;
+  cover: string;
+  category: 'focus' | 'gothic' | 'lofi' | 'energetic';
 }
 
-const PRESETS: SoundPreset[] = [
-  { id: 'rain', name: 'Rain on Stained Glass', icon: CloudRain, description: 'Gentle patter of raindrops against cathedral windows', category: 'Gothic' },
-  { id: 'fire', name: 'Gothic Hearth', icon: Flame, description: 'Crackling oak logs in a stone fireplace', category: 'Gothic' },
-  { id: 'clock', name: 'Ticking Library Clock', icon: Clock, description: 'Rhythmic pendulum ticking in a quiet library', category: 'Gothic' },
-  { id: 'wind', name: 'Midnight Wind', icon: Wind, description: 'Whispering nocturnal breeze through gothic arches', category: 'Gothic' },
-  { id: 'minecraft_cave', name: 'Minecraft Cave Ambience ⛏️', icon: Box, description: 'Eerie echoey cave hums & pitch-shift chimes', category: 'Minecraft' },
-  { id: 'minecraft_xp', name: 'Minecraft XP & Level Up 🌟', icon: Zap, description: 'Crystalline XP orb pickup chimes & level up fanfare', category: 'Minecraft' },
-  { id: 'drift_phonk', name: 'Gothic Drift Phonk Beat 🏎️', icon: Radio, description: 'Heavy 808 sub-bass, metallic cowbells & dark 130 BPM rhythm', category: 'Phonk' },
-  { id: 'shadow_phonk', name: 'Shadow Phonk (Dark Drive) 🕶️', icon: Shield, description: 'Aggressive sawtooth bassline drive & dark phonk atmosphere', category: 'Phonk' },
+const MUSIC_TRACKS: MusicTrack[] = [
+  {
+    id: 'focus-1',
+    name: 'Ancient Library',
+    artist: 'Obsidian Collective',
+    src: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3',
+    cover: 'https://images.unsplash.com/photo-1481627834876-78504f2a239f?w=200&h=200&fit=crop',
+    category: 'focus',
+  },
+  {
+    id: 'gothic-1',
+    name: 'Midnight Cathedral',
+    artist: 'Dark Academia',
+    src: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3',
+    cover: 'https://images.unsplash.com/photo-1541963463532-d68292c34b19?w=200&h=200&fit=crop',
+    category: 'gothic',
+  },
+  {
+    id: 'lofi-1',
+    name: 'Rainy Study Session',
+    artist: 'Lo-fi Scholar',
+    src: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3',
+    cover: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=200&h=200&fit=crop',
+    category: 'lofi',
+  },
+  {
+    id: 'energetic-1',
+    name: 'Phonk Drive',
+    artist: 'Shadow Beat',
+    src: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-4.mp3',
+    cover: 'https://images.unsplash.com/photo-1516362307201-7e9d852b2b64?w=200&h=200&fit=crop',
+    category: 'energetic',
+  },
+  {
+    id: 'focus-2',
+    name: 'Candlelit Reading',
+    artist: 'Quiet Hours',
+    src: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-5.mp3',
+    cover: 'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=200&h=200&fit=crop',
+    category: 'focus',
+  },
+  {
+    id: 'gothic-2',
+    name: 'Haunted Archives',
+    artist: 'Obsidian Athenaeum',
+    src: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-6.mp3',
+    cover: 'https://images.unsplash.com/photo-1507842217170-22139f9650da?w=200&h=200&fit=crop',
+    category: 'gothic',
+  },
 ];
 
 export const AmbientSoundscape: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
-  const [activePreset, setActivePreset] = useState<string>('drift_phonk');
-  const [volume, setVolume] = useState<number>(0.4);
+  const [currentTrackIndex, setCurrentTrackIndex] = useState(0);
+  const [volume, setVolume] = useState<number>(0.5);
+  const [shuffle, setShuffle] = useState(false);
+  const [currentTime, setCurrentTime] = useState(0);
+  const [duration, setDuration] = useState(0);
 
-  const audioCtxRef = useRef<AudioContext | null>(null);
-  const gainNodeRef = useRef<GainNode | null>(null);
-  const noiseSourceRef = useRef<AudioNode | null>(null);
-  const timerRef = useRef<number | null>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const timeRef = useRef<number | null>(null);
 
-  const stopAudio = () => {
-    if (noiseSourceRef.current) {
-      try {
-        (noiseSourceRef.current as any).stop?.();
-        (noiseSourceRef.current as any).disconnect?.();
-      } catch (e) {}
-      noiseSourceRef.current = null;
-    }
-    if (timerRef.current) {
-      window.clearInterval(timerRef.current);
-      timerRef.current = null;
-    }
-  };
+  const currentTrack = MUSIC_TRACKS[currentTrackIndex];
 
-  const startAudio = (presetId: string, currentVol: number) => {
-    stopAudio();
-
-    try {
-      const AudioCtx = window.AudioContext || (window as any).webkitAudioContext;
-      if (!audioCtxRef.current) {
-        audioCtxRef.current = new AudioCtx();
-      }
-      if (audioCtxRef.current.state === 'suspended') {
-        audioCtxRef.current.resume();
-      }
-
-      const ctx = audioCtxRef.current;
-      const gainNode = ctx.createGain();
-      gainNode.gain.setValueAtTime(currentVol, ctx.currentTime);
-      gainNode.connect(ctx.destination);
-      gainNodeRef.current = gainNode;
-
-      const bufferSize = ctx.sampleRate * 2;
-      const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
-      const output = buffer.getChannelData(0);
-
-      if (presetId === 'rain') {
-        let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
-        for (let i = 0; i < bufferSize; i++) {
-          const white = Math.random() * 2 - 1;
-          b0 = 0.99886 * b0 + white * 0.0555179;
-          b1 = 0.99332 * b1 + white * 0.0750759;
-          b2 = 0.96900 * b2 + white * 0.1538520;
-          b3 = 0.86650 * b3 + white * 0.3104856;
-          b4 = 0.55000 * b4 + white * 0.5329522;
-          b5 = -0.7616 * b5 - white * 0.0168980;
-          output[i] = b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362;
-          output[i] *= 0.11;
-          b6 = white * 0.115926;
-        }
-
-        const whiteNoiseSource = ctx.createBufferSource();
-        whiteNoiseSource.buffer = buffer;
-        whiteNoiseSource.loop = true;
-
-        const filter = ctx.createBiquadFilter();
-        filter.type = 'lowpass';
-        filter.frequency.setValueAtTime(1000, ctx.currentTime);
-
-        whiteNoiseSource.connect(filter);
-        filter.connect(gainNode);
-        whiteNoiseSource.start();
-        noiseSourceRef.current = whiteNoiseSource;
-
-      } else if (presetId === 'fire') {
-        let lastOut = 0.0;
-        for (let i = 0; i < bufferSize; i++) {
-          const white = Math.random() * 2 - 1;
-          output[i] = (lastOut + 0.02 * white) / 1.02;
-          lastOut = output[i];
-          output[i] *= 3.5;
-        }
-
-        const brownSource = ctx.createBufferSource();
-        brownSource.buffer = buffer;
-        brownSource.loop = true;
-
-        const filter = ctx.createBiquadFilter();
-        filter.type = 'bandpass';
-        filter.frequency.setValueAtTime(400, ctx.currentTime);
-
-        brownSource.connect(filter);
-        filter.connect(gainNode);
-        brownSource.start();
-        noiseSourceRef.current = brownSource;
-
-      } else if (presetId === 'wind') {
-        let lastOut = 0.0;
-        for (let i = 0; i < bufferSize; i++) {
-          const white = Math.random() * 2 - 1;
-          output[i] = (lastOut + 0.02 * white) / 1.02;
-          lastOut = output[i];
-          output[i] *= 2.5;
-        }
-
-        const noiseSource = ctx.createBufferSource();
-        noiseSource.buffer = buffer;
-        noiseSource.loop = true;
-
-        const filter = ctx.createBiquadFilter();
-        filter.type = 'lowpass';
-        filter.frequency.setValueAtTime(250, ctx.currentTime);
-
-        noiseSource.connect(filter);
-        filter.connect(gainNode);
-        noiseSource.start();
-        noiseSourceRef.current = noiseSource;
-
-      } else if (presetId === 'clock') {
-        let isTick = true;
-        timerRef.current = window.setInterval(() => {
-          if (!isPlaying && !audioCtxRef.current) return;
-          try {
-            const osc = ctx.createOscillator();
-            const tickGain = ctx.createGain();
-            osc.frequency.setValueAtTime(isTick ? 1200 : 800, ctx.currentTime);
-            tickGain.gain.setValueAtTime(currentVol * 0.4, ctx.currentTime);
-            tickGain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.05);
-
-            osc.connect(tickGain);
-            tickGain.connect(gainNode);
-
-            osc.start();
-            osc.stop(ctx.currentTime + 0.05);
-            isTick = !isTick;
-          } catch (e) {}
-        }, 1000);
-
-      } else if (presetId === 'minecraft_cave') {
-        // Deep low drone + random cave stingers
-        const osc = ctx.createOscillator();
-        const subGain = ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(55, ctx.currentTime); // Low A
-
-        subGain.gain.setValueAtTime(currentVol * 0.5, ctx.currentTime);
-        osc.connect(subGain);
-        subGain.connect(gainNode);
-        osc.start();
-        noiseSourceRef.current = osc;
-
-        // Periodic eerie Minecraft cave pitch glides
-        timerRef.current = window.setInterval(() => {
-          try {
-            const caveOsc = ctx.createOscillator();
-            const caveGain = ctx.createGain();
-            caveOsc.type = 'triangle';
-            const baseFreq = 180 + Math.random() * 220;
-            caveOsc.frequency.setValueAtTime(baseFreq, ctx.currentTime);
-            caveOsc.frequency.exponentialRampToValueAtTime(baseFreq * 0.5, ctx.currentTime + 1.8);
-
-            caveGain.gain.setValueAtTime(currentVol * 0.35, ctx.currentTime);
-            caveGain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 2.0);
-
-            caveOsc.connect(caveGain);
-            caveGain.connect(gainNode);
-
-            caveOsc.start();
-            caveOsc.stop(ctx.currentTime + 2.0);
-          } catch (e) {}
-        }, 4000);
-
-      } else if (presetId === 'minecraft_xp') {
-        // XP orb picking loop
-        let orbPitchIndex = 0;
-        const xpPitches = [523.25, 659.25, 783.99, 1046.50, 1318.51, 1567.98];
-
-        timerRef.current = window.setInterval(() => {
-          try {
-            const orbOsc = ctx.createOscillator();
-            const orbGain = ctx.createGain();
-            orbOsc.type = 'sine';
-            const freq = xpPitches[orbPitchIndex % xpPitches.length];
-            orbOsc.frequency.setValueAtTime(freq, ctx.currentTime);
-
-            orbGain.gain.setValueAtTime(currentVol * 0.5, ctx.currentTime);
-            orbGain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.15);
-
-            orbOsc.connect(orbGain);
-            orbGain.connect(gainNode);
-
-            orbOsc.start();
-            orbOsc.stop(ctx.currentTime + 0.15);
-            orbPitchIndex++;
-          } catch (e) {}
-        }, 220);
-
-      } else if (presetId === 'drift_phonk') {
-        // PHONK BEAT (808 Sub Kick + Cowbell Melody + Rhythm)
-        let step = 0;
-        const cowbellNotes = [587.33, 587.33, 783.99, 659.25, 587.33, 523.25, 587.33, 440.00];
-
-        timerRef.current = window.setInterval(() => {
-          try {
-            const now = ctx.currentTime;
-
-            // 1. Heavy 808 Kick on steps 0, 4, 8, 12
-            if (step % 4 === 0) {
-              const kickOsc = ctx.createOscillator();
-              const kickGain = ctx.createGain();
-              kickOsc.type = 'sine';
-              kickOsc.frequency.setValueAtTime(140, now);
-              kickOsc.frequency.exponentialRampToValueAtTime(35, now + 0.18);
-
-              kickGain.gain.setValueAtTime(currentVol * 0.9, now);
-              kickGain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
-
-              kickOsc.connect(kickGain);
-              kickGain.connect(gainNode);
-              kickOsc.start();
-              kickOsc.stop(now + 0.25);
-            }
-
-            // 2. Phonk Metallic Cowbell Synth on steps
-            const noteIndex = step % cowbellNotes.length;
-            const cowbellFreq = cowbellNotes[noteIndex];
-
-            const cbOsc1 = ctx.createOscillator();
-            const cbOsc2 = ctx.createOscillator();
-            const cbGain = ctx.createGain();
-
-            cbOsc1.type = 'square';
-            cbOsc2.type = 'sawtooth';
-
-            cbOsc1.frequency.setValueAtTime(cowbellFreq, now);
-            cbOsc2.frequency.setValueAtTime(cowbellFreq * 1.48, now); // Metallic interval
-
-            cbGain.gain.setValueAtTime(currentVol * 0.35, now);
-            cbGain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
-
-            const filter = ctx.createBiquadFilter();
-            filter.type = 'bandpass';
-            filter.frequency.setValueAtTime(1600, now);
-
-            cbOsc1.connect(filter);
-            cbOsc2.connect(filter);
-            filter.connect(cbGain);
-            cbGain.connect(gainNode);
-
-            cbOsc1.start(now);
-            cbOsc2.start(now);
-            cbOsc1.stop(now + 0.15);
-            cbOsc2.stop(now + 0.15);
-
-            step = (step + 1) % 16;
-          } catch (e) {}
-        }, 115); // ~130 BPM rhythm
-
-      } else if (presetId === 'shadow_phonk') {
-        // Dark Heavy Aggressive Phonk Bassline
-        let step = 0;
-        const bassNotes = [55, 55, 65.41, 55, 49, 55, 73.42, 55];
-
-        timerRef.current = window.setInterval(() => {
-          try {
-            const now = ctx.currentTime;
-            const noteFreq = bassNotes[step % bassNotes.length];
-
-            const sawOsc = ctx.createOscillator();
-            const bassGain = ctx.createGain();
-            sawOsc.type = 'sawtooth';
-            sawOsc.frequency.setValueAtTime(noteFreq, now);
-
-            const filter = ctx.createBiquadFilter();
-            filter.type = 'lowpass';
-            filter.frequency.setValueAtTime(600, now);
-
-            bassGain.gain.setValueAtTime(currentVol * 0.7, now);
-            bassGain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
-
-            sawOsc.connect(filter);
-            filter.connect(bassGain);
-            bassGain.connect(gainNode);
-
-            sawOsc.start(now);
-            sawOsc.stop(now + 0.2);
-
-            step = (step + 1) % 16;
-          } catch (e) {}
-        }, 120);
-      }
-    } catch (e) {
-      console.error('Audio Context Error:', e);
-    }
-  };
-
-  const togglePlay = () => {
-    if (isPlaying) {
-      stopAudio();
-      setIsPlaying(false);
-    } else {
-      setIsPlaying(true);
-      startAudio(activePreset, volume);
-    }
-  };
-
-  const handleSelectPreset = (id: string) => {
-    setActivePreset(id);
-    if (isPlaying) {
-      startAudio(id, volume);
-    }
-  };
-
-  const handleVolumeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const newVol = parseFloat(e.target.value);
-    setVolume(newVol);
-    if (gainNodeRef.current && audioCtxRef.current) {
-      gainNodeRef.current.gain.setValueAtTime(newVol, audioCtxRef.current.currentTime);
-    }
-  };
-
+  // Initialize audio element
   useEffect(() => {
-    return () => {
-      stopAudio();
-      if (audioCtxRef.current) {
-        audioCtxRef.current.close();
+    audioRef.current = new Audio();
+    audioRef.current.volume = volume;
+    audioRef.current.preload = 'metadata';
+
+    const handleTimeUpdate = () => {
+      if (audioRef.current) {
+        setCurrentTime(audioRef.current.currentTime);
+        setDuration(audioRef.current.duration || 0);
       }
+    };
+
+    const handleEnded = () => {
+      playNext();
+    };
+
+    audioRef.current.addEventListener('timeupdate', handleTimeUpdate);
+    audioRef.current.addEventListener('ended', handleEnded);
+
+    return () => {
+      audioRef.current?.removeEventListener('timeupdate', handleTimeUpdate);
+      audioRef.current?.removeEventListener('ended', handleEnded);
+      audioRef.current?.pause();
+      audioRef.current = null;
     };
   }, []);
 
+  useEffect(() => {
+    if (audioRef.current && currentTrack) {
+      audioRef.current.src = currentTrack.src;
+      audioRef.current.volume = volume;
+      if (isPlaying) {
+        audioRef.current.play().catch((e) => console.log('Autoplay blocked:', e));
+      } else {
+        audioRef.current.pause();
+      }
+    }
+  }, [currentTrackIndex, isPlaying, volume]);
+
+  const playPause = () => {
+    if (!audioRef.current) return;
+    if (isPlaying) {
+      audioRef.current.pause();
+      setIsPlaying(false);
+    } else {
+      audioRef.current.play().catch((e) => console.log('Play blocked:', e));
+      setIsPlaying(true);
+    }
+  };
+
+  const playNext = () => {
+    setCurrentTrackIndex((prev) => (prev + 1) % MUSIC_TRACKS.length);
+  };
+
+  const playPrev = () => {
+    setCurrentTrackIndex((prev) => (prev === 0 ? MUSIC_TRACKS.length - 1 : prev - 1));
+  };
+
+  const formatTime = (seconds: number) => {
+    if (isNaN(seconds)) return '0:00';
+    const m = Math.floor(seconds / 60);
+    const s = Math.floor(seconds % 60);
+    return `${m}:${s < 10 ? '0' : ''}${s}`;
+  };
+
+  useEffect(() => {
+    timeRef.current = setInterval(() => {
+      setCurrentTime((prev) => prev + 1);
+    }, 1000);
+    return () => clearInterval(timeRef.current!);
+  }, [isPlaying]);
+
+  const categoryColor = (cat: string) => {
+    switch (cat) {
+      case 'focus': return 'text-emerald-400 border-emerald-500/30';
+      case 'gothic': return 'text-purple-400 border-purple-500/30';
+      case 'lofi': return 'text-blue-400 border-blue-500/30';
+      case 'energetic': return 'text-amber-400 border-amber-500/30';
+      default: return 'text-purple-400';
+    }
+  };
+
   return (
     <div className="fixed bottom-6 right-6 z-40">
+      {/* Floating Toggle Button */}
+      <button
+        onClick={() => setIsOpen(!isOpen)}
+        className={`flex items-center gap-2 rounded-full border px-4 py-3 text-xs font-bold shadow-2xl transition-all ${
+          isPlaying
+            ? 'border-amber-500 bg-gradient-to-r from-amber-950 to-orange-900 text-amber-100 shadow-amber-900/50 animate-pulse'
+            : 'border-purple-800/60 bg-gradient-to-b from-[#1a102e] to-[#0f081a] text-purple-300 hover:text-white hover:shadow-purple-900/30'
+        } backdrop-blur-md`}
+      >
+        <Headphones className={`w-5 h-5 ${isPlaying ? 'text-amber-300 animate-spin' : 'text-purple-400'}`} />
+        <span>{isPlaying ? 'Music Playing 🎶' : 'Obsidian Soundboard 🎵'}</span>
+      </button>
+
       {/* Expanded Control Panel */}
       {isOpen && (
-        <div className="mb-3 w-84 sm:w-96 rounded-2xl border border-purple-900/60 bg-[#12101b]/95 p-4 shadow-2xl backdrop-blur-xl transition-all duration-300 animate-in fade-in slide-in-from-bottom-4">
-          <div className="mb-3 flex items-center justify-between border-b border-purple-900/30 pb-2">
+        <div className="mt-3 w-80 sm:w-96 rounded-3xl border border-purple-900/60 bg-gradient-to-b from-[#1a102e] to-[#0f081a] p-5 shadow-2xl backdrop-blur-xl transition-all duration-300 animate-in fade-in slide-in-from-bottom-4">
+          <div className="mb-4 flex items-center justify-between border-b border-purple-900/30 pb-2">
             <div className="flex items-center gap-2 text-purple-200">
-              <Music className="h-4 w-4 text-purple-400 animate-pulse" />
-              <h4 className="font-serif text-sm font-semibold tracking-wide">Audio & Beat Synthesizer</h4>
+              <Music className="w-5 h-5 text-purple-400 animate-pulse" />
+              <h4 className="font-serif text-sm font-semibold tracking-wide">Obsidian Soundboard</h4>
             </div>
-            <button
-              onClick={() => setIsOpen(false)}
-              className="text-xs text-purple-400 hover:text-purple-200"
-            >
+            <button onClick={() => setIsOpen(false)} className="text-xs text-purple-400 hover:text-purple-200">
               ✕
             </button>
           </div>
 
-          <p className="mb-3 text-xs text-purple-300/70">
-            Choose ambient gothic soundscapes, Minecraft cave & XP chimes, or heavy Phonk beats!
-          </p>
-
-          {/* Category Filter Tabs */}
-          <div className="max-h-[30vh] overflow-y-auto space-y-3 pr-1">
-            <div>
-              <span className="text-[10px] font-mono uppercase tracking-wider text-amber-400 font-bold block mb-1.5">
-                🏎️ PHONK MUSIC BEATS
-              </span>
-              <div className="grid grid-cols-1 gap-1.5">
-                {PRESETS.filter(p => p.category === 'Phonk').map((preset) => {
-                  const Icon = preset.icon;
-                  const isActive = activePreset === preset.id;
-                  return (
-                    <button
-                      key={preset.id}
-                      onClick={() => handleSelectPreset(preset.id)}
-                      className={`flex items-center justify-between p-2.5 rounded-xl border text-xs transition-all ${
-                        isActive
-                          ? 'border-amber-500 bg-amber-950/60 text-amber-100 shadow-md'
-                          : 'border-purple-900/40 bg-purple-950/20 text-purple-300 hover:bg-purple-900/30'
-                      }`}
-                    >
-                      <div className="flex items-center gap-2 font-semibold">
-                        <Icon className={`h-4 w-4 ${isActive ? 'text-amber-300' : 'text-amber-400'}`} />
-                        <span>{preset.name}</span>
-                      </div>
-                      <span className="text-[10px] font-mono text-purple-400">{preset.description}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div>
-              <span className="text-[10px] font-mono uppercase tracking-wider text-emerald-400 font-bold block mb-1.5">
-                ⛏️ MINECRAFT SOUNDS
-              </span>
-              <div className="grid grid-cols-1 gap-1.5">
-                {PRESETS.filter(p => p.category === 'Minecraft').map((preset) => {
-                  const Icon = preset.icon;
-                  const isActive = activePreset === preset.id;
-                  return (
-                    <button
-                      key={preset.id}
-                      onClick={() => handleSelectPreset(preset.id)}
-                      className={`flex items-center justify-between p-2.5 rounded-xl border text-xs transition-all ${
-                        isActive
-                          ? 'border-emerald-500 bg-emerald-950/60 text-emerald-100 shadow-md'
-                          : 'border-purple-900/40 bg-purple-950/20 text-purple-300 hover:bg-purple-900/30'
-                      }`}
-                    >
-                      <div className="flex items-center gap-2 font-semibold">
-                        <Icon className={`h-4 w-4 ${isActive ? 'text-emerald-300' : 'text-emerald-400'}`} />
-                        <span>{preset.name}</span>
-                      </div>
-                      <span className="text-[10px] font-mono text-purple-400">{preset.description}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div>
-              <span className="text-[10px] font-mono uppercase tracking-wider text-purple-400 font-bold block mb-1.5">
-                🕯️ GOTHIC AMBIENCE
-              </span>
-              <div className="grid grid-cols-2 gap-1.5">
-                {PRESETS.filter(p => p.category === 'Gothic').map((preset) => {
-                  const Icon = preset.icon;
-                  const isActive = activePreset === preset.id;
-                  return (
-                    <button
-                      key={preset.id}
-                      onClick={() => handleSelectPreset(preset.id)}
-                      className={`flex items-center gap-1.5 p-2 rounded-xl border text-xs transition-all ${
-                        isActive
-                          ? 'border-purple-500 bg-purple-950/60 text-purple-100 shadow-md'
-                          : 'border-purple-900/40 bg-purple-950/20 text-purple-300 hover:bg-purple-900/30'
-                      }`}
-                    >
-                      <Icon className="h-3.5 w-3.5 text-purple-400" />
-                      <span className="truncate">{preset.name}</span>
-                    </button>
-                  );
-                })}
+          {/* Now Playing */}
+          <div className="mb-4 rounded-2xl border border-purple-500/20 bg-black/40 p-4 shadow-lg shadow-purple-900/20 relative overflow-hidden">
+            <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-10 pointer-events-none" />
+            <div className="relative z-10 flex items-center gap-3">
+              <img
+                src={currentTrack.cover}
+                alt={currentTrack.name}
+                className="w-14 h-14 rounded-xl border border-purple-500/30 shadow-xl object-cover"
+              />
+              <div className="flex-1 min-w-0">
+                <p className="text-purple-100 font-serif text-sm font-bold truncate">{currentTrack.name}</p>
+                <p className="text-xs text-purple-400/70 truncate">{currentTrack.artist}</p>
+                <span className={`text-[10px] font-mono px-2 py-0.5 rounded ${categoryColor(currentTrack.category)}`}>
+                  {currentTrack.category}
+                </span>
               </div>
             </div>
           </div>
 
-          {/* Controls: Play/Pause & Volume */}
-          <div className="flex items-center gap-3 pt-3 border-t border-purple-900/30">
+          {/* Progress Bar */}
+          <div className="mb-4">
+            <div className="flex justify-between text-[10px] text-purple-400/60 font-mono mb-1">
+              <span>{formatTime(currentTime)}</span>
+              <span>{formatTime(duration)}</span>
+            </div>
+            <input
+              type="range"
+              min="0"
+              max={duration || 100}
+              value={currentTime}
+              onChange={(e) => {
+                if (audioRef.current) audioRef.current.currentTime = parseFloat(e.target.value);
+              }}
+              className="w-full h-1 bg-purple-900/50 rounded-lg appearance-none cursor-pointer accent-purple-500"
+            />
+          </div>
+
+          {/* Controls */}
+          <div className="flex items-center justify-between gap-3">
             <button
-              onClick={togglePlay}
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-amber-500 to-yellow-600 text-stone-950 shadow-lg hover:from-amber-400 hover:to-yellow-500 active:scale-95 transition-all font-bold"
+              onClick={playPrev}
+              className="w-10 h-10 rounded-full border border-purple-500/30 bg-black/40 flex items-center justify-center text-purple-400 hover:bg-purple-900/30 hover:border-purple-500 transition-all"
             >
-              {isPlaying ? <Pause className="h-4 w-4 fill-stone-950" /> : <Play className="h-4 w-4 ml-0.5 fill-stone-950" />}
+              <SkipBack className="w-5 h-5" />
             </button>
 
-            <div className="flex flex-1 items-center gap-2">
-              {volume === 0 ? (
-                <VolumeX className="h-4 w-4 text-purple-400" />
-              ) : (
-                <Volume2 className="h-4 w-4 text-purple-400" />
-              )}
+            <button
+              onClick={playPause}
+              className="w-14 h-14 rounded-full bg-gradient-to-r from-purple-600 to-amber-500 flex items-center justify-center text-white shadow-lg shadow-purple-500/30 hover:from-purple-500 hover:to-amber-400 active:scale-95 transition-all"
+            >
+              {isPlaying ? <Pause className="w-6 h-6 ml-0.5" /> : <Play className="w-6 h-6 ml-1" />}
+            </button>
+
+            <button
+              onClick={playNext}
+              className="w-10 h-10 rounded-full border border-purple-500/30 bg-black/40 flex items-center justify-center text-purple-400 hover:bg-purple-900/30 hover:border-purple-500 transition-all"
+            >
+              <SkipForward className="w-5 h-5" />
+            </button>
+          </div>
+
+          {/* Volume + Shuffle */}
+          <div className="mt-4 flex items-center justify-between gap-4">
+            <div className="flex items-center gap-2">
+              {volume === 0 ? <VolumeX className="w-4 h-4 text-purple-400" /> : <Volume2 className="w-4 h-4 text-purple-400" />}
               <input
                 type="range"
                 min="0"
                 max="1"
                 step="0.05"
                 value={volume}
-                onChange={handleVolumeChange}
-                className="h-1.5 flex-1 cursor-pointer appearance-none rounded-lg bg-purple-950 accent-amber-500"
+                onChange={(e) => setVolume(parseFloat(e.target.value))}
+                className="w-24 h-1 bg-purple-900/50 rounded-lg appearance-none cursor-pointer accent-purple-500"
               />
             </div>
+
+            <button
+              onClick={() => setShuffle(!shuffle)}
+              className={`w-10 h-10 rounded-full border border-purple-500/30 bg-black/40 flex items-center justify-center text-xs font-bold transition-all ${
+                shuffle
+                  ? 'border-amber-500 bg-amber-950/20 text-amber-400'
+                  : 'text-purple-400 hover:text-purple-200 hover:bg-purple-900/30'
+              }`}
+            >
+              <Shuffle className="w-4 h-4" />
+            </button>
+          </div>
+
+          {/* Track List */}
+          <div className="mt-4 max-h-40 overflow-y-auto pr-1 space-y-1">
+            <p className="text-[10px] font-mono text-purple-400/70 uppercase tracking-wider mb-1">Playlist</p>
+            {MUSIC_TRACKS.map((track, idx) => (
+              <button
+                key={track.id}
+                onClick={() => setCurrentTrackIndex(idx)}
+                className={`flex items-center gap-2 p-1.5 rounded-xl border text-xs transition-all ${
+                  currentTrackIndex === idx
+                    ? 'border-purple-500 bg-purple-500/20 text-purple-100 shadow-md'
+                    : 'border-transparent text-purple-300/60 hover:border-purple-500/30 hover:bg-white/5'
+                }`}
+              >
+                <img
+                  src={track.cover}
+                  alt={track.name}
+                  className="w-6 h-6 rounded-lg object-cover border border-purple-900/30"
+                />
+                <div className="flex-1 min-w-0">
+                  <p className="text-xs font-bold truncate leading-tight">{track.name}</p>
+                  <p className="text-[9px] text-purple-400/60 truncate">{track.artist}</p>
+                </div>
+                <span className={`text-[9px] font-mono ${
+                  currentTrackIndex === idx ? 'text-amber-400' : 'text-purple-400/40'
+                }`}>{track.category}</span>
+              </button>
+            ))}
           </div>
         </div>
       )}
-
-      {/* Floating Toggle Button */}
-      <button
-        onClick={() => setIsOpen(!isOpen)}
-        className={`flex items-center gap-2 rounded-full border px-4 py-3 text-xs font-semibold shadow-xl transition-all ${
-          isPlaying
-            ? 'border-amber-500 bg-amber-950/90 text-amber-100 shadow-amber-900/50 animate-pulse'
-            : 'border-purple-800/60 bg-[#12101b]/90 text-purple-300 hover:bg-purple-900/40 hover:text-white'
-        } backdrop-blur-md`}
-      >
-        <Music className={`h-4 w-4 ${isPlaying ? 'text-amber-300 animate-spin' : 'text-purple-400'}`} />
-        <span>{isPlaying ? 'Audio / Phonk Playing 🎶' : 'Minecraft & Phonk Player 🎵'}</span>
-      </button>
     </div>
   );
 };

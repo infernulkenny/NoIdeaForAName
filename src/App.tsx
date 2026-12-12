@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { BOOKS_DATA } from './data/books';
-import { Book, IssuedBook, UserAccount, BookNote } from './types';
+import { Book, IssuedBook, UserAccount, BookNote, ReadingSession } from './types';
 import { useTheme } from './themes/ThemeContext';
 import { Header } from './components/Header';
 import { BookCard } from './components/BookCard';
@@ -53,6 +53,79 @@ export default function App() {
   const [issuedBooks, setIssuedBooks] = useState<IssuedBook[]>([]);
   const [notes, setNotes] = useState<BookNote[]>([]);
   const [favorites, setFavorites] = useState<string[]>([]);
+  const [readingSessions, setReadingSessions] = useState<ReadingSession[]>([]);
+
+  // ─── Calculate Level from XP ─────────────────────────────────────────────
+  const calculateLevel = (xp: number) => {
+    // Level 1 = 0 XP, Level 2 = 100 XP, Level 3 = 250 XP, etc. (quadratic growth)
+    let level = 1;
+    let xpNeeded = 100;
+    while (xp >= xpNeeded) {
+      level += 1;
+      xpNeeded = Math.floor(100 * Math.pow(1.5, level - 1));
+    }
+    return { level, xpNeededForNext: xpNeeded, xpIntoCurrent: xp };
+  };
+
+  // ─── Log Reading Minutes ────────────────────────────────────────────────
+  const logReadingMinutes = (bookId: string, bookTitle: string, minutes: number) => {
+    if (!user) return;
+    const xpEarned = Math.floor(minutes / 2) + 10; // 10 base XP + 1 XP per 2 minutes
+    const session: ReadingSession = {
+      id: `session-${Date.now()}`,
+      bookId,
+      bookTitle,
+      minutes,
+      date: new Date().toISOString(),
+      xpEarned,
+    };
+
+    // Update streak
+    const today = new Date().toDateString();
+    const lastRead = user.lastReadDate ? new Date(user.lastReadDate).toDateString() : null;
+    let newStreak = user.readingStreak || 0;
+    if (lastRead === today) {
+      // Already counted today, streak stays
+    } else if (lastRead) {
+      const yesterday = new Date(Date.now() - 86400000).toDateString();
+      if (lastRead === yesterday) {
+        newStreak += 1;
+      } else {
+        newStreak = 1; // streak broken, restart at 1
+      }
+    } else {
+      newStreak = 1; // first time reading
+    }
+
+    const updatedUser: UserAccount = {
+      ...user,
+      xp: (user.xp || 0) + xpEarned,
+      level: calculateLevel((user.xp || 0) + xpEarned).level,
+      readingStreak: newStreak,
+      lastReadDate: new Date().toISOString(),
+      readMinutesTotal: (user.readMinutesTotal || 0) + minutes,
+    };
+
+    setUser(updatedUser);
+    localStorage.setItem(`user_${updatedUser.username}`, JSON.stringify(updatedUser));
+    setReadingSessions((prev) => [session, ...prev].slice(0, 50));
+  };
+
+  const handleMarkBookComplete = (book: Book) => {
+    if (!user) return;
+    if (user.booksCompleted?.includes(book.id)) return;
+    const xpBonus = 300;
+    const updatedUser: UserAccount = {
+      ...user,
+      xp: (user.xp || 0) + xpBonus,
+      level: calculateLevel((user.xp || 0) + xpBonus).level,
+      booksCompleted: [...(user.booksCompleted || []), book.id],
+    };
+    setUser(updatedUser);
+    localStorage.setItem(`user_${updatedUser.username}`, JSON.stringify(updatedUser));
+    alert(`🏆 Book Completed!\n"${book.title}"\n+${xpBonus} XP!\nLevel: ${updatedUser.level}`);
+  };
+
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All Categories');
   const [showFavoritesOnly, setShowFavoritesOnly] = useState(false);
@@ -101,15 +174,18 @@ export default function App() {
             avatar: parsed.avatar || 'raven',
             solvedCiphers: parsed.solvedCiphers || [],
             xp: parsed.xp || 150,
+            level: parsed.level || 1,
             coins: parsed.coins ?? 200,
             unlockedBookIds: parsed.unlockedBookIds || [],
             rngBookDiscounts: parsed.rngBookDiscounts || {},
             quizHighScore: parsed.quizHighScore || 0,
             villainResult: parsed.villainResult || '',
-            readingStreak: parsed.readingStreak || 3,
+            readingStreak: parsed.readingStreak || 0,
+            lastReadDate: parsed.lastReadDate || null,
+            readMinutesTotal: parsed.readMinutesTotal || 0,
             targetBooksYear: parsed.targetBooksYear || 12,
             targetDailyMinutes: parsed.targetDailyMinutes || 30,
-            readMinutesTotal: parsed.readMinutesTotal || 120,
+            booksCompleted: parsed.booksCompleted || [],
           };
           setUser(account);
           loadIssuedBooks(account.username);
