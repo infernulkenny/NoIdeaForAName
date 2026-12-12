@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { UserAccount } from '../types';
 import { useTheme } from '../themes/ThemeContext';
-import { Shield, X, Search, User, CheckCircle, Clock, BookOpen, TrendingUp, AlertTriangle } from 'lucide-react';
+import { Shield, X, Search, User, CheckCircle, Clock, BookOpen, TrendingUp, AlertTriangle, Lock, Key, LogIn } from 'lucide-react';
 
 const OVERSEER_USERNAME = 'overseer';
 
@@ -30,23 +30,49 @@ export const OverseerModal: React.FC<OverseerModalProps> = ({
 }) => {
   const { theme } = useTheme();
   const [allUsers, setAllUsers] = useState<UserAccount[]>([]);
-  [allUsers];
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedUser, setSelectedUser] = useState<UserAccount | null>(null);
   const [loading, setLoading] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
+  const [verified, setVerified] = useState(false);
+  const [password, setPassword] = useState('');
+  const [passwordError, setPasswordError] = useState('');
 
   const borderClr = `${theme.colors.primary}40`;
-  const isOverseer = user?.username === OVERSEER_USERNAME;
+  const isOverseerUser = user?.username === OVERSEER_USERNAME;
 
   useEffect(() => {
-    if (isOpen && isOverseer) {
-      loadUsers();
+    if (isOpen && isOverseerUser && !verified) {
+      setVerified(false);
+      setPassword('');
     }
-  }, [isOpen, isOverseer]);
+  }, [isOpen, isOverseerUser, verified]);
+
+  const handleVerifyPassword = async () => {
+    if (!password.trim()) {
+      setPasswordError('Enter the overseer password');
+      return;
+    }
+    try {
+      const data = await apiFetch('/api/overseer/verify', {
+        method: 'POST',
+        body: JSON.stringify({ password }),
+      });
+      if (data.verified) {
+        setVerified(true);
+        setPasswordError('');
+        setPassword('');
+        loadUsers();
+      } else {
+        setPasswordError('Invalid password');
+      }
+    } catch (err: any) {
+      setPasswordError(err.message || 'Verification failed');
+    }
+  };
 
   const loadUsers = async () => {
-    if (!isOverseer) return;
+    if (!verified) return;
     setLoading(true);
     try {
       const data = await apiFetch(`/api/overseer/users?overseer=${OVERSEER_USERNAME}`);
@@ -70,8 +96,8 @@ export const OverseerModal: React.FC<OverseerModalProps> = ({
 
   if (!isOpen) return null;
 
-  // Hide overseer features from non-overseers
-  if (!isOverseer) {
+  // Not the overseer username at all
+  if (!isOverseerUser) {
     return (
       <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-3 backdrop-blur-md">
         <div className="relative w-full max-w-md rounded-2xl border-2 border-red-500/50 shadow-2xl overflow-hidden flex flex-col"
@@ -110,11 +136,80 @@ export const OverseerModal: React.FC<OverseerModalProps> = ({
     );
   }
 
+  // Password login screen
+  if (!verified) {
+    return (
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-3 backdrop-blur-md">
+        <div className="relative w-full max-w-md rounded-2xl border-2 shadow-2xl overflow-hidden flex flex-col"
+          style={{
+            background: `linear-gradient(180deg, ${theme.colors.bgHeader}, ${theme.colors.bgBase})`,
+            borderColor: theme.colors.primary,
+            boxShadow: `0 0 40px ${theme.colors.accentGlow}`,
+            color: theme.colors.textPrimary,
+          }}
+        >
+          <div className="flex items-center justify-between px-5 py-4 border-b" style={{ borderColor: borderClr }}>
+            <div className="flex items-center gap-3">
+              <div className="p-2 rounded-xl border" style={{ background: `${theme.colors.primary}20`, borderColor: theme.colors.primary }}>
+                <Lock className="w-5 h-5" style={{ color: theme.colors.primary }} />
+              </div>
+              <h3 className="font-cinzel text-lg font-bold" style={{ color: theme.colors.textPrimary }}>
+                Overseer Login 🔐
+              </h3>
+            </div>
+            <button onClick={onClose} className="p-2 rounded-lg hover:bg-black/30 text-gray-400 hover:text-white transition-colors">
+              <X className="w-5 h-5" />
+            </button>
+          </div>
+
+          <div className="p-8 text-center">
+            <Key className="w-12 h-12 text-amber-400 mx-auto mb-4 animate-pulse" />
+            <h3 className="font-cinzel text-lg text-[#e5e5e5] mb-2">Enter Overseer Password</h3>
+            <p className="text-xs font-mono text-[#7a7a7a] mb-6">
+              Overseer access is restricted. Enter the password to view all scholar data.
+            </p>
+
+            {passwordError && (
+              <div className="mb-4 p-2 rounded-lg border border-red-700/50 bg-red-950/20 text-xs font-mono text-red-300">
+                {passwordError}
+              </div>
+            )}
+
+            <div className="flex flex-col items-center gap-3">
+              <input
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && handleVerifyPassword()}
+                placeholder="Overseer password…"
+                className="w-full px-4 py-3 rounded-xl bg-black border border-gray-700 text-sm font-mono text-white placeholder-[#4a4a4a] focus:outline-none focus:border-[#8b0000]"
+              />
+              <button
+                onClick={handleVerifyPassword}
+                disabled={!password.trim()}
+                className="w-full py-3 rounded-xl text-sm font-mono font-bold transition-all disabled:opacity-40 shadow"
+                style={{ background: `linear-gradient(to right, #8b0000, #a00000)`, color: 'white' }}
+              >
+                Unlock Overseer Archive 🔑
+              </button>
+            </div>
+
+            <p className="mt-4 text-[10px] text-[#5a545c] font-mono">
+              Default password: <span className="text-amber-400">athenaeum2026</span><br />
+              Change it: set <span className="text-purple-400">OVERSEER_PASSWORD</span> in Render Environment Variables
+            </p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Main overseer panel (verified)
   const filteredUsers = allUsers.filter((u) =>
     u.username.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
-  const xpBar = (xp: number, nextXp: number) => {
+  const xpBar = (xp: number) => {
     let level = 1;
     let needed = 100;
     while (xp >= needed) {
@@ -149,13 +244,22 @@ export const OverseerModal: React.FC<OverseerModalProps> = ({
                 Overseer Archive 👁️
               </h3>
               <p className="text-xs font-mono" style={{ color: theme.colors.textMuted }}>
-                View all scholar data & activity
+                Verified access — all scholar data
               </p>
             </div>
           </div>
-          <button onClick={onClose} className="p-2 rounded-lg hover:bg-black/30 text-gray-400 hover:text-white transition-colors">
-            <X className="w-5 h-5" />
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => setVerified(false)}
+              className="p-2 rounded-lg hover:bg-black/30 text-[#7a7a7a] hover:text-white transition-colors"
+              title="Lock archive"
+            >
+              <Lock className="w-4 h-4" />
+            </button>
+            <button onClick={onClose} className="p-2 rounded-lg hover:bg-black/30 text-gray-400 hover:text-white transition-colors">
+              <X className="w-5 h-5" />
+            </button>
+          </div>
         </div>
 
         {/* Scrollable Content */}
@@ -230,7 +334,7 @@ export const OverseerModal: React.FC<OverseerModalProps> = ({
                         <div className="w-full bg-[#0a0a0a] rounded-full h-1.5 mt-1 overflow-hidden border border-[#2a1a1a]">
                           <div
                             className="bg-gradient-to-r from-purple-500 to-amber-500 h-full"
-                            style={{ width: `${xpBar(u.xp ?? 0, 0)}%` }}
+                            style={{ width: `${xpBar(u.xp ?? 0)}%` }}
                           />
                         </div>
                         <p className="text-[9px] font-mono text-purple-400/60 mt-0.5">

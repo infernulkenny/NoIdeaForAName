@@ -1,270 +1,372 @@
-import React, { useState } from 'react';
-import { Swords, Shield, Zap, Flame, RefreshCw, X, Heart, Award, Skull } from 'lucide-react';
-import { UserAccount } from '../types';
+import React, { useState, useEffect } from 'react';
+import { Book, UserAccount } from '../types';
+import { useTheme } from '../themes/ThemeContext';
+import {
+  BookOpen, Shield, Sword, X, Heart, Skull, Trophy, CreditCard, Clock,
+} from 'lucide-react';
+
+async function apiFetch(path: string, opts?: RequestInit) {
+  const res = await fetch(path, {
+    headers: { 'Content-Type': 'application/json' },
+    ...opts,
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({ error: 'Request failed' }));
+    throw new Error(err.error || 'Request failed');
+  }
+  return res.json();
+}
 
 interface BossBattleModalProps {
   isOpen: boolean;
   onClose: () => void;
   user: UserAccount | null;
-  onVictory: (xpGain: number, bossName: string) => void;
+  allBooks: Book[];
+  onAddCoins?: (amount: number) => void;
+  onUpdateUserStats?: (xpGain: number) => void;
 }
 
-interface Boss {
-  id: string;
-  name: string;
-  title: string;
-  maxHp: number;
-  icon: string;
-  color: string;
-  quote: string;
-}
+const BOSS_ATTACK_TEXT = [
+  "The boss casts a shadow spell!",
+  "The guardian breathes dark fire!",
+  "The book's pages turn into blades!",
+  "A cursed quill strikes you!",
+  "The boss summons literary monsters!",
+];
 
-const BOSSES: Boss[] = [
-  {
-    id: 'dracula',
-    name: 'Count Dracula',
-    title: 'Sovereign of Transylvanian Shadows',
-    maxHp: 100,
-    icon: '🦇',
-    color: 'from-red-950 to-black border-red-600',
-    quote: '“Listen to them, the children of the night. What music they make!”'
-  },
-  {
-    id: 'frankenstein',
-    name: 'Frankenstein’s Creature',
-    title: 'The Titan of Storm & Wrath',
-    maxHp: 150,
-    icon: '⚡',
-    color: 'from-emerald-950 to-slate-950 border-emerald-500',
-    quote: '“If I cannot inspire love, I will cause fear!”'
-  },
-  {
-    id: 'cthulhu',
-    name: 'Cthulhu the Elder God',
-    title: 'High Priest of the Sunken R’lyeh',
-    maxHp: 300,
-    icon: '🐙',
-    color: 'from-purple-950 to-indigo-950 border-purple-500',
-    quote: '“In his house at R’lyeh, dead Cthulhu waits dreaming.”'
-  }
+const PLAYER_ATTACK_TEXT = [
+  "You strike with scholarly precision!",
+  "Your knowledge pierces the darkness!",
+  "The pages tremble at your attack!",
+  "A critical hit from the archives!",
+  "You unleash a torrent of wisdom!",
 ];
 
 export const BossBattleModal: React.FC<BossBattleModalProps> = ({
   isOpen,
   onClose,
   user,
-  onVictory
+  allBooks,
+  onAddCoins,
+  onUpdateUserStats,
 }) => {
-  const [selectedBoss, setSelectedBoss] = useState<Boss>(BOSSES[0]);
-  const [playerHp, setPlayerHp] = useState(100);
-  const [bossHp, setBossHp] = useState(100);
-  const [battleLogs, setBattleLogs] = useState<string[]>(['⚔️ Boss duel initiated! Select your attack.']);
-  const [isBattleOver, setIsBattleOver] = useState(false);
-  const [hasWon, setHasWon] = useState(false);
+  const { theme } = useTheme();
+  const [battles, setBattles] = useState<Array<any>>([]);
+  const [activeBattle, setActiveBattle] = useState<any | null>(null);
+  const [selectedBook, setSelectedBook] = useState<Book | null>(null);
+  const [battleMsg, setBattleMsg] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  const borderClr = `${theme.colors.primary}40`;
+
+  useEffect(() => {
+    if (isOpen && user) {
+      loadBattles();
+    }
+  }, [isOpen, user]);
+
+  const loadBattles = async () => {
+    if (!user) return;
+    try {
+      const data = await apiFetch(`/api/boss-battles/${encodeURIComponent(user.username)}`);
+      setBattles(data.battles || []);
+    } catch (err) {
+      console.error('Failed to load battles:', err);
+    }
+  };
+
+  const handleStartBattle = async (book: Book) => {
+    if (!user) return;
+    setLoading(true);
+    try {
+      const data = await apiFetch('/api/boss-battles', {
+        method: 'POST',
+        body: JSON.stringify({
+          username: user.username,
+          bookId: book.id,
+          bookTitle: book.title,
+          pageCount: book.pageCount,
+          rarity: book.rarity,
+        }),
+      });
+      setActiveBattle(data.battle);
+      setSelectedBook(null);
+      setBattleMsg(`⚔️ Battle began! The Guardian of "${book.title}" appears!`);
+    } catch (err: any) {
+      setBattleMsg(`⚠️ ${err.message}`);
+    } finally {
+      setLoading(false);
+    }
+    setTimeout(() => setBattleMsg(null), 4000);
+  };
+
+  const handleAttack = async (type: 'read' | 'coin') => {
+    if (!user || !activeBattle) return;
+
+    let damage: number;
+
+    if (type === 'read') {
+      if ((user.readMinutesTotal ?? 0) < 10) {
+        setBattleMsg("⚠️ Not enough reading minutes! Read some books first.");
+        setTimeout(() => setBattleMsg(null), 3000);
+        return;
+      }
+      damage = Math.floor(Math.random() * 21) + 20;
+    } else {
+      if ((user.coins ?? 0) < 25) {
+        setBattleMsg("⚠️ Not enough Obsidian Coins!");
+        setTimeout(() => setBattleMsg(null), 3000);
+        return;
+      }
+      damage = Math.floor(Math.random() * 21) + 30;
+    }
+
+    setLoading(true);
+    try {
+      const data = await apiFetch('/api/boss-battles/attack', {
+        method: 'POST',
+        body: JSON.stringify({
+          battleId: activeBattle.id,
+          username: user.username,
+          damage,
+        }),
+      });
+
+      const playerAttackText = PLAYER_ATTACK_TEXT[Math.floor(Math.random() * PLAYER_ATTACK_TEXT.length)];
+      const bossAttackText = BOSS_ATTACK_TEXT[Math.floor(Math.random() * BOSS_ATTACK_TEXT.length)];
+
+      setBattleMsg(`${playerAttackText} (−${damage} HP)\n${bossAttackText} (−${data.bossDamage} HP)`);
+
+      if (data.result === 'won') {
+        setBattleMsg(`🏆 VICTORY! You defeated the Guardian!\n+${data.battle.rewardCoins} coins • Token: ${data.battle.rewardToken}`);
+        if (onAddCoins) onAddCoins(data.battle.rewardCoins);
+        if (onUpdateUserStats) onUpdateUserStats(200);
+        setActiveBattle(null);
+        await loadBattles();
+      } else if (data.result === 'lost') {
+        setBattleMsg(`💀 DEFEAT! The Guardian overwhelmed you. You can retry or surrender.`);
+        await loadBattles();
+      } else {
+        setActiveBattle(data.battle);
+      }
+    } catch (err: any) {
+      setBattleMsg(`⚠️ ${err.message}`);
+    } finally {
+      setLoading(false);
+    }
+    setTimeout(() => setBattleMsg(null), 5000);
+  };
+
+  const handleSurrender = async () => {
+    if (!user || !activeBattle) return;
+    if (!window.confirm('Surrender to the Guardian? You will lose this battle.')) return;
+    try {
+      await apiFetch(`/api/boss-battles/${activeBattle.id}/surrender`, {
+        method: 'POST',
+        body: JSON.stringify({ username: user.username }),
+      });
+      setActiveBattle(null);
+      setBattleMsg("You surrendered. The book remains unconquered…");
+      await loadBattles();
+    } catch (err: any) {
+      setBattleMsg(`⚠️ ${err.message}`);
+    }
+    setTimeout(() => setBattleMsg(null), 4000);
+  };
+
+  const hpPercent = (current: number, max: number) => Math.max(0, Math.min(100, (current / max) * 100));
 
   if (!isOpen) return null;
 
-  const handleSelectBoss = (boss: Boss) => {
-    setSelectedBoss(boss);
-    setPlayerHp(100);
-    setBossHp(boss.maxHp);
-    setBattleLogs([`⚔️ Initiated combat against ${boss.name}!`]);
-    setIsBattleOver(false);
-    setHasWon(false);
-  };
+  const availableBooks = allBooks.filter((b) => {
+    const alreadyBattling = battles.some(
+      (ba: any) => ba.bookId === b.id && ba.status === 'active'
+    );
+    return !alreadyBattling;
+  });
 
-  const addLog = (msg: string) => {
-    setBattleLogs((prev) => [msg, ...prev.slice(0, 5)]);
-  };
-
-  const handlePlayerAttack = (attackType: 'poe' | 'sun' | 'phonk' | 'shield') => {
-    if (isBattleOver) return;
-
-    let playerDamage = 0;
-    let actionLog = '';
-
-    if (attackType === 'poe') {
-      playerDamage = Math.floor(15 + Math.random() * 15);
-      actionLog = `📖 You recited Edgar Allan Poe’s "The Raven"! Dealt ${playerDamage} DMG!`;
-    } else if (attackType === 'sun') {
-      playerDamage = Math.floor(25 + Math.random() * 20);
-      actionLog = `☀️ You cast an Alchemical Solar Beam! Dealt ${playerDamage} DMG!`;
-    } else if (attackType === 'phonk') {
-      playerDamage = Math.floor(35 + Math.random() * 25);
-      actionLog = `🔊 You unleashed a Phonk Sub-Bass Shockwave! Dealt ${playerDamage} DMG!`;
-    } else if (attackType === 'shield') {
-      playerDamage = 5;
-      actionLog = `🛡️ You raised your Leatherbound Folio Shield! Blocked incoming strike!`;
-    }
-
-    const newBossHp = Math.max(0, bossHp - playerDamage);
-    setBossHp(newBossHp);
-    addLog(actionLog);
-
-    if (newBossHp === 0) {
-      setIsBattleOver(true);
-      setHasWon(true);
-      addLog(`🏆 VICTORY! You defeated ${selectedBoss.name}! Earned +300 Scholar XP!`);
-      onVictory(300, selectedBoss.name);
-      return;
-    }
-
-    // Boss Counter Attack
-    setTimeout(() => {
-      let bossDamage = Math.floor(10 + Math.random() * 15);
-      if (attackType === 'shield') bossDamage = Math.floor(bossDamage * 0.3);
-
-      const newPlayerHp = Math.max(0, playerHp - bossDamage);
-      setPlayerHp(newPlayerHp);
-      addLog(`💥 ${selectedBoss.name} retaliated with dark magic! Dealt ${bossDamage} DMG to you!`);
-
-      if (newPlayerHp === 0) {
-        setIsBattleOver(true);
-        setHasWon(false);
-        addLog(`💀 DEFEAT! ${selectedBoss.name} vanquished your soul. Try again!`);
-      }
-    }, 600);
-  };
-
-  const handleReset = () => {
-    handleSelectBoss(selectedBoss);
-  };
-
-  const playerHpPercent = Math.max(0, Math.round((playerHp / 100) * 100));
-  const bossHpPercent = Math.max(0, Math.round((bossHp / selectedBoss.maxHp) * 100));
+  const canFight = user ? (user.readMinutesTotal ?? 0) >= 10 || (user.coins ?? 0) >= 25 : false;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4 backdrop-blur-md animate-in fade-in">
-      <div className="relative w-full max-w-2xl overflow-hidden rounded-2xl border-2 border-purple-800 bg-[#0d0914] p-6 text-purple-100 shadow-2xl space-y-6">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-3 backdrop-blur-md">
+      <div
+        className="relative w-full max-w-lg rounded-2xl border-2 shadow-2xl overflow-hidden flex flex-col"
+        style={{
+          background: `linear-gradient(180deg, ${theme.colors.bgHeader}, ${theme.colors.bgBase})`,
+          borderColor: theme.colors.primary,
+          boxShadow: `0 0 40px ${theme.colors.accentGlow}`,
+          color: theme.colors.textPrimary,
+          maxHeight: '92vh',
+        }}
+      >
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-purple-900/40 pb-3">
-          <div className="flex items-center gap-2">
-            <Swords className="h-6 w-6 text-amber-400" />
-            <div>
-              <h3 className="font-serif text-lg font-bold text-white tracking-wide">
-                Gothic Boss Battle Arena ⚔️
-              </h3>
-              <p className="text-xs text-purple-300/70">Duel dark literary overlords in tactical turn-based combat</p>
+        <div className="flex items-center justify-between px-5 py-4 border-b" style={{ borderColor: borderClr }}>
+          <div className="flex items-center gap-3">
+            <div className="p-2 rounded-xl border" style={{ background: `${theme.colors.primary}20`, borderColor: theme.colors.primary }}>
+              <Sword className="w-5 h-5" style={{ color: theme.colors.primary }} />
             </div>
+            <h3 className="font-cinzel text-lg font-bold" style={{ color: theme.colors.textPrimary }}>
+              Boss Battles vs Books ⚔️
+            </h3>
           </div>
-          <button
-            onClick={onClose}
-            className="rounded-lg p-1.5 text-purple-400 hover:bg-purple-900/40 hover:text-white"
-          >
-            <X className="h-5 w-5" />
+          <button onClick={onClose} className="p-2 rounded-lg hover:bg-black/30 text-gray-400 hover:text-white transition-colors">
+            <X className="w-5 h-5" />
           </button>
         </div>
 
-        {/* Boss Selection Tabs */}
-        <div className="flex gap-2 border-b border-purple-900/40 pb-3">
-          {BOSSES.map((b) => (
-            <button
-              key={b.id}
-              onClick={() => handleSelectBoss(b)}
-              className={`flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl border text-xs font-semibold transition ${
-                selectedBoss.id === b.id
-                  ? 'border-amber-500 bg-amber-950/60 text-amber-200 shadow-md'
-                  : 'border-purple-900/40 bg-purple-950/20 text-purple-300 hover:bg-purple-900/30'
-              }`}
-            >
-              <span>{b.icon}</span>
-              <span className="truncate">{b.name}</span>
-            </button>
-          ))}
-        </div>
+        {/* Scrollable Content */}
+        <div className="flex-1 overflow-y-auto p-4 space-y-4">
 
-        {/* Battle Arena View */}
-        <div className={`rounded-2xl border p-5 bg-gradient-to-b ${selectedBoss.color} space-y-4 shadow-xl`}>
-          {/* Boss Header & HP Bar */}
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <span className="text-4xl">{selectedBoss.icon}</span>
-              <div>
-                <h4 className="font-serif text-lg font-bold text-white">{selectedBoss.name}</h4>
-                <p className="text-[11px] text-purple-300 font-serif italic">{selectedBoss.title}</p>
-              </div>
+          {/* Battle Msg */}
+          {battleMsg && (
+            <div className="p-3 rounded-xl border bg-black/40 flex items-center gap-2 text-xs font-mono" style={{ borderColor: borderClr }}>
+              <Skull className="w-4 h-4 text-red-400" />
+              <span>{battleMsg.split('\n').join(' ')}</span>
             </div>
-            <div className="text-right">
-              <span className="font-mono text-xs font-bold text-amber-400">{bossHp} / {selectedBoss.maxHp} HP</span>
-              <div className="w-32 h-2.5 rounded-full bg-black/60 border border-purple-800 overflow-hidden mt-1">
+          )}
+
+          {/* Active Battle */}
+          {activeBattle && (
+            <div className="space-y-3">
+              <div className="p-4 rounded-xl border bg-[#0a0a0a] flex items-center justify-between" style={{ borderColor: borderClr }}>
+                <div>
+                  <p className="font-cinzel text-sm font-bold text-[#e5e5e5]">
+                    {activeBattle.bossName}
+                  </p>
+                  <p className="text-[10px] font-mono text-[#7a7a7a]">Book: {activeBattle.bookTitle}</p>
+                </div>
+                <div className="text-right">
+                  <p className="text-xs font-mono text-red-400 font-bold">
+                    Boss: {Math.max(0, activeBattle.bossHp)} HP
+                  </p>
+                  <p className="text-xs font-mono text-emerald-400 font-bold">
+                    You: {Math.max(0, activeBattle.playerHp)} HP
+                  </p>
+                </div>
+              </div>
+
+              {/* Boss HP Bar */}
+              <div className="w-full bg-[#0a0a0a] rounded-full h-3 border border-[#2a1a1a] overflow-hidden">
                 <div
-                  className="h-full bg-gradient-to-r from-red-600 to-rose-500 transition-all duration-300"
-                  style={{ width: `${bossHpPercent}%` }}
+                  className="h-full bg-gradient-to-r from-red-600 to-red-900 transition-all duration-500"
+                  style={{ width: `${hpPercent(activeBattle.bossHp, activeBattle.requiredPages)}%` }}
                 />
               </div>
-            </div>
-          </div>
 
-          {/* Player HP Bar */}
-          <div className="flex items-center justify-between pt-2 border-t border-purple-900/40">
-            <div className="flex items-center gap-2 text-xs font-bold text-emerald-300">
-              <Heart className="h-4 w-4 fill-emerald-400 text-emerald-400" />
-              <span>Scholar Soul HP: {playerHp} / 100</span>
-            </div>
-            <div className="w-32 h-2.5 rounded-full bg-black/60 border border-purple-800 overflow-hidden">
-              <div
-                className="h-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all duration-300"
-                style={{ width: `${playerHpPercent}%` }}
-              />
-            </div>
-          </div>
-
-          {/* Action Log Box */}
-          <div className="rounded-xl bg-black/60 border border-purple-800/40 p-3 h-24 overflow-y-auto space-y-1 text-xs font-mono">
-            {battleLogs.map((log, i) => (
-              <div key={i} className="text-purple-200/90 leading-tight">
-                {log}
+              {/* Player HP Bar */}
+              <div className="w-full bg-[#0a0a0a] rounded-full h-3 border border-[#2a1a1a] overflow-hidden mt-1">
+                <div
+                  className="h-full bg-gradient-to-r from-emerald-500 to-emerald-700 transition-all duration-500"
+                  style={{ width: `${hpPercent(activeBattle.playerHp, 100)}%` }}
+                />
               </div>
-            ))}
-          </div>
 
-          {/* Attack Actions */}
-          {!isBattleOver ? (
-            <div className="grid grid-cols-2 gap-2 pt-2">
-              <button
-                onClick={() => handlePlayerAttack('poe')}
-                className="p-3 rounded-xl border border-purple-600/50 bg-purple-950/60 text-xs font-semibold text-purple-100 hover:bg-purple-900/80 hover:border-purple-400 transition text-left"
-              >
-                📖 Recite Poe’s Poem
-                <span className="block text-[10px] text-purple-400 font-mono">15-30 DMG</span>
-              </button>
-
-              <button
-                onClick={() => handlePlayerAttack('sun')}
-                className="p-3 rounded-xl border border-amber-600/50 bg-amber-950/60 text-xs font-semibold text-amber-100 hover:bg-amber-900/80 hover:border-amber-400 transition text-left"
-              >
-                ☀️ Alchemical Sunbeam
-                <span className="block text-[10px] text-amber-400 font-mono">25-45 DMG</span>
-              </button>
+              <div className="flex gap-2">
+                <button
+                  onClick={() => handleAttack('read')}
+                  disabled={loading || !canFight || activeBattle.status !== 'active'}
+                  className="flex-1 py-2.5 rounded-xl text-xs font-mono font-bold transition-all disabled:opacity-40 shadow"
+                  style={{ background: `linear-gradient(to right, #8b0000, #a00000)`, color: 'white' }}
+                >
+                  <Clock className="w-4 h-4" /> Read & Attack (−10 min)
+                </button>
+                <button
+                  onClick={() => handleAttack('coin')}
+                  disabled={loading || !canFight || activeBattle.status !== 'active'}
+                  className="flex-1 py-2.5 rounded-xl text-xs font-mono font-bold transition-all disabled:opacity-40 shadow"
+                  style={{ background: 'linear-gradient(to right, #b8860b, #daa520)', color: '#000' }}
+                >
+                  <CreditCard className="w-4 h-4" /> Coin Strike (−25 🪙)
+                </button>
+              </div>
 
               <button
-                onClick={() => handlePlayerAttack('phonk')}
-                className="p-3 rounded-xl border border-rose-600/50 bg-rose-950/60 text-xs font-semibold text-rose-100 hover:bg-rose-900/80 hover:border-rose-400 transition text-left"
+                onClick={handleSurrender}
+                className="w-full py-2 rounded-lg text-xs font-mono font-bold text-[#7a7a7a] border border-[#2a1a1a] hover:bg-white/10 transition-colors"
               >
-                🔊 Phonk Sub-Bass Strike
-                <span className="block text-[10px] text-rose-400 font-mono">35-60 DMG</span>
-              </button>
-
-              <button
-                onClick={() => handlePlayerAttack('shield')}
-                className="p-3 rounded-xl border border-blue-600/50 bg-blue-950/60 text-xs font-semibold text-blue-100 hover:bg-blue-900/80 hover:border-blue-400 transition text-left"
-              >
-                🛡️ Leather Folio Shield
-                <span className="block text-[10px] text-blue-400 font-mono">Blocks 70% Damage</span>
+                Surrender 🏳️
               </button>
             </div>
-          ) : (
-            <div className="text-center py-4 space-y-4">
-              <div className="text-4xl">{hasWon ? '🏆' : '💀'}</div>
-              <h4 className="font-serif text-xl font-bold text-white">
-                {hasWon ? `Victory Over ${selectedBoss.name}!` : 'You Were Vanquished!'}
-              </h4>
-              <button
-                onClick={handleReset}
-                className="flex items-center justify-center gap-2 rounded-xl bg-purple-700 px-6 py-2.5 text-xs font-bold text-white hover:bg-purple-600 mx-auto"
-              >
-                <RefreshCw className="h-4 w-4" /> Rematch Duel
-              </button>
+          )}
+
+          {/* Select Book to Battle */}
+          {!activeBattle && (
+            <div className="space-y-2">
+              <p className="font-mono text-xs text-purple-400/70 uppercase tracking-wider">
+                Choose a Book to Battle
+              </p>
+              <p className="text-xs text-[#7a7a7a] font-mono mb-2">
+                Defeat the book's guardian to earn tokens & coins!
+              </p>
+
+              {availableBooks.length === 0 ? (
+                <div className="p-6 text-center text-xs font-mono text-gray-500 bg-black/30 rounded-xl border border-gray-800">
+                  <BookOpen className="w-8 h-8 text-[#2a1a1a] mx-auto mb-2" />
+                  <p>No books available for battle.</p>
+                  <p className="text-[10px] mt-1">All books are either already being battled or not in your library.</p>
+                </div>
+              ) : (
+                <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
+                  {availableBooks.map((book) => (
+                    <button
+                      key={book.id}
+                      onClick={() => handleStartBattle(book)}
+                      disabled={loading || !canFight}
+                      className={`flex flex-col items-center gap-1.5 p-2.5 rounded-xl border text-xs font-mono transition-all ${
+                        !canFight
+                          ? 'border-transparent text-[#5a545c] opacity-50'
+                          : 'border-[#2a1a1a] text-[#e5e5e5] hover:border-[#8b0000] hover:bg-white/5 hover:shadow-[#7b1f2e]/20'
+                      }`}
+                    >
+                      <div className="w-16 h-20 object-cover rounded-lg border border-[#2a1a1a] bg-black mb-1">
+                        <img
+                          src={book.image}
+                          alt={book.title}
+                          className="w-full h-full object-cover"
+                          onError={(e) => { (e.target as HTMLImageElement).src = 'https://via.placeholder.com/120x180/0a090e/eaddca?text=Tome'; }}
+                        />
+                      </div>
+                      <span className="line-clamp-1 text-[10px]">{book.title}</span>
+                      <span className="text-[9px] font-mono text-[#7a7a7a]">{book.pageCount} pp.</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              <div className="p-3 rounded-xl border bg-black/20 border-[#2a1a1a]/50 text-[10px] font-mono text-[#7a7a7a]">
+                <p>How to fight:</p>
+                <p className="mt-1">• <strong>Read & Attack</strong>: Spend 10 reading minutes for 20–40 damage</p>
+                <p className="mt-1">• <strong>Coin Strike</strong>: Spend 25 🪙 for 30–50 damage</p>
+                <p className="mt-1">• The Guardian counter-attacks every turn!</p>
+                <p className="mt-1">• Victory rewards: Boss Token + Coins + 200 XP</p>
+                <p className="mt-1">Need more minutes? Read books in the library!</p>
+              </div>
+            </div>
+          )}
+
+          {/* Past Battles */}
+          {battles.length > 0 && !activeBattle && (
+            <div className="mt-4 space-y-1">
+              <p className="font-mono text-xs text-purple-400/70 uppercase tracking-wider">Past Battles</p>
+              <div className="space-y-1">
+                {battles.slice(0, 5).map((b: any) => (
+                  <div key={b.id} className="p-2 rounded-lg border flex items-center justify-between gap-2" style={{ borderColor: borderClr, background: 'black/20' }}>
+                    <div className="flex items-center gap-2">
+                      <BookOpen className="w-3 h-3 text-[#7a7a7a]" />
+                      <span className="text-xs font-mono text-[#e5e5e5] truncate">{b.bookTitle}</span>
+                    </div>
+                    <span
+                      className={`text-[9px] font-mono font-bold px-2 py-0.5 rounded ${
+                        b.status === 'won'
+                          ? 'bg-emerald-950/30 border border-emerald-700/50 text-emerald-300'
+                          : 'bg-red-950/30 border border-red-700/50 text-red-300'
+                      }`}
+                    >
+                      {b.status.charAt(0).toUpperCase() + b.status.slice(1)}
+                    </span>
+                  </div>
+                ))}
+              </div>
             </div>
           )}
         </div>

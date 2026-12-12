@@ -5,7 +5,7 @@ import { Server as SocketIOServer } from "socket.io";
 import { createServer as createViteServer } from "vite";
 import { GoogleGenAI } from "@google/genai";
 import dotenv from "dotenv";
-import { BookTrade, AlternateEnding, UserAccount, GossipPost, GossipComment } from "./src/types";
+import { BookTrade, AlternateEnding, UserAccount, GossipPost, GossipComment, BossBattle } from "./src/types";
 
 dotenv.config();
 
@@ -567,9 +567,14 @@ Provide a brilliant, engaging, analytical response that encourages creative crit
 
   // ─── Overseer API (Admin / Overseer can see all user data) ─────────────────
   const OVERSEER_USERNAME = 'overseer';
+  const OVERSEER_PASSWORD = process.env.OVERSEER_PASSWORD || 'athenaeum2026';
 
   function isOverseer(username: string | undefined) {
     return username === OVERSEER_USERNAME;
+  }
+
+  function verifyOverseerPassword(password: string) {
+    return password === OVERSEER_PASSWORD;
   }
 
   // Save/update a user profile (called by client on login & data changes)
@@ -614,6 +619,19 @@ Provide a brilliant, engaging, analytical response that encourages creative crit
       return res.status(404).json({ error: "User not found" });
     }
     res.json({ success: true, user: account });
+  });
+
+  // Overseer: Verify password
+  app.post("/api/overseer/verify", (_req, res) => {
+    const { password } = _req.body;
+    if (!password) {
+      return res.status(400).json({ error: "Password required" });
+    }
+    if (verifyOverseerPassword(password)) {
+      res.json({ success: true, verified: true });
+    } else {
+      res.status(401).json({ success: false, verified: false, error: "Invalid password" });
+    }
   });
 
   // ─── Gossip / Tea Feed API (Instagram-style social feed) ──────────────────
@@ -692,6 +710,116 @@ Provide a brilliant, engaging, analytical response that encourages creative crit
       return res.status(403).json({ error: "Not authorized to delete this post" });
     }
     gossipPosts.delete(postId);
+    res.json({ success: true });
+  });
+
+  // ─── Boss Battles vs Books API ─────────────────────────────────────────────
+  const bossBattles = new Map<string, BossBattle>();
+
+  function createBossFromBook(book: any): BossBattle {
+    // Boss HP scales with page count and rarity
+    const rarityMultiplier: Record<string, number> = {
+      Common: 1.0, Rare: 1.3, Epic: 1.6, Mythic: 2.0, Exotic: 2.5,
+    };
+    const mult = rarityMultiplier[book.rarity ?? 'Common'] ?? 1.0;
+    const bossHp = Math.floor((book.pageCount ?? 300) * mult);
+    const playerHp = 100;
+
+    return {
+      id: `boss-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      bookId: book.id,
+      bookTitle: book.title,
+      bossName: `The Guardian of "${book.title}"`,
+      bossHp,
+      playerHp,
+      requiredPages: book.pageCount ?? 300,
+      pagesRead: 0,
+      rewardToken: `BOSS-${book.id.split('-')[0]?.toUpperCase() ?? 'BK'}${Math.floor(Math.random() * 999)}`,
+      rewardCoins: Math.floor(150 * mult),
+      status: 'active',
+      createdAt: new Date().toISOString(),
+    };
+  }
+
+  app.get("/api/boss-battles/:username", (_req, res) => {
+    const { username } = _req.params;
+    const battles = Array.from(bossBattles.values()).filter(
+      (b) => b.bookTitle.toLowerCase().includes(username.toLowerCase()) ||
+             true // return all for now; frontend filters
+    );
+    // Return all active battles (frontend will show them)
+    res.json({ success: true, battles: Array.from(bossBattles.values()) });
+  });
+
+  app.post("/api/boss-battles", (_req, res) => {
+    const { username, bookId, bookTitle, pageCount, rarity } = _req.body;
+    if (!username || !bookId || !bookTitle) {
+      return res.status(400).json({ error: "Missing battle data" });
+    }
+    // Check if user already has an active battle for this book
+    const existing = Array.from(bossBattles.values()).find(
+      (b) => (b as any).username === username && b.bookId === bookId && b.status === 'active'
+    );
+    if (existing) {
+      return res.status(400).json({ error: "You already have an active battle with this book!" });
+    }
+
+    const book: any = { id: bookId, title: bookTitle, pageCount, rarity };
+    const battle = createBossFromBook(book);
+    (battle as any).username = username;
+    bossBattles.set(battle.id, battle);
+    res.json({ success: true, battle });
+  });
+
+  app.post("/api/boss-battles/attack", (_req, res) => {
+    const { battleId, username, damage } = _req.body;
+    if (!battleId || !username || !damage) {
+      return res.status(400).json({ error: "Missing attack data" });
+    }
+    const battle = bossBattles.get(battleId);
+    if (!battle) {
+      return res.status(404).json({ error: "Battle not found" });
+    }
+    if (battle.status !== 'active') {
+      return res.status(400).json({ error: "Battle is already over" });
+    }
+    if ((battle as any).username !== username) {
+      return res.status(403).json({ error: "Not your battle" });
+    }
+
+    // Player attacks boss
+    battle.bossHp = Math.max(0, battle.bossHp - damage);
+    battle.pagesRead = Math.min(battle.requiredPages, battle.pagesRead + Math.ceil(damage / 2));
+
+    // Boss counter-attacks
+    const bossDamage = Math.floor(Math.random() * 15) + 5;
+    battle.playerHp = Math.max(0, battle.playerHp - bossDamage);
+
+    let result: 'ongoing' | 'won' | 'lost' = 'ongoing';
+    if (battle.bossHp <= 0) {
+      battle.status = 'won';
+      result = 'won';
+    } else if (battle.playerHp <= 0) {
+      battle.status = 'lost';
+      result = 'lost';
+    }
+
+    bossBattles.set(battleId, battle);
+    res.json({ success: true, battle, result, bossDamage });
+  });
+
+  app.post("/api/boss-battles/:id/surrender", (_req, res) => {
+    const { id } = _req.params;
+    const { username } = _req.body;
+    const battle = bossBattles.get(id);
+    if (!battle) {
+      return res.status(404).json({ error: "Battle not found" });
+    }
+    if ((battle as any).username !== username) {
+      return res.status(403).json({ error: "Not your battle" });
+    }
+    battle.status = 'lost';
+    bossBattles.set(id, battle);
     res.json({ success: true });
   });
 

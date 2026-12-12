@@ -628,7 +628,6 @@ export default function App() {
           onOpenNotes={() => setIsNotesOpen(true)}
           onOpenAchievements={() => setIsAchievementsOpen(true)}
           onOpenWheel={() => setIsWheelOpen(true)}
-          onOpenBossBattle={() => setIsBossBattleOpen(true)}
           onOpenTarot={() => setIsTarotOpen(true)}
           onOpenLeaderboard={() => setIsLeaderboardOpen(true)}
           onOpenSpeedRun={() => setIsSpeedRunOpen(true)}
@@ -644,6 +643,7 @@ export default function App() {
           onOpenAlternateEnding={() => setIsAlternateEndingOpen(true)}
           onOpenOverseer={() => setIsOverseerOpen(true)}
           onOpenGossip={() => setIsGossipOpen(true)}
+          onOpenBossBattle={() => setIsBossBattleOpen(true)}
         />
 
         {/* VILLAIN MODE TICKER BANNER */}
@@ -815,13 +815,6 @@ export default function App() {
         }}
       />
 
-      <BossBattleModal
-        isOpen={isBossBattleOpen}
-        onClose={() => setIsBossBattleOpen(false)}
-        user={user}
-        onVictory={(xpGain, bossName) => handleUpdateUserStats(xpGain)}
-      />
-
       <TarotModal
         isOpen={isTarotOpen}
         onClose={() => setIsTarotOpen(false)}
@@ -908,6 +901,15 @@ export default function App() {
         isOpen={isGossipOpen}
         onClose={() => setIsGossipOpen(false)}
         user={user}
+      />
+
+      <BossBattleModal
+        isOpen={isBossBattleOpen}
+        onClose={() => setIsBossBattleOpen(false)}
+        user={user}
+        allBooks={BOOKS_DATA}
+        onAddCoins={handleAddCoins}
+        onUpdateUserStats={handleUpdateUserStats}
       />
 
       {/* Theme Switcher Floating Picker */}

@@ -5,7 +5,7 @@ import {
   BookOpen, Skull, Shield, Search, Key, Sparkles, Smartphone, Monitor,
   UserCheck, LogOut, Award, FileText, Compass, Zap, Target, Heart, Gift,
   Swords, Eye, Trophy, Timer, User, Dice1, Bot, Cpu, Code, Menu, X,
-  ChevronDown, Users, Link, Pencil,
+  ChevronDown, Users, Link, Pencil, Sword,
 } from 'lucide-react';
 
 interface HeaderProps {
@@ -28,7 +28,6 @@ interface HeaderProps {
   onOpenNotes: () => void;
   onOpenAchievements: () => void;
   onOpenWheel?: () => void;
-  onOpenBossBattle?: () => void;
   onOpenTarot?: () => void;
   onOpenLeaderboard?: () => void;
   onOpenSpeedRun?: () => void;
@@ -44,11 +43,11 @@ interface HeaderProps {
   onOpenAlternateEnding?: () => void;
   onOpenOverseer?: () => void;
   onOpenGossip?: () => void;
+  onOpenBossBattle?: () => void;
 }
 
 const SECONDARY_TOOLS = [
   { id: 'wheel', label: 'Wheel 🎡', icon: Gift, onOpen: 'onOpenWheel' },
-  { id: 'boss', label: 'Boss Arena ⚔️', icon: Swords, onOpen: 'onOpenBossBattle' },
   { id: 'tarot', label: 'Tarot 🔮', icon: Eye, onOpen: 'onOpenTarot' },
   { id: 'leaderboard', label: 'Leaderboard 🏆', icon: Trophy, onOpen: 'onOpenLeaderboard' },
   { id: 'speedrun', label: 'Speed Run ⚡', icon: Timer, onOpen: 'onOpenSpeedRun' },
@@ -62,6 +61,7 @@ const SECONDARY_TOOLS = [
   { id: 'alternateending', label: 'Alt. Ending ✍️', icon: Pencil, onOpen: 'onOpenAlternateEnding' },
   { id: 'overseer', label: 'Overseer 👁️', icon: Shield, onOpen: 'onOpenOverseer' },
   { id: 'gossip', label: 'Tea & Gossip ☕', icon: Users, onOpen: 'onOpenGossip' },
+  { id: 'bossbattle', label: 'Boss Battle ⚔️', icon: Sword, onOpen: 'onOpenBossBattle' },
 ] as const;
 
 export const Header: React.FC<HeaderProps> = ({
@@ -84,7 +84,6 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenNotes,
   onOpenAchievements,
   onOpenWheel,
-  onOpenBossBattle,
   onOpenTarot,
   onOpenLeaderboard,
   onOpenSpeedRun,
@@ -96,7 +95,11 @@ export const Header: React.FC<HeaderProps> = ({
   setIsVillainMode,
   onOpenNumberGuess,
   onOpenCodingTutor,
+  onOpenBookTrade,
+  onOpenAlternateEnding,
+  onOpenOverseer,
   onOpenGossip,
+  onOpenBossBattle,
 }) => {
   const { theme } = useTheme();
   const discountPercent = user ? Math.round((1 - user.discountRate) * 100) : 0;
@@ -106,7 +109,6 @@ export const Header: React.FC<HeaderProps> = ({
 
   const toolHandlers: Record<string, () => void | undefined> = {
     onOpenWheel: onOpenWheel,
-    onOpenBossBattle: onOpenBossBattle,
     onOpenTarot: onOpenTarot,
     onOpenLeaderboard: onOpenLeaderboard,
     onOpenSpeedRun: onOpenSpeedRun,
@@ -116,7 +118,11 @@ export const Header: React.FC<HeaderProps> = ({
     onOpenGoals: onOpenGoals,
     onOpenNotes: onOpenNotes,
     onOpenAchievements: onOpenAchievements,
+    onOpenBookTrade: onOpenBookTrade,
+    onOpenAlternateEnding: onOpenAlternateEnding,
+    onOpenOverseer: onOpenOverseer,
     onOpenGossip: onOpenGossip,
+    onOpenBossBattle: onOpenBossBattle,
   };
 
   React.useEffect(() => {
@@ -338,7 +344,8 @@ export const Header: React.FC<HeaderProps> = ({
          ═════════════════════════════════════════════════════════ */}
       {(onOpenCrazyQuizzes || onOpenWheel || onOpenBossBattle || onOpenTarot || onOpenLeaderboard ||
         onOpenSpeedRun || onOpenNumberGuess || onOpenCodingTutor || onOpenQuiz || onOpenGoals ||
-        onOpenNotes || onOpenAchievements || onOpenFriends) && (
+        onOpenNotes || onOpenAchievements || onOpenFriends || onOpenBookTrade ||
+        onOpenAlternateEnding || onOpenOverseer || onOpenGossip) && (
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <div className="flex items-center justify-between gap-3 mb-2">
             <button
@@ -372,9 +379,11 @@ export const Header: React.FC<HeaderProps> = ({
                   <button
                     key={tool.id}
                     onClick={() => { handler(); setToolsOpen(false); }}
-                    className="flex flex-col items-center gap-1 px-2 py-2 rounded-xl border border-[#2a1a1a] bg-white/5 text-[10px] font-mono font-bold uppercase tracking-wider text-[#7a7a7a] hover:bg-white/10 hover:border-[#8b0000]/50 hover:text-white transition-all group"
+                    className={`flex flex-col items-center gap-1 px-2 py-2 rounded-xl border border-[#2a1a1a] bg-white/5 text-[10px] font-mono font-bold uppercase tracking-wider transition-all group ${
+                      tool.id === 'coding' ? 'text-purple-400' : tool.id === 'speedrun' ? 'text-emerald-400' : tool.id === 'number' ? 'text-pink-400' : tool.id === 'leaderboard' ? 'text-amber-400' : tool.id === 'tarot' ? 'text-indigo-400' : tool.id === 'quiz' ? 'text-purple-400' : tool.id === 'goals' ? 'text-emerald-400' : tool.id === 'notes' ? 'text-indigo-400' : tool.id === 'achievements' ? 'text-amber-400' : tool.id === 'gossip' ? 'text-amber-400' : tool.id === 'bossbattle' ? 'text-red-400' : 'text-[#7a7a7a]'
+                    } hover:bg-white/10 hover:border-[#8b0000]/50 hover:text-white`}
                   >
-                    <tool.icon className={`w-4 h-4 mb-0.5 ${tool.id === 'coding' ? 'text-purple-400' : tool.id === 'speedrun' ? 'text-emerald-400' : tool.id === 'number' ? 'text-pink-400' : tool.id === 'leaderboard' ? 'text-amber-400' : tool.id === 'boss' ? 'text-purple-400' : tool.id === 'tarot' ? 'text-indigo-400' : tool.id === 'quiz' ? 'text-purple-400' : tool.id === 'goals' ? 'text-emerald-400' : tool.id === 'notes' ? 'text-indigo-400' : tool.id === 'achievements' ? 'text-amber-400' : tool.id === 'gossip' ? 'text-amber-400' : 'text-[#7a7a7a]'}`} />
+                    <tool.icon className="w-4 h-4 mb-0.5" />
                     <span>{tool.label}</span>
                   </button>
                 );
@@ -386,7 +395,7 @@ export const Header: React.FC<HeaderProps> = ({
 
       {/* ════════════════════════════════════════════════════════════
          MOBILE MENU TRIGGER
-         ══════════════════════════════════════════════════════════ */}
+         ═════════════════════════════════════════════════════════ */}
       <div className="md:hidden max-w-7xl mx-auto px-4 py-2 border-t border-[#2a1a1a]">
         <button
           onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
