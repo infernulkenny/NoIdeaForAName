@@ -52,6 +52,7 @@ export interface UserAccount {
   rngBookDiscounts?: Record<string, number>;
   readingStreak?: number;
   lastReadDate?: string;
+  lastSeen?: string;
   readMinutesTotal?: number;
   targetBooksYear?: number;
   targetDailyMinutes?: number;

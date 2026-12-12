@@ -30,6 +30,7 @@ import { ChatPage } from './components/ChatPage';
 import { NumberGuessGame } from './components/NumberGuessGame';
 import { BookTradeModal } from './components/BookTradeModal';
 import { AlternateEndingModal } from './components/AlternateEndingModal';
+import { OverseerModal } from './components/OverseerModal';
 import { AICodingTutor } from './components/AICodingTutor';
 import { BookOpen, Skull, Sparkles, Shield, Key } from 'lucide-react';
 
@@ -103,6 +104,7 @@ export default function App() {
       level: calculateLevel((user.xp || 0) + xpEarned).level,
       readingStreak: newStreak,
       lastReadDate: new Date().toISOString(),
+      lastSeen: new Date().toISOString(),
       readMinutesTotal: (user.readMinutesTotal || 0) + minutes,
     };
 
@@ -111,7 +113,7 @@ export default function App() {
     setReadingSessions((prev) => [session, ...prev].slice(0, 50));
   };
 
-  const handleMarkBookComplete = (book: Book) => {
+  const handleMarkBookComplete = async (book: Book) => {
     if (!user) return;
     if (user.booksCompleted?.includes(book.id)) return;
     const xpBonus = 300;
@@ -119,10 +121,12 @@ export default function App() {
       ...user,
       xp: (user.xp || 0) + xpBonus,
       level: calculateLevel((user.xp || 0) + xpBonus).level,
+      lastSeen: new Date().toISOString(),
       booksCompleted: [...(user.booksCompleted || []), book.id],
     };
     setUser(updatedUser);
     localStorage.setItem(`user_${updatedUser.username}`, JSON.stringify(updatedUser));
+    syncUserToServer(updatedUser);
     alert(`🏆 Book Completed!\n"${book.title}"\n+${xpBonus} XP!\nLevel: ${updatedUser.level}`);
   };
 
@@ -152,6 +156,7 @@ export default function App() {
   const [isCodingTutorOpen, setIsCodingTutorOpen] = useState(false);
   const [isBookTradeOpen, setIsBookTradeOpen] = useState(false);
   const [isAlternateEndingOpen, setIsAlternateEndingOpen] = useState(false);
+  const [isOverseerOpen, setIsOverseerOpen] = useState(false);
 
   // Dedicated realtime chat page (shareable via #chat-<room> URL)
   const [isChatPage, setIsChatPage] = useState(false);
@@ -182,6 +187,7 @@ export default function App() {
             villainResult: parsed.villainResult || '',
             readingStreak: parsed.readingStreak || 0,
             lastReadDate: parsed.lastReadDate || null,
+            lastSeen: parsed.lastSeen || null,
             readMinutesTotal: parsed.readMinutesTotal || 0,
             targetBooksYear: parsed.targetBooksYear || 12,
             targetDailyMinutes: parsed.targetDailyMinutes || 30,
@@ -278,15 +284,47 @@ export default function App() {
     setIssuedBooks(updated);
   };
 
+  // ─── Sync user data to server (so overseer can see it) ───────────────────
+  const syncUserToServer = async (account: UserAccount) => {
+    try {
+      await fetch(`/api/users/${encodeURIComponent(account.username)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(account),
+      });
+    } catch (e) {
+      // Server may be offline in dev; silently fail, localStorage still works
+      console.debug('Server sync skipped:', e);
+    }
+  };
+
   const saveUserData = (account: UserAccount) => {
     setUser(account);
     localStorage.setItem(`user_${account.username}`, JSON.stringify(account));
+    syncUserToServer(account);
   };
 
-  const handleLoginSuccess = (account: UserAccount) => {
-    setUser(account);
+  const handleLoginSuccess = async (account: UserAccount) => {
+    const now = new Date().toISOString();
+    const accountWithSeen = { ...account, lastSeen: now };
+    setUser(accountWithSeen);
     localStorage.setItem('active_gothic_user', account.username);
     loadIssuedBooks(account.username);
+    // Try to load server-side data if available, merge with local
+    try {
+      const res = await fetch(`/api/users/${encodeURIComponent(account.username)}`);
+      if (res.ok) {
+        const data = await res.json();
+        if (data.user) {
+          const merged = { ...data.user, lastSeen: now };
+          setUser(merged);
+          localStorage.setItem(`user_${account.username}`, JSON.stringify(merged));
+        }
+      }
+    } catch (e) {
+      console.debug('Server user fetch skipped:', e);
+    }
+    syncUserToServer(accountWithSeen);
   };
 
   const handleLogout = () => {
@@ -602,6 +640,7 @@ export default function App() {
           onOpenCodingTutor={() => setIsCodingTutorOpen(true)}
           onOpenBookTrade={() => setIsBookTradeOpen(true)}
           onOpenAlternateEnding={() => setIsAlternateEndingOpen(true)}
+          onOpenOverseer={() => setIsOverseerOpen(true)}
         />
 
         {/* VILLAIN MODE TICKER BANNER */}
@@ -854,6 +893,12 @@ export default function App() {
         onClose={() => setIsAlternateEndingOpen(false)}
         user={user}
         allBooks={BOOKS_DATA}
+      />
+
+      <OverseerModal
+        isOpen={isOverseerOpen}
+        onClose={() => setIsOverseerOpen(false)}
+        user={user}
       />
 
       {/* Theme Switcher Floating Picker */}

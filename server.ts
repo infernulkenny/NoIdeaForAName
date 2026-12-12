@@ -5,7 +5,7 @@ import { Server as SocketIOServer } from "socket.io";
 import { createServer as createViteServer } from "vite";
 import { GoogleGenAI } from "@google/genai";
 import dotenv from "dotenv";
-import { BookTrade, AlternateEnding } from "./src/types";
+import { BookTrade, AlternateEnding, UserAccount } from "./src/types";
 
 dotenv.config();
 
@@ -57,6 +57,23 @@ async function startServer() {
   const userSockets = new Map<string, Set<string>>(); // username → socketIds
   const socketUserInfo = new Map<string, { username: string; avatar: string }>(); // socketId → info
   const userProfiles = new Map<string, { avatar: string }>(); // username → profile
+
+  // ─── Overseer User Store (server-side so overseer can see all data) ───────
+  const overseerUsers = new Map<string, UserAccount>(); // username → full account
+
+  function saveUserToOverseer(username: string, account: UserAccount) {
+    overseerUsers.set(username, { ...account, lastSeen: new Date().toISOString() });
+  }
+
+  function getOverseerUser(username: string): UserAccount | undefined {
+    return overseerUsers.get(username);
+  }
+
+  function getAllOverseerUsers(): UserAccount[] {
+    return Array.from(overseerUsers.values()).sort((a, b) =>
+      (b.xp ?? 0) - (a.xp ?? 0)
+    );
+  }
 
   function getFriendSet(username: string): Set<string> {
     if (!friendships.has(username)) friendships.set(username, new Set());
@@ -546,6 +563,57 @@ Provide a brilliant, engaging, analytical response that encourages creative crit
     }
     ending.likes += 1;
     res.json({ success: true, likes: ending.likes });
+  });
+
+  // ─── Overseer API (Admin / Overseer can see all user data) ─────────────────
+  const OVERSEER_USERNAME = 'overseer';
+
+  function isOverseer(username: string | undefined) {
+    return username === OVERSEER_USERNAME;
+  }
+
+  // Save/update a user profile (called by client on login & data changes)
+  app.post("/api/users/:username", (_req, res) => {
+    const { username } = _req.params;
+    const account: UserAccount = _req.body;
+    if (!username || !account) {
+      return res.status(400).json({ error: "Invalid user data" });
+    }
+    saveUserToOverseer(username, account);
+    res.json({ success: true, user: overseerUsers.get(username) });
+  });
+
+  // Get a specific user's full data
+  app.get("/api/users/:username", (_req, res) => {
+    const { username } = _req.params;
+    const account = overseerUsers.get(username);
+    if (!account) {
+      return res.status(404).json({ error: "User not found" });
+    }
+    res.json({ success: true, user: account });
+  });
+
+  // Overseer: List all users (sorted by XP)
+  app.get("/api/overseer/users", (_req, res) => {
+    const { overseer } = _req.query;
+    if (overseer !== OVERSEER_USERNAME) {
+      return res.status(403).json({ error: "Overseer access required" });
+    }
+    res.json({ success: true, users: getAllOverseerUsers(), count: overseerUsers.size });
+  });
+
+  // Overseer: Get a specific user's data
+  app.get("/api/overseer/users/:username", (_req, res) => {
+    const { overseer } = _req.query;
+    const { username } = _req.params;
+    if (overseer !== OVERSEER_USERNAME) {
+      return res.status(403).json({ error: "Overseer access required" });
+    }
+    const account = overseerUsers.get(username);
+    if (!account) {
+      return res.status(404).json({ error: "User not found" });
+    }
+    res.json({ success: true, user: account });
   });
 
   // Vite middleware in development vs Static serving in production

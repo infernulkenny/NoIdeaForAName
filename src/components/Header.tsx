@@ -42,6 +42,7 @@ interface HeaderProps {
   onOpenCodingTutor?: () => void;
   onOpenBookTrade?: () => void;
   onOpenAlternateEnding?: () => void;
+  onOpenOverseer?: () => void;
 }
 
 const SECONDARY_TOOLS = [
@@ -58,6 +59,7 @@ const SECONDARY_TOOLS = [
   { id: 'achievements', label: 'Badges 🏅', icon: Award, onOpen: 'onOpenAchievements' },
   { id: 'booktrade', label: 'Book Trade 📖', icon: BookOpen, onOpen: 'onOpenBookTrade' },
   { id: 'alternateending', label: 'Alt. Ending ✍️', icon: Pencil, onOpen: 'onOpenAlternateEnding' },
+  { id: 'overseer', label: 'Overseer 👁️', icon: Shield, onOpen: 'onOpenOverseer' },
 ] as const;
 
 export const Header: React.FC<HeaderProps> = ({
