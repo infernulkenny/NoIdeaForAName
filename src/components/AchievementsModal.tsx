@@ -158,13 +158,13 @@ export const AchievementsModal: React.FC<AchievementsModalProps> = ({
   const unlockedCount = BADGES.filter((b) => b.unlocked).length;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-md animate-in fade-in">
-      <div className="relative w-full max-w-3xl overflow-hidden rounded-2xl border border-purple-800/60 bg-[#12101b] p-6 shadow-2xl space-y-5">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--border-subtle)] p-4 backdrop-blur-md animate-in fade-in">
+      <div className="relative w-full max-w-3xl overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6 shadow-xl space-y-5">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-purple-900/40 pb-4">
+        <div className="flex items-center justify-between border-b border-[var(--border)] pb-4">
           <div className="flex items-center gap-2">
             <Award className="h-5 w-5 text-amber-400" />
-            <h3 className="font-serif text-lg font-bold text-purple-100">
+            <h3 className="font-serif text-lg font-bold text-[var(--text-primary)]">
               Scholar's Badges & Level Rank
             </h3>
           </div>

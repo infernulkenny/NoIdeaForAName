@@ -1,347 +1,289 @@
-@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Share+Tech+Mono&family=Spectral:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;500;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&family=Permanent+Marker&family=Patrick+Hand&display=swap');
-@import "tailwindcss";
+/* ============================================================
+   REDESIGNED: Soft Neuomorphism — Obsidian Athenaeum
+   ============================================================ */
 
-/* ═══════════════════════════════════════════════════════════
-   CSS VARIABLES — Set dynamically by ThemeContext.tsx
-   ═══════════════════════════════════════════════════════════ */
+/* ── Color Variables (Light / Dark) ──────────────────────────*/
 :root {
-  --theme-primary: #8b0000;
-  --theme-primary-hover: #a00000;
-  --theme-accent: #8b0000;
-  --theme-accent-glow: rgba(139, 0, 0, 0.4);
-  --theme-bg-base: #050505;
-  --theme-bg-card: #0a0a0a;
-  --theme-bg-header: #0a0a0a;
-  --theme-border: #2a1a1a;
-  --theme-text-primary: #e5e5e5;
-  --theme-text-secondary: #d1d1d1;
-  --theme-text-muted: #7a7a7a;
-  --theme-selection-bg: #8b0000;
-  --theme-selection-text: #ffffff;
-  --theme-scroll-thumb: #2a1a1a;
-  --theme-scroll-thumb-hover: #8b0000;
+  --bg-base: #E9EDF0;
+  --text-primary: #1F2A33;
+  --text-secondary: #4A5568;
+  --text-muted: #718096;
+
+  --accent: #0F6E68;
+  --accent-second: #B4533A;
+  --accent-glow: rgba(15, 110, 104, 0.15);
+
+  --error: #A32D3A;
+  --error-glow: rgba(163, 45, 58, 0.2);
+
+  --border: #D1D5DB;
+  --border-subtle: #E5E7EB;
+
+  --card: #FFFFFF;
+  --card-dark: #F8FAFC;
+
+  --primary: #0F6E68;
+  --primary-hover: #0F5A56;
+  --primary-shadow: 0 1px 2px rgba(15, 110, 104, 0.05);
+
+  --radius: 12px;
+  --radius-sm: 8px;
+  --radius-lg: 20px;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  --shadow-inset: inset 0 2px 4px rgba(0, 0, 0, 0.05);
+
+  --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-base: 200ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-slow: 300ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* ═══════════════════════════════════════════════════════════
-   BASE STYLES
-   ═══════════════════════════════════════════════════════════ */
+[data-theme='dark'] {
+  --bg-base: #1B2126;
+  --text-primary: #E8EDF0;
+  --text-secondary: #A0A8B8;
+  --text-muted: #718096;
+
+  --accent: #5CC8BC;
+  --accent-second: #F0A088;
+  --accent-glow: rgba(92, 200, 188, 0.15);
+
+  --error: #FF9AA2;
+  --error-glow: rgba(255, 154, 162, 0.2);
+
+  --border: #374151;
+  --border-subtle: #4B5563;
+
+  --card: #1E293B;
+  --card-dark: #0F172A;
+
+  --primary: #5CC8BC;
+  --primary-hover: #2B6B6B;
+  --primary-shadow: 0 1px 2px rgba(92, 200, 188, 0.1);
+
+  --radius: 12px;
+  --radius-sm: 8px;
+  --radius-lg: 20px;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.2), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.3), 0 4px 6px -2px rgba(0, 0, 0, 0.2);
+  --shadow-inset: inset 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root,
+  [data-theme='dark'] {
+    --transition-fast: 0ms;
+    --transition-base: 0ms;
+    --transition-slow: 0ms;
+  }
+}
+
+/* ── Base ────────────────────────────────────────────────────*/
+* {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
 body {
-  background-color: var(--theme-bg-base);
-  color: var(--theme-text-secondary);
-  transition: background-color 0.4s ease, color 0.4s ease;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', 'sans-serif';
+  font-feature-settings: 'rlig' 'calt';
+  font-variant-numeric: slashed-zero;
+  line-height: 1.6;
+  color: var(--text-primary);
+  background: var(--bg-base);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-::selection {
-  background: var(--theme-selection-bg);
-  color: var(--theme-selection-text);
+/* Slashed zero already set via font-variant-numeric above */
+
+/* ── Typography ──────────────────────────────────────────────*/
+h1, h2, h3, h4, h5, h6 {
+  font-weight: 600;
+  line-height: 1.4;
+  margin-top: 0;
+  margin-bottom: 0.5rem;
 }
 
-/* ═══════════════════════════════════════════════════════════
-   FONT UTILITIES
-   ═══════════════════════════════════════════════════════════ */
-@layer utilities {
-  .font-cinzel {
-    font-family: 'Cinzel', serif;
-  }
-  .font-cinzel-deco {
-    font-family: 'Cinzel Decorative', serif;
-  }
-  .font-garamond {
-    font-family: 'Cormorant Garamond', serif;
-  }
-  .font-mono-code {
-    font-family: 'Fira Code', monospace;
-  }
-  /* Gamer fonts */
-  .font-orbitron {
-    font-family: 'Orbitron', sans-serif;
-  }
-  .font-share-tech {
-    font-family: 'Share Tech Mono', monospace;
-  }
-  /* Magician fonts */
-  .font-spectral {
-    font-family: 'Spectral', serif;
-  }
-  /* Student fonts */
-  .font-inter {
-    font-family: 'Inter', sans-serif;
-  }
-  .font-source-serif {
-    font-family: 'Source Serif 4', serif;
-  }
-  /* Cartoon fonts */
-  .font-marker {
-    font-family: 'Permanent Marker', cursive;
-  }
-  .font-hand {
-    font-family: 'Patrick Hand', cursive;
-  }
+h1 { font-size: 2rem; }
+h2 { font-size: 1.75rem; }
+h3 { font-size: 1.5rem; }
+h4 { font-size: 1.25rem; }
+h5 { font-size: 1.125rem; }
+h6 { font-size: 1rem; }
+
+p {
+  margin-top: 0;
+  margin-bottom: 1rem;
 }
 
-/* ═══════════════════════════════════════════════════════════
-   THEME-SPECIFIC FONT OVERRIDES
-   Each theme class overrides heading & body font families
-   ═══════════════════════════════════════════════════════════ */
-.theme-gothic {
-  --heading-font: 'Cinzel', serif;
-  --body-font: 'Cormorant Garamond', serif;
-  --mono-font: 'Fira Code', monospace;
+a {
+  color: var(--accent);
+  text-decoration: none;
+  transition: color var(--transition-fast);
+}
+a:hover { color: var(--accent-second); }
+
+/* ── Buttons ─────────────────────────────────────────────────*/
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  font-family: inherit;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  user-select: none;
 }
 
-.theme-gamer {
-  --heading-font: 'Orbitron', sans-serif;
-  --body-font: 'Share Tech Mono', monospace;
-  --mono-font: 'Share Tech Mono', monospace;
+.btn-primary {
+  background: var(--accent);
+  color: #FFFFFF;
+}
+.btn-primary:hover {
+  background: var(--accent-second);
+  border-color: var(--accent-second);
+  transform: translateY(-1px);
+}
+.btn-primary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
-.theme-magician {
-  --heading-font: 'Cinzel Decorative', serif;
-  --body-font: 'Spectral', serif;
-  --mono-font: 'Fira Code', monospace;
+.btn-secondary {
+  background: transparent;
+  color: var(--text-primary);
+  border: 1px solid var(--border);
+}
+.btn-secondary:hover {
+  background: var(--card);
+  border-color: var(--accent);
+}
+.btn-secondary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
-.theme-student {
-  --heading-font: 'Inter', sans-serif;
-  --body-font: 'Source Serif 4', serif;
-  --mono-font: 'Fira Code', monospace;
+.btn-danger {
+  background: rgba(163, 45, 58, 0.1);
+  color: var(--error);
+  border: 1px solid var(--error);
+}
+.btn-danger:hover {
+  background: var(--error);
+  color: #FFFFFF;
 }
 
-.theme-cartoon {
-  --heading-font: 'Permanent Marker', cursive;
-  --body-font: 'Patrick Hand', cursive;
-  --mono-font: 'Patrick Hand', cursive;
+/* Input styling */
+.input {
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+  font-family: inherit;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--card);
+  color: var(--text-primary);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+.input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-glow);
 }
 
-/* Apply heading font to cinzel class based on current theme */
-.theme-gamer .font-cinzel { font-family: var(--heading-font); }
-.theme-magician .font-cinzel { font-family: var(--heading-font); }
-.theme-student .font-cinzel { font-family: var(--heading-font); }
-.theme-cartoon .font-cinzel { font-family: var(--heading-font); }
+/* ── Form controls ───────────────────────────────────────────*/
+select {
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+  font-family: inherit;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--card);
+  color: var(--text-primary);
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='var(--text-muted)' stroke-width='2' d='M2 5l6 6 6-6'/%3E%3C/svg%3A");
+  background-repeat: no-repeat;
+  background-right: 0.75rem center;
+  cursor: pointer;
+}
+select:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
 
-.theme-gamer .font-garamond { font-family: var(--body-font); }
-.theme-magician .font-garamond { font-family: var(--body-font); }
-.theme-student .font-garamond { font-family: var(--body-font); }
-.theme-cartoon .font-garamond { font-family: var(--body-font); }
+/* ── Cards ───────────────────────────────────────────────────*/
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  transition: all var(--transition-base);
+}
+.card:hover {
+  border-color: var(--accent);
+  box-shadow: var(--shadow-md);
+}
 
-.theme-gamer .font-mono, .theme-gamer .font-mono-code { font-family: var(--mono-font); }
-.theme-cartoon .font-mono, .theme-cartoon .font-mono-code { font-family: var(--mono-font); }
+/* ── Neuromorphic surfaces ───────────────────────────────────*/
+.neumorphism {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  backdrop-filter: blur(8px);
+}
+.neumorphism--light {
+  /* Light mode: shadow below, highlight above */
+  box-shadow:
+    4px 4px 12px rgba(0, 0, 0, 0.08),   /* shadow */
+   -4px -4px 12px rgba(255, 255, 255, 0.5); /* highlight */
+}
+.neumorphism--dark {
+  /* Dark mode: reversed */
+  box-shadow:
+   -4px -4px 12px rgba(0, 0, 0, 0.3),   /* highlight */
+    4px 4px 12px rgba(0, 0, 0, 0.2);    /* shadow */
+}
+[data-theme='dark'] .neumorphism--dark,
+[data-theme='dark'] .neumorphism--light {
+  /* In dark, swap */
+  box-shadow:
+    -4px -4px 12px rgba(0, 0, 0, 0.3),
+    4px 4px 12px rgba(0, 0, 0, 0.2);
+}
 
-/* ═══════════════════════════════════════════════════════════
-   SCROLLBAR — Theme-aware
-   ═══════════════════════════════════════════════════════════ */
+/* ── Scrollbar ───────────────────────────────────────────────*/
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 8px;
+  height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: var(--theme-bg-base);
+  background: var(--border-subtle);
+  border-radius: var(--radius);
 }
 ::-webkit-scrollbar-thumb {
-  background: var(--theme-scroll-thumb);
-  border-radius: 2px;
-  border: 1px solid var(--theme-primary);
+  background: var(--border);
+  border-radius: var(--radius);
+  border: 2px solid var(--border-subtle);
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--theme-scroll-thumb-hover);
+  background: var(--accent);
 }
 
-/* ═══════════════════════════════════════════════════════════
-   VILLAIN MODE (Gothic theme only)
-   ═══════════════════════════════════════════════════════════ */
-.villain-glow-red {
-  box-shadow: 0 0 35px rgba(220, 38, 38, 0.5), 0 0 10px rgba(185, 28, 28, 0.8);
-  animation: villainPulse 3s infinite alternate;
-}
-
-.villain-glow-purple {
-  box-shadow: 0 0 35px rgba(168, 85, 247, 0.4), 0 0 15px rgba(147, 51, 234, 0.6);
-}
-
-.villain-card {
-  background: linear-gradient(145deg, rgba(15, 10, 25, 0.95), rgba(5, 5, 10, 0.98));
-  border: 1px solid rgba(220, 38, 38, 0.4);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.8), inset 0 0 15px rgba(220, 38, 38, 0.1);
-  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.villain-card:hover {
-  border-color: rgba(239, 68, 68, 0.8);
-  box-shadow: 0 12px 40px rgba(220, 38, 38, 0.35), inset 0 0 25px rgba(220, 38, 38, 0.2);
-  transform: translateY(-3px) scale(1.01);
-}
-
-@keyframes villainPulse {
-  0% { box-shadow: 0 0 20px rgba(220, 38, 38, 0.4), 0 0 5px rgba(185, 28, 28, 0.6); }
-  50% { box-shadow: 0 0 45px rgba(239, 68, 68, 0.7), 0 0 15px rgba(220, 38, 38, 0.9); }
-  100% { box-shadow: 0 0 20px rgba(220, 38, 38, 0.4), 0 0 5px rgba(185, 28, 28, 0.6); }
-}
-
-/* ═══════════════════════════════════════════════════════════
-   THEME-SPECIFIC ANIMATIONS & EFFECTS
-   ═══════════════════════════════════════════════════════════ */
-
-/* Gothic crimson glow */
-.gothic-glow-crimson {
-  box-shadow: 0 0 20px rgba(139, 0, 0, 0.4);
-}
-
-/* Gamer neon scanline effect */
-.theme-gamer::before {
-  content: '';
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  pointer-events: none;
-  z-index: 9998;
-  background: repeating-linear-gradient(
-    0deg,
-    transparent,
-    transparent 2px,
-    rgba(0, 255, 65, 0.015) 2px,
-    rgba(0, 255, 65, 0.015) 4px
-  );
-}
-
-@keyframes neonFlicker {
-  0%, 95%, 100% { opacity: 1; }
-  96% { opacity: 0.85; }
-  97% { opacity: 1; }
-  98% { opacity: 0.9; }
-}
-
-.theme-gamer .neon-text {
-  animation: neonFlicker 4s ease-in-out infinite;
-  text-shadow: 0 0 10px var(--theme-primary), 0 0 20px var(--theme-primary), 0 0 40px var(--theme-accent);
-}
-
-/* Magician floating particles */
-@keyframes floatParticle {
-  0%, 100% { transform: translateY(0px) rotate(0deg); opacity: 0.6; }
-  25% { transform: translateY(-30px) rotate(90deg); opacity: 1; }
-  50% { transform: translateY(-15px) rotate(180deg); opacity: 0.8; }
-  75% { transform: translateY(-25px) rotate(270deg); opacity: 0.9; }
-}
-
-.magician-particle {
-  animation: floatParticle 6s ease-in-out infinite;
-}
-
-/* Magician mystic glow */
-@keyframes mysticGlow {
-  0%, 100% { box-shadow: 0 0 15px rgba(124, 58, 237, 0.3), 0 0 5px rgba(251, 191, 36, 0.2); }
-  50% { box-shadow: 0 0 30px rgba(124, 58, 237, 0.6), 0 0 15px rgba(251, 191, 36, 0.4); }
-}
-
-.mystic-glow {
-  animation: mysticGlow 3s ease-in-out infinite;
-}
-
-/* Cartoon sketch border effect */
-.theme-cartoon * {
-  border-radius: 0 !important;
-}
-
-.cartoon-border {
-  border: 3px solid #222 !important;
-  box-shadow: 4px 4px 0px #222;
-  position: relative;
-}
-
-.cartoon-border:hover {
-  box-shadow: 6px 6px 0px #222;
-  transform: translate(-2px, -2px);
-}
-
-/* Cartoon halftone dot pattern overlay */
-.theme-cartoon .cartoon-dots {
-  background-image: radial-gradient(circle, #00000010 1px, transparent 1px);
-  background-size: 8px 8px;
-}
-
-/* Student clean card style */
-.student-card {
-  border-radius: 12px;
-  border: 1px solid var(--theme-border);
-  background: var(--theme-bg-card);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1), 0 4px 12px rgba(0, 0, 0, 0.05);
-  transition: all 0.2s ease;
-}
-
-.student-card:hover {
-  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.15), 0 8px 24px rgba(0, 0, 0, 0.1);
-  transform: translateY(-2px);
-}
-
-/* ═══════════════════════════════════════════════════════════
-   THEME TRANSITION FLASH
-   ═══════════════════════════════════════════════════════════ */
-@keyframes themeFlash {
-  0% { opacity: 0; }
-  30% { opacity: 0.6; }
-  100% { opacity: 0; }
-}
-
-.animate-theme-flash {
-  animation: themeFlash 0.5s ease-out forwards;
-}
-
-/* ═══════════════════════════════════════════════════════════
-   GENERAL ANIMATION UTILITIES
-   ═══════════════════════════════════════════════════════════ */
-@keyframes floatSparks {
-  0% { transform: translateY(0px) rotate(0deg); opacity: 0.8; }
-  50% { transform: translateY(-15px) rotate(180deg); opacity: 1; }
-  100% { transform: translateY(0px) rotate(360deg); opacity: 0.8; }
-}
-
-.animate-sparks {
-  animation: floatSparks 4s ease-in-out infinite;
-}
-
-/* Smooth page transitions */
-.theme-gothic, .theme-gamer, .theme-magician, .theme-student, .theme-cartoon {
-  transition: background-color 0.4s ease, color 0.4s ease;
-}
-
-/* ═══════════════════════════════════════════════════════════
-   CUTE B&W CARTOON DOODLE STYLES (.theme-cartoon)
-   ═══════════════════════════════════════════════════════════ */
-.theme-cartoon {
-  font-family: 'Patrick Hand', 'Permanent Marker', cursive, sans-serif !important;
-}
-
-.theme-cartoon button, 
-.theme-cartoon .cute-btn {
-  border: 2px solid #000000 !important;
-  box-shadow: 3px 3px 0px 0px #000000 !important;
-  border-radius: 8px !important;
-  font-weight: bold !important;
-  transition: all 0.15s ease-in-out !important;
-}
-
-.theme-cartoon button:hover, 
-.theme-cartoon .cute-btn:hover {
-  transform: translate(-2px, -2px) !important;
-  box-shadow: 5px 5px 0px 0px #000000 !important;
-}
-
-.theme-cartoon button:active, 
-.theme-cartoon .cute-btn:active {
-  transform: translate(2px, 2px) !important;
-  box-shadow: 1px 1px 0px 0px #000000 !important;
-}
-
-.theme-cartoon .cute-bubble {
-  position: relative;
-  background: #ffffff;
-  border: 2px solid #000000;
-  border-radius: 16px 16px 16px 2px;
-  box-shadow: 3px 3px 0px 0px #000000;
-  padding: 6px 12px;
-  font-family: 'Patrick Hand', cursive;
-  font-size: 13px;
-  font-weight: bold;
+/* ── Reduced motion ──────────────────────────────────────────*/
+@media (prefers-reduced-motion: reduce) {
+  .no-reduce { animation: none !important; transition: none !important; }
 }

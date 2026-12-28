@@ -151,12 +151,12 @@ export const Header: React.FC<HeaderProps> = ({
     <header
       className={`relative border-b transition-colors duration-300 ${isVillainMode
         ? 'bg-gradient-to-r from-red-950 via-black to-purple-950 border-red-800 shadow-2xl shadow-red-950/80 text-red-100'
-        : ''
-        }`}
+        : ''}
+        data-[theme='dark']:dark:bg-gray-800`}
       style={{
-        background: isVillainMode ? undefined : theme.colors.bgHeader,
-        borderColor: isVillainMode ? undefined : theme.colors.border,
-        color: isVillainMode ? undefined : theme.colors.textPrimary,
+        background: isVillainMode ? undefined : 'var(--bg-header)',
+        borderColor: isVillainMode ? undefined : 'var(--border)',
+        color: isVillainMode ? undefined : 'var(--text-primary)',
       }}
     >
       {/* ════════════════════════════════════════════════════════════

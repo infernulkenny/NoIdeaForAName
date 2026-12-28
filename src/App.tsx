@@ -591,19 +591,19 @@ export default function App() {
 
   return (
     <div
-      className="min-h-screen font-sans antialiased flex flex-col justify-between transition-colors duration-500"
+      className="min-h-screen font-sans antialiased flex flex-col justify-between"
       style={{
-        background: isVillainMode ? '#080205' : theme.colors.bgBase,
-        color: isVillainMode ? '#fee2e2' : theme.colors.textPrimary,
+        background: isVillainMode ? '#080205' : 'var(--bg-base)',
+        color: isVillainMode ? '#fee2e2' : 'var(--text-primary)',
       }}
     >
-      
+
       {/* Container Wrapper for App Frame Mode */}
       <div
         className={isMobileFrame ? 'max-w-md mx-auto my-6 border-4 rounded-none overflow-hidden shadow-2xl min-h-[840px] relative' : 'w-full'}
         style={{
-          background: isVillainMode ? '#080205' : theme.colors.bgBase,
-          borderColor: isVillainMode ? '#dc2626' : theme.colors.border,
+          background: isVillainMode ? '#080205' : 'var(--bg-base)',
+          borderColor: isVillainMode ? '#dc2626' : 'var(--border)',
         }}
       >
         

@@ -67,7 +67,6 @@ export const ThemeSwitcher: React.FC = () => {
       {isTransitioning && (
         <div
           className="fixed inset-0 z-[9999] pointer-events-none animate-theme-flash"
-          style={{ background: `radial-gradient(circle at center, ${theme.colors.primary}60, transparent 70%)` }}
         />
       )}
 
@@ -77,19 +76,19 @@ export const ThemeSwitcher: React.FC = () => {
           onClick={() => setIsOpen(!isOpen)}
           className="group relative w-14 h-14 rounded-full flex items-center justify-center shadow-2xl transition-all duration-300 hover:scale-110 active:scale-95"
           style={{
-            background: `linear-gradient(135deg, ${theme.colors.bgCard}, ${theme.colors.primary}40)`,
-            border: `2px solid ${theme.colors.primary}`,
-            boxShadow: `0 0 20px ${theme.colors.accentGlow}, 0 4px 20px rgba(0,0,0,0.5)`,
+            background: 'var(--card)',
+            border: '2px solid var(--accent)',
+            boxShadow: 'var(--neumorphism-shadow)',
           }}
           title="Switch Theme"
         >
           <Palette
             className="w-6 h-6 transition-transform duration-300 group-hover:rotate-45"
-            style={{ color: theme.colors.primary }}
+            style={{ color: 'var(--accent)' }}
           />
           <span
             className="absolute -top-1 -right-1 w-6 h-6 rounded-full text-xs flex items-center justify-center"
-            style={{ background: theme.colors.primary, color: theme.colors.selectionText }}
+            style={{ background: 'var(--accent)', color: 'var(--selection-text)' }}
           >
             {theme.icon}
           </span>
@@ -100,32 +99,32 @@ export const ThemeSwitcher: React.FC = () => {
           <div
             className="absolute bottom-18 right-0 w-80 overflow-hidden shadow-2xl"
             style={{
-              background: theme.colors.bgCard,
-              border: `2px solid ${theme.colors.border}`,
+              background: 'var(--card)',
+              border: '2px solid var(--border)',
               borderRadius: themeId === 'cartoon' ? '0px' : '16px',
-              boxShadow: `0 0 40px ${theme.colors.accentGlow}, 0 20px 60px rgba(0,0,0,0.7)`,
+              boxShadow: 'var(--neumorphism-shadow)',
             }}
           >
             {/* Panel Header */}
             <div
               className="px-4 py-3 flex items-center justify-between"
               style={{
-                borderBottom: `1px solid ${theme.colors.border}`,
-                background: `${theme.colors.primary}10`,
+                borderBottom: '1px solid var(--border)',
+                background: 'var(--accent-third)',
               }}
             >
               <div>
-                <p className="text-sm font-bold uppercase tracking-[0.15em]" style={{ color: theme.colors.textPrimary }}>
+                <p className="text-sm font-bold uppercase tracking-[0.15em]" style={{ color: 'var(--text-primary)' }}>
                   ✦ Choose Your Realm
                 </p>
-                <p className="text-[10px] mt-0.5" style={{ color: theme.colors.textMuted }}>
+                <p className="text-[10px] mt-0.5" style={{ color: 'var(--text-muted)' }}>
                   All features included • Bonus content per theme
                 </p>
               </div>
               <button
                 onClick={() => setIsOpen(false)}
                 className="p-1 rounded-full transition-colors"
-                style={{ color: theme.colors.textMuted }}
+                style={{ color: 'var(--text-muted)' }}
               >
                 <X className="w-4 h-4" />
               </button>
@@ -142,8 +141,8 @@ export const ThemeSwitcher: React.FC = () => {
                     onClick={() => handleSelectTheme(id)}
                     className="w-full flex items-center gap-3 px-3 py-3 transition-all duration-200 group/item"
                     style={{
-                      background: isActive ? `${t.colors.primary}18` : 'transparent',
-                      border: isActive ? `1px solid ${t.colors.primary}60` : '1px solid transparent',
+                      background: isActive ? 'var(--accent-second)' : 'transparent',
+                      border: isActive ? '1px solid var(--accent)' : '1px solid transparent',
                       borderRadius: themeId === 'cartoon' ? '0px' : '10px',
                     }}
                     onMouseEnter={(e) => {
@@ -157,10 +156,10 @@ export const ThemeSwitcher: React.FC = () => {
                     <div
                       className="w-11 h-11 flex items-center justify-center text-xl shrink-0 transition-transform duration-200 group-hover/item:scale-110"
                       style={{
-                        background: `linear-gradient(135deg, ${t.colors.bgBase}, ${t.colors.primary}30)`,
-                        border: `2px solid ${t.colors.primary}`,
+                        background: 'linear-gradient(135deg, var(--bg-base), var(--accent-third))',
+                        border: `2px solid var(--accent)`,
                         borderRadius: id === 'cartoon' ? '0px' : '10px',
-                        boxShadow: isActive ? `0 0 16px ${t.colors.accentGlow}` : 'none',
+                        boxShadow: isActive ? 'var(--neumorphism-shadow-inset)' : 'none',
                       }}
                     >
                       {t.icon}
@@ -169,7 +168,7 @@ export const ThemeSwitcher: React.FC = () => {
                     {/* Theme Info */}
                     <div className="flex-1 text-left min-w-0">
                       <div className="flex items-center gap-2">
-                        <span className="text-sm font-bold" style={{ color: isActive ? t.colors.primary : theme.colors.textPrimary }}>
+                        <span className="text-sm font-bold" style={{ color: isActive ? 'var(--accent)' : 'var(--text-primary)' }}>
                           {t.name}
                         </span>
                         {isActive && (
@@ -185,7 +184,7 @@ export const ThemeSwitcher: React.FC = () => {
                           </span>
                         )}
                       </div>
-                      <p className="text-[11px] mt-0.5" style={{ color: theme.colors.textMuted }}>
+                      <p className="text-[11px] mt-0.5" style={{ color: 'var(--text-muted)' }}>
                         {t.subtitle}
                       </p>
                       <p className="text-[9px] mt-1 font-mono truncate" style={{ color: t.colors.primary }}>
@@ -205,8 +204,8 @@ export const ThemeSwitcher: React.FC = () => {
             </div>
 
             {/* Panel Footer */}
-            <div className="px-4 py-2 text-center" style={{ borderTop: `1px solid ${theme.colors.border}` }}>
-              <p className="text-[10px]" style={{ color: theme.colors.textMuted }}>
+            <div className="px-4 py-2 text-center" style={{ borderTop: '2px solid var(--border)' }}>
+              <p className="text-[10px]" style={{ color: 'var(--text-muted)' }}>
                 🔒 All existing features always available
               </p>
             </div>

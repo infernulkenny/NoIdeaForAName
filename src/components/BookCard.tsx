@@ -85,24 +85,24 @@ export const BookCard: React.FC<BookCardProps> = ({
   };
 
   return (
-    <div className="gothic-card rounded-none overflow-hidden flex flex-col justify-between h-full border border-[#2a1a1a] bg-[#0a0a0a] hover:border-[#8b0000] transition duration-300 group">
+    <div className="neumorphism rounded-none overflow-hidden flex flex-col justify-between h-full border border-[var(--border)] bg-[var(--card)] hover:border-[var(--accent)] transition-all duration-[var(--transition-base)] group">
       <div>
         {/* Cover Image & Badges */}
-        <div className="relative h-56 w-full overflow-hidden bg-black">
+        <div className="relative h-56 w-full overflow-hidden bg-[var(--bg-base)]">
           <img
             src={book.image}
             alt={book.title}
             className="w-full h-full object-cover group-hover:scale-105 transition duration-500 opacity-80 group-hover:opacity-100"
             loading="lazy"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0a0a0a] via-transparent to-black/60" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[var(--border-subtle)] via-transparent to-transparent" />
 
           {/* Category & Rarity Badges */}
           <div className="absolute top-3 left-3 flex flex-col gap-1 z-10">
             <span className={`px-2 py-0.5 rounded-none text-[10px] font-mono uppercase tracking-wider font-bold border ${rarityBadge.class}`}>
               {rarityBadge.text}
             </span>
-            <span className="px-2.5 py-0.5 rounded-none text-[10px] font-mono uppercase tracking-wider font-semibold bg-black/90 border border-[#2a1a1a] text-[#d1d1d1]">
+            <span className="px-2.5 py-0.5 rounded-none text-[10px] font-mono uppercase tracking-wider font-semibold bg-[var(--border-subtle)] border border-[var(--border)] text-[var(--text-muted)]">
               {book.category}
             </span>
             {hasRngDiscount && (
@@ -113,7 +113,7 @@ export const BookCard: React.FC<BookCardProps> = ({
             {book.premium && (
               <span className={`px-2.5 py-0.5 rounded-none text-[10px] font-mono uppercase tracking-wider font-bold border flex items-center gap-1 ${hasUserUnlocked
                 ? 'bg-emerald-950 border-emerald-500 text-emerald-300'
-                : 'bg-[#8b0000] border-[#8b0000] text-white'
+                : 'bg-[var(--accent)] border-[var(--accent)] text-white'
                 }`}>
                 {hasUserUnlocked ? '🔓 Unlocked' : '🔒 Premium'}
               </span>
@@ -130,14 +130,14 @@ export const BookCard: React.FC<BookCardProps> = ({
                 }}
                 className={`p-1 rounded-none border transition ${isFavorite
                   ? 'bg-rose-950/80 border-rose-600 text-rose-400'
-                  : 'bg-black/80 border-[#2a1a1a] text-purple-400/60 hover:text-rose-400'
+                  : 'bg-[var(--border-subtle)] border border-[var(--border)] text-purple-400/60 hover:text-rose-400'
                   }`}
                 title={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
               >
                 <Heart className={`w-3.5 h-3.5 ${isFavorite ? 'fill-rose-400' : ''}`} />
               </button>
             )}
-            <div className="px-2 py-0.5 rounded-none bg-black/80 border border-[#2a1a1a] text-amber-400 text-[11px] font-mono flex items-center gap-1">
+            <div className="px-2 py-0.5 rounded-none bg-[var(--border-subtle)] border border-[var(--border)] text-amber-400 text-[11px] font-mono flex items-center gap-1">
               ★ {book.rating.toFixed(1)}
             </div>
           </div>
@@ -145,7 +145,7 @@ export const BookCard: React.FC<BookCardProps> = ({
           {/* Read PDF Quick Overlay Button */}
           <button
             onClick={() => onReadPdf(book)}
-            className="absolute bottom-3 right-3 px-3 py-1.5 bg-[#8b0000] hover:bg-[#a00000] text-white text-xs font-mono uppercase tracking-wider flex items-center gap-1.5 shadow transition"
+            className="absolute bottom-3 right-3 px-3 py-1.5 bg-[var(--accent)] hover:bg-[var(--accent-second)] text-white text-xs font-mono uppercase tracking-wider flex items-center gap-1.5 shadow transition"
           >
             <FileText className="w-3.5 h-3.5 text-white" />
             <span>Read PDF</span>
@@ -154,30 +154,30 @@ export const BookCard: React.FC<BookCardProps> = ({
 
         {/* Content Section */}
         <div className="p-4 space-y-2">
-          <h3 className="font-cinzel text-base font-semibold text-[#e5e5e5] group-hover:text-white transition line-clamp-1">
+          <h3 className="font-cinzel text-base font-semibold text-[var(--text-primary)] group-hover:text-white transition line-clamp-1">
             {book.title}
           </h3>
-          <p className="font-garamond italic text-xs text-[#7a7a7a]">
+          <p className="font-garamond italic text-xs text-[var(--text-muted)]">
             by {book.author}
           </p>
 
-          <p className="text-xs text-[#d1d1d1]/80 line-clamp-2 leading-relaxed">
+          <p className="text-xs text-[var(--text-muted)]/80 line-clamp-2 leading-relaxed">
             {book.description}
           </p>
 
           {/* Price & Penalty Information */}
-          <div className="pt-2 border-t border-[#2a1a1a] flex items-center justify-between">
+          <div className="pt-2 border-t border-[var(--border)] flex items-center justify-between">
             <div className="flex items-baseline gap-1.5">
-              <span className="text-base font-bold font-mono text-[#8b0000]">
+              <span className="text-base font-bold font-mono text-[var(--accent)]">
                 ₹{calculatedPrice}
               </span>
               {effectiveDiscountRate < 1.0 && (
-                <span className="text-xs font-mono text-[#7a7a7a] line-through">
+                <span className="text-xs font-mono text-[var(--text-muted)] line-through">
                   ₹{book.price}
                 </span>
               )}
             </div>
-            <span className="text-[10px] font-mono text-[#7a7a7a]">
+            <span className="text-[10px] font-mono text-[var(--text-muted)]">
               {book.pageCount} Pages
             </span>
           </div>
@@ -185,13 +185,13 @@ export const BookCard: React.FC<BookCardProps> = ({
           {/* Issued Status / Overdue Banner */}
           {isIssued && (
             <div className={`mt-2 p-2 rounded-none text-xs font-mono border ${isOverdue
-              ? 'bg-[#8b0000]/20 border-[#8b0000] text-[#e5e5e5]'
-              : 'bg-[#080808] border-[#2a1a1a] text-[#d1d1d1]'
+              ? 'bg-[var(--error)]/20 border-[var(--error)] text-[var(--text-primary)]'
+              : 'bg-[var(--card)] border-[var(--border)] text-[var(--text-muted)]'
               }`}>
               <div className="flex items-center justify-between">
                 <span>Due: {new Date(issuedBook.dueDate).toLocaleDateString()}</span>
                 {isOverdue && (
-                  <span className="font-bold text-[#8b0000]">
+                  <span className="font-bold text-[var(--accent)]">
                     Penalty: ₹{penalty}
                   </span>
                 )}
@@ -207,7 +207,7 @@ export const BookCard: React.FC<BookCardProps> = ({
         {isIssued ? (
           <button
             onClick={() => onReturn(book.title)}
-            className="w-full py-2 bg-[#8b0000] hover:bg-[#a00000] border border-[#8b0000] text-white font-mono text-xs uppercase tracking-wider transition flex items-center justify-center gap-2"
+            className="w-full py-2 bg-[var(--accent)] hover:bg-[var(--accent-second)] border border-[var(--accent)] text-white font-mono text-xs uppercase tracking-wider transition flex items-center justify-center gap-2"
           >
             <CheckCircle2 className="w-4 h-4 text-white" />
             <span>Return Book</span>
@@ -236,14 +236,14 @@ export const BookCard: React.FC<BookCardProps> = ({
           <div className="flex gap-2">
             <button
               onClick={() => onBuyWithRealMoney && onBuyWithRealMoney(book)}
-              className="flex-1 py-2 bg-[#1a0c10] hover:bg-[#2a1018] border border-red-800 text-red-300 font-mono text-[11px] uppercase tracking-wider transition flex items-center justify-center gap-1 shadow"
+              className="flex-1 py-2 bg-[var(--card)] hover:bg-[var(--error)] border border-[var(--error)] text-red-300 font-mono text-[11px] uppercase tracking-wider transition flex items-center justify-center gap-1 shadow"
               title="Buy permanent license with real money"
             >
               <span>💳 Buy (₹{calculatedPrice})</span>
             </button>
             <button
               onClick={() => onIssue(book)}
-              className="flex-1 py-2 bg-[#8b0000] hover:bg-[#a00000] border border-[#8b0000] text-white font-mono text-[11px] uppercase tracking-wider transition flex items-center justify-center gap-1 shadow"
+              className="flex-1 py-2 bg-[var(--accent)] hover:bg-[var(--accent-second)] border border-[var(--accent)] text-white font-mono text-[11px] uppercase tracking-wider transition flex items-center justify-center gap-1 shadow"
               title="Issue book for 14 days"
             >
               <ShieldCheck className="w-3.5 h-3.5 text-white" />
@@ -256,19 +256,19 @@ export const BookCard: React.FC<BookCardProps> = ({
         <div className="grid grid-cols-2 gap-2">
           <button
             onClick={handleDownloadPdf}
-            className="py-1.5 px-2 bg-[#080808] hover:bg-[#111] border border-[#2a1a1a] text-[#d1d1d1] text-[11px] font-mono uppercase tracking-wider flex items-center justify-center gap-1 transition"
+            className="py-1.5 px-2 bg-[var(--card)] hover:bg-[#111] border border-[var(--border)] text-[var(--text-muted)] text-[11px] font-mono uppercase tracking-wider flex items-center justify-center gap-1 transition"
             title="Download PDF file"
           >
-            <Download className="w-3 h-3 text-[#7a7a7a]" />
+            <Download className="w-3 h-3 text-[var(--text-muted)]" />
             <span>Download</span>
           </button>
 
           <button
             onClick={() => onOpenOracle(book)}
-            className="py-1.5 px-2 bg-[#080808] hover:bg-[#111] border border-[#8b0000]/50 text-[#8b0000] text-[11px] font-mono uppercase tracking-wider flex items-center justify-center gap-1 transition"
+            className="py-1.5 px-2 bg-[var(--card)] hover:bg-[#111] border border-[var(--accent)]/50 text-[var(--accent)] text-[11px] font-mono uppercase tracking-wider flex items-center justify-center gap-1 transition"
             title="Ask AI Obsidian Oracle for deep analysis"
           >
-            <Sparkles className="w-3 h-3 text-[#8b0000]" />
+            <Sparkles className="w-3 h-3 text-[var(--accent)]" />
             <span>AI Oracle</span>
           </button>
         </div>
