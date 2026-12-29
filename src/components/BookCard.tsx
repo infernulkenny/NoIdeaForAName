@@ -56,10 +56,10 @@ export const BookCard: React.FC<BookCardProps> = ({
   const calculatedPrice = Math.max(49, Math.round(book.price * effectiveDiscountRate));
   const coinCost = Math.max(10, Math.round(100 * effectiveDiscountRate));
   const hasUserUnlocked = isUnlocked || (user?.unlockedBookIds || []).includes(book.id);
-  const isPremiumLocked = book.premium && !hasUserUnlocked;
+  const isPremiumLocked = book.premium && !hasUserUnlocked && (!user || user.discountRate === 1.0);
 
   const rarity = book.rarity ?? 'Common';
-  const glyph = RARITY_GLYPH[rarity] || BookOpen;
+  const Glyph = RARITY_GLYPH[rarity] || BookOpen;
   const token = RARITY_TOKEN[rarity] || RARITY_TOKEN.Common;
 
   let isOverdue = false;
@@ -90,7 +90,7 @@ export const BookCard: React.FC<BookCardProps> = ({
   return (
     <div className="surface shadow-[var(--shadow-raised)] flex flex-col justify-between h-full border border-[var(--border-hairline)] rounded-[var(--radius-md)] group">
       {/* Cover Image & Badges */}
-      <div className="relative aspect-[2/3] overflow-hidden rounded-[var(--radius-xs)] border border-[var(--border-hairline)] bg-[var(--bg-recessed)] shadow-[var(--shadow-pressed)]">
+      <div className="relative aspect-[2/3] w-full overflow-hidden rounded-t-[var(--radius-md)] border-b border-[var(--border-hairline)] bg-[var(--bg-recessed)] shadow-[var(--shadow-pressed)]">
         <img
           src={book.image}
           alt={book.title}
@@ -102,7 +102,7 @@ export const BookCard: React.FC<BookCardProps> = ({
         />
         <div className="absolute top-3 left-3 z-10 flex flex-col gap-1">
           <span className="px-2 py-0.5 rounded-[var(--radius-pill)] border text-[var(--text-meta-size)] font-medium whitespace-nowrap shadow-[var(--shadow-pressed)]" style={{ backgroundColor: token.bg, borderColor: token.border, color: token.text }}>
-            <glyph className="w-3 h-3" aria-hidden="true" />
+            <Glyph className="w-3 h-3" aria-hidden="true" />
             {rarity}
           </span>
           <span className="px-2 py-0.5 rounded-[var(--radius-pill)] border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-meta-size)] font-medium whitespace-nowrap">
@@ -149,7 +149,7 @@ export const BookCard: React.FC<BookCardProps> = ({
         <button
           type="button"
           onClick={() => onReadPdf(book)}
-          className="absolute bottom-3 right-3 z-10 btn-secondary whitespace-nowrap px-2.5 py-1"
+          className="absolute bottom-3 right-3 z-10 btn btn-secondary whitespace-nowrap px-2.5 py-1 min-h-0"
         >
           <FileText className="w-3.5 h-3.5" aria-hidden="true" />
           <span className="hidden sm:inline whitespace-nowrap">Read PDF</span>
@@ -157,11 +157,11 @@ export const BookCard: React.FC<BookCardProps> = ({
       </div>
 
       {/* Content Section */}
-      <div className="p-4 space-y-2">
-        <h3 className="font-display text-title-sm text-[var(--text-primary)] leading-none line-clamp-1 group-hover:text-[var(--accent-primary)] transition-colors">
+      <div className="p-4 space-y-2 min-w-0">
+        <h3 className="font-display text-title-sm text-[var(--text-primary)] leading-tight line-clamp-2 group-hover:text-[var(--accent-primary)] transition-colors">
           {book.title}
         </h3>
-        <p className="font-ui text-meta text-[var(--text-muted)] italic leading-none">
+        <p className="font-ui text-meta text-[var(--text-secondary)] italic leading-none line-clamp-1">
           by {book.author}
         </p>
 
@@ -210,7 +210,7 @@ export const BookCard: React.FC<BookCardProps> = ({
           <button
             type="button"
             onClick={() => onReturn(book.title)}
-            className="w-full btn-primary whitespace-nowrap"
+            className="w-full btn btn-primary whitespace-nowrap"
           >
             <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
             <span className="hidden sm:inline whitespace-nowrap">Return Book</span>
@@ -220,7 +220,7 @@ export const BookCard: React.FC<BookCardProps> = ({
             <button
               type="button"
               onClick={() => onBuyWithRealMoney && onBuyWithRealMoney(book)}
-              className="w-full btn-secondary whitespace-nowrap"
+              className="w-full btn btn-secondary whitespace-nowrap"
               title={`Buy ${book.title} directly (₹${calculatedPrice})`}
             >
               <CreditCard className="w-4 h-4" aria-hidden="true" />
@@ -229,7 +229,7 @@ export const BookCard: React.FC<BookCardProps> = ({
             <button
               type="button"
               onClick={() => onUnlockWithCoins && onUnlockWithCoins(book, coinCost)}
-              className="w-full btn-secondary whitespace-nowrap"
+              className="w-full btn btn-secondary whitespace-nowrap"
               title={`Unlock permanent access for ${coinCost} Obsidian Coins`}
             >
               <Coins className="w-4 h-4" aria-hidden="true" />
@@ -241,7 +241,7 @@ export const BookCard: React.FC<BookCardProps> = ({
             <button
               type="button"
               onClick={() => onBuyWithRealMoney && onBuyWithRealMoney(book)}
-              className="flex-1 btn-secondary whitespace-nowrap"
+              className="flex-1 btn btn-secondary whitespace-nowrap px-2"
               title="Buy permanent license"
             >
               <CreditCard className="w-3.5 h-3.5" aria-hidden="true" />
@@ -250,7 +250,7 @@ export const BookCard: React.FC<BookCardProps> = ({
             <button
               type="button"
               onClick={() => onIssue(book)}
-              className="flex-1 btn-primary whitespace-nowrap"
+              className="flex-1 btn btn-primary whitespace-nowrap px-2"
               title="Issue book for 14 days"
             >
               <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />

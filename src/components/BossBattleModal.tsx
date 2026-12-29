@@ -56,6 +56,7 @@ export const BossBattleModal: React.FC<BossBattleModalProps> = ({
   const [selectedBook, setSelectedBook] = useState<Book | null>(null);
   const [battleMsg, setBattleMsg] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [confirmingSurrender, setConfirmingSurrender] = useState(false);
 
   useEffect(() => {
     if (isOpen && user) {
@@ -157,7 +158,12 @@ export const BossBattleModal: React.FC<BossBattleModalProps> = ({
 
   const handleSurrender = async () => {
     if (!user || !activeBattle) return;
-    if (!window.confirm('Surrender to the Guardian? You will lose this battle.')) return;
+    setConfirmingSurrender(true);
+  };
+
+  const handleConfirmSurrender = async () => {
+    if (!user || !activeBattle) return;
+    setConfirmingSurrender(false);
     try {
       await apiFetch(`/api/boss-battles/${activeBattle.id}/surrender`, {
         method: 'POST',
@@ -170,6 +176,10 @@ export const BossBattleModal: React.FC<BossBattleModalProps> = ({
       setBattleMsg(`${err.message}`);
     }
     setTimeout(() => setBattleMsg(null), 4000);
+  };
+
+  const handleCancelSurrender = () => {
+    setConfirmingSurrender(false);
   };
 
   const hpPercent = (current: number, max: number) => Math.max(0, Math.min(100, (current / max) * 100));
@@ -271,6 +281,29 @@ export const BossBattleModal: React.FC<BossBattleModalProps> = ({
           >
             Surrender
           </button>
+
+          {confirmingSurrender && (
+            <div className="surface-recessed shadow-[var(--shadow-pressed)] rounded-[var(--radius-md)] border border-[var(--border-hairline)] p-3 mt-2 space-y-2">
+              <p className="font-mono text-[var(--text-meta-size)] text-[var(--text-primary)]">Surrender to the Guardian?</p>
+              <p className="font-mono text-[var(--text-meta-size)] text-[var(--text-secondary)]">You will lose this battle.</p>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={handleConfirmSurrender}
+                  className="flex-1 btn-danger whitespace-nowrap"
+                >
+                  Confirm Surrender
+                </button>
+                <button
+                  type="button"
+                  onClick={handleCancelSurrender}
+                  className="flex-1 btn-secondary whitespace-nowrap"
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       )}
 

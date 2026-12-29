@@ -671,7 +671,7 @@ export default function App() {
 
         {/* Container Wrapper for App Frame Mode */}
         <div
-          className={isMobileFrame ? 'max-w-md mx-auto my-6 surface overflow-hidden shadow-[var(--shadow-floating)] min-h-[840px] relative border border-[var(--border-hairline)]' : 'w-full'}
+          className={isMobileFrame ? 'max-w-md mx-auto my-6 surface overflow-hidden shadow-[var(--shadow-floating)] min-h-[840px] relative border border-[var(--border-hairline)]' : 'w-full min-w-0'}
           style={{
             borderColor: isVillainMode ? 'var(--status-error)' : 'var(--border-hairline)',
           }}
@@ -733,7 +733,7 @@ export default function App() {
           )}
 
           {/* Main Body View */}
-          <main id="main-content" className="pb-16">
+          <main id="main-content" className="w-full min-w-0 pb-16">
             {isChatPage ? (
               <ChatPage
                 user={user}
@@ -744,7 +744,7 @@ export default function App() {
                 }}
               />
             ) : (
-              <div className="max-w-7xl mx-auto px-4 sm:px-8 py-6 space-y-8">
+              <div className="w-full max-w-[1440px] mx-auto px-4 md:px-8 py-6 space-y-8 min-w-0">
                 {activeTab === 'library' && (
                   <>
                     <TokenDiscountPanel
@@ -805,9 +805,9 @@ export default function App() {
 
         {/* Footer */}
         <footer className="surface border-t border-[var(--border-hairline)] py-6 px-4">
-          <div className="max-w-7xl mx-auto text-center space-y-1.5">
+          <div className="w-full max-w-[1440px] mx-auto text-center space-y-1.5">
             <p className="font-display text-title-sm text-[var(--text-secondary)] italic">
-              The Obsidian Athenaeum • Built for Analytical &amp; Creative Minds
+              {theme.brandTitle} • Built for Analytical &amp; Creative Minds
             </p>
             <p className="font-mono text-meta text-[var(--text-muted)] leading-none">
               Smart Library App with Rarity Ranks, Real-Money Direct Checkout, PDF Reader, Boss Battles &amp; Wheel of Fate

@@ -119,6 +119,11 @@ export const Header: React.FC<HeaderProps> = ({
   const [toolsOpen, setToolsOpen] = React.useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = React.useState(false);
 
+  // Keep the document title aligned with the active theme's brand title.
+  React.useEffect(() => {
+    document.title = `${theme.brandTitle} — ${theme.brandSubtitle}`;
+  }, [theme]);
+
   const toolHandlers: Record<string, (() => void) | undefined> = {
     onOpenWheel: onOpenWheel,
     onOpenTarot: onOpenTarot,
@@ -142,11 +147,11 @@ export const Header: React.FC<HeaderProps> = ({
   return (
     <header className="relative border-b border-[var(--border-hairline)] bg-[var(--bg-header)]">
       {/* ROW 1: BRAND | NAV | USER ACTIONS */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3.5">
-        <div className="flex flex-col md:flex-row items-center justify-between gap-4">
+      <div className="w-full max-w-[1440px] mx-auto px-4 md:px-8 py-3.5">
+        <div className="flex flex-col lg:flex-row items-center justify-between gap-3 lg:gap-4">
 
           {/* Brand */}
-          <div className="flex items-center gap-3 cursor-pointer" onClick={() => setActiveTab('library')}>
+          <div className="flex items-center gap-3 cursor-pointer min-w-0" onClick={() => setActiveTab('library')}>
             <div
               className="w-10 h-10 border-2 flex items-center justify-center shrink-0 rounded-[var(--radius-sm)] shadow-[var(--shadow-raised)]"
               style={{ borderColor: 'var(--accent-primary)', background: 'var(--bg-surface)' }}
@@ -158,18 +163,18 @@ export const Header: React.FC<HeaderProps> = ({
                 })()}
               </span>
             </div>
-            <div className="hidden sm:flex flex-col items-start">
-              <h1 className="font-display text-title-sm tracking-tight font-semibold text-[var(--text-primary)] leading-none">
+            <div className="hidden sm:flex flex-col items-start min-w-0">
+              <h1 className="font-display text-title-sm tracking-tight font-semibold text-[var(--text-primary)] leading-none truncate max-w-full">
                 {theme.brandTitle}
               </h1>
-              <p className="font-ui text-meta italic text-[var(--text-secondary)] mt-0.5 leading-none">
+              <p className="font-ui text-meta italic text-[var(--text-secondary)] mt-0.5 leading-none truncate max-w-full">
                 {theme.brandSubtitle}
               </p>
             </div>
           </div>
 
           {/* Main Nav Tabs */}
-          <nav className="hidden md:flex items-center gap-1">
+          <nav className="hidden md:flex items-center gap-1 shrink-0">
             {[
               { id: 'library', label: 'Library Archives', icon: BookOpen },
               { id: 'vault', label: 'My Issued Vault', icon: Shield, badge: issuedCount },
@@ -195,7 +200,7 @@ export const Header: React.FC<HeaderProps> = ({
           </nav>
 
           {/* Right: Mode toggle | Villain | User / Coins / Auth */}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center justify-center flex-wrap lg:flex-nowrap gap-2 min-w-0 max-w-full">
             {/* Color mode toggle (persistent) */}
             <button
               type="button"
@@ -225,7 +230,7 @@ export const Header: React.FC<HeaderProps> = ({
             )}
 
             {user ? (
-              <div className="flex items-center gap-2 surface shadow-[var(--shadow-raised)] px-3 py-1.5 rounded-[var(--radius-md,14px)]">
+              <div className="flex items-center flex-wrap justify-center gap-2 surface shadow-[var(--shadow-raised)] px-3 py-1.5 rounded-[var(--radius-md,14px)] max-w-full">
                 <button
                   type="button"
                   onClick={onOpenProfile}
@@ -286,38 +291,40 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
       </div>
 
-      {/* ROW 2: SEARCH + CATEGORY PILLS (Library tab only) — single search surface */}
-      {activeTab === 'library' && (
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-2">
-          <div className="flex flex-col md:flex-row items-center gap-3">
-            <div className="relative flex-grow max-w-md">
+      {/* ROW 2: SEARCH + CATEGORY PILLS — shown on non-library tabs; library has its own
+           search/category surface inside PremiumLibrary to avoid duplication. */}
+      {activeTab !== 'library' && (
+        <div className="w-full max-w-[1440px] mx-auto px-4 md:px-8 py-3">
+          <div className="flex flex-col md:flex-row items-stretch md:items-center gap-3 w-full min-w-0">
+            <div className="relative flex-1 w-full min-w-0 md:min-w-[200px] md:max-w-xl">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-muted)]" aria-hidden="true" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search titles, authors, themes…"
-                className="input pl-9 whitespace-nowrap"
+                aria-label="Search titles, authors, themes"
+                className="input pl-9 w-full min-w-0"
               />
             </div>
             {setShowFavoritesOnly && (
               <button
                 type="button"
                 onClick={() => setShowFavoritesOnly(!showFavoritesOnly)}
-                className={`btn-secondary px-3 whitespace-nowrap ${showFavoritesOnly
+                className={`btn btn-secondary px-3 whitespace-nowrap shrink-0 self-start md:self-auto ${showFavoritesOnly
                   ? 'bg-[var(--status-error-soft)] border-[var(--status-error)] text-[var(--status-error)]'
                   : ''
                 }`}
                 title="Show Favorites"
                 aria-pressed={showFavoritesOnly}
               >
-                <Heart className="w-4 h-4" aria-hidden="true" />
+                <Heart className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span className="hidden sm:inline whitespace-nowrap">{showFavoritesOnly ? 'Showing Favorites' : 'Favorites'}</span>
               </button>
             )}
           </div>
 
-          <div className="mt-3 flex items-center gap-2 overflow-x-auto pb-1 font-ui text-meta tracking-wider whitespace-nowrap">
+          <div className="mt-3 flex flex-wrap items-center gap-2 font-ui text-meta tracking-wider whitespace-nowrap w-full min-w-0">
             <span className="flex-shrink-0 text-[var(--text-muted)] ml-[1px]">Realm</span>
             {categories.map((cat) => (
               <button
@@ -341,7 +348,7 @@ export const Header: React.FC<HeaderProps> = ({
         onOpenSpeedRun || onOpenNumberGuess || onOpenCodingTutor || onOpenQuiz || onOpenGoals ||
         onOpenNotes || onOpenAchievements || onOpenFriends || onOpenBookTrade ||
         onOpenAlternateEnding || onOpenOverseer || onOpenGossip) && (
-        <div className="max-w-7xl mx-auto px-4 sm:px-6">
+        <div className="w-full max-w-[1440px] mx-auto px-4 md:px-8">
           <div className="flex items-center justify-between gap-3 mb-2">
             <button
               type="button"
@@ -391,7 +398,7 @@ export const Header: React.FC<HeaderProps> = ({
       )}
 
       {/* MOBILE MENU TRIGGER */}
-      <div className="md:hidden max-w-7xl mx-auto px-4 py-2 border-t border-[var(--border-hairline)]">
+      <div className="md:hidden w-full max-w-[1440px] mx-auto px-4 md:px-8 py-2 border-t border-[var(--border-hairline)]">
         <button
           type="button"
           onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}

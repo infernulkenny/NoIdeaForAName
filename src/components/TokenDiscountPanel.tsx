@@ -134,60 +134,66 @@ export const TokenDiscountPanel: React.FC<TokenDiscountPanelProps> = ({
   };
 
   return (
-    <div className="max-w-xl mx-auto my-6 space-y-4">
-      <div className="surface shadow-[var(--shadow-raised)] p-4">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <span className="surface-recessed p-1.5 rounded-[var(--radius-sm)] flex items-center justify-center">
+    <div className="w-full min-w-0 space-y-3">
+      <div className="surface shadow-[var(--shadow-raised)] w-full p-4 md:p-5 rounded-[var(--radius-lg)] border border-[var(--border-hairline)]">
+        <div className="flex flex-col xl:flex-row xl:items-center gap-4">
+          {/* Identity */}
+          <div className="flex items-center gap-3 min-w-0 xl:w-[300px] xl:shrink-0">
+            <span className="surface-recessed p-2 rounded-[var(--radius-sm)] flex items-center justify-center shrink-0">
               <Key className="w-5 h-5 text-[var(--accent-primary)]" aria-hidden="true" />
             </span>
-            <div>
-              <h3 className="font-display text-title-sm text-[var(--text-primary)] leading-none">Premium Vault Token Desk</h3>
-              <p className="font-ui text-meta text-[var(--text-secondary)] mt-0.5 leading-none">
-                Inscribe secret token strings (e.g. 13082012, FREE100, RAVEN1845)
+            <div className="min-w-0">
+              <h3 className="font-display text-title-sm text-[var(--text-primary)] leading-tight whitespace-nowrap">
+                Premium Vault Token Desk
+              </h3>
+              <p className="font-ui text-meta text-[var(--text-secondary)] mt-0.5 leading-tight">
+                Inscribe secret tokens (e.g. 13082012, FREE100, RAVEN1845)
               </p>
             </div>
+            {user && (
+              <AvatarGlyph kind={user.avatar} size={16} decorative className="text-[var(--text-secondary)] shrink-0 hidden sm:block" />
+            )}
           </div>
-          {user && (
-            <AvatarGlyph kind={user.avatar} size={16} decorative className="text-[var(--text-secondary)]" />
-          )}
-        </div>
 
-        <form onSubmit={handleSubmitToken} className="mt-4 flex flex-col sm:flex-row gap-3">
-          <input
-            type="text"
-            value={tokenInput}
-            onChange={(e) => setTokenInput(e.target.value)}
-            placeholder="Enter Premium Token String…"
-            className="input flex-1"
-          />
-          <button
-            type="submit"
-            className="btn-primary whitespace-nowrap"
-          >
-            Submit Token
-          </button>
-        </form>
+          {/* Token form */}
+          <form onSubmit={handleSubmitToken} className="flex flex-col sm:flex-row gap-2 flex-1 min-w-0">
+            <input
+              type="text"
+              value={tokenInput}
+              onChange={(e) => setTokenInput(e.target.value)}
+              placeholder="Enter Premium Token String…"
+              aria-label="Premium token string"
+              className="input flex-1 min-w-0"
+            />
+            <button
+              type="submit"
+              className="btn btn-primary whitespace-nowrap shrink-0"
+            >
+              Submit Token
+            </button>
+          </form>
 
-        {/* Coin Shop Quick Buy & RNG Roll */}
-        <div className="mt-4 pt-4 border-t border-[var(--border-hairline)] flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={handleRollRngDiscount}
-            className="btn-secondary flex-1 sm:flex-none items-center justify-center gap-1.5 whitespace-nowrap"
-            title="Roll RNG dice to pick a random book and grant a discount"
-          >
-            <Dices className="w-4 h-4" aria-hidden="true" />
-            <span>Roll RNG Book Discount (50 coins)</span>
-          </button>
-          <button
-            type="button"
-            onClick={handleBuyTokenWithCoins}
-            className="btn-secondary flex-1 sm:flex-none items-center justify-center gap-1 whitespace-nowrap"
-          >
-            <Key className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Buy 50% Token (150 coins)</span>
-          </button>
+          {/* Coin Shop Quick Buy & RNG Roll */}
+          <div className="btn-group stack-mobile gap-2 w-full">
+            <button
+              type="button"
+              onClick={handleRollRngDiscount}
+              className="btn btn-secondary w-full sm:w-auto whitespace-nowrap"
+              title="Roll RNG dice to pick a random book and grant a discount"
+            >
+              <Dices className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>RNG Discount · 50 coins</span>
+            </button>
+            <button
+              type="button"
+              onClick={handleBuyTokenWithCoins}
+              className="btn btn-secondary w-full sm:w-auto whitespace-nowrap"
+              title="Buy a 50% discount token for 150 coins"
+            >
+              <Key className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <span>Buy 50% Token · 150 coins</span>
+            </button>
+          </div>
         </div>
       </div>
 
