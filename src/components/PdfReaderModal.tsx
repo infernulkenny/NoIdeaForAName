@@ -178,7 +178,7 @@ export const PdfReaderModal: React.FC<PdfReaderModalProps> = ({
             aria-label="Text appearance"
             aria-expanded={showAa}
           >
-            <FontSizes className="w-5 h-5 shrink-0" aria-hidden="true" />
+            <BookOpen className="w-5 h-5 shrink-0" aria-hidden="true" />
           </button>
           <button
             type="button"

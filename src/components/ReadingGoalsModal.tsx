@@ -194,7 +194,7 @@ export const ReadingGoalsModal: React.FC<ReadingGoalsModalProps> = ({
               key={m}
               type="button"
               onClick={() => handleChangeTimerPreset(m)}
-              className={`btn-icon p-0 rounded-[var(--radius-sm)] text-[var(--text-meta-size)] font-medium transition-all shadow-[var(--shadow-raised)] ${initialTimerMinutes === m
+              className={`btn-icon p-0 rounded-[var(--radius-sm)] text-[var(--text-meta-size)] font-medium transition-colors transition-transform transition-opacity shadow-[var(--shadow-raised)] ${initialTimerMinutes === m
                 ? 'bg-[var(--accent-primary-soft)] text-[var(--accent-primary)] border-[var(--accent-primary)]'
                 : 'text-[var(--text-secondary)] border-[var(--border-hairline)] hover:bg-[var(--bg-recessed)]'
               }`}
@@ -250,3 +250,4 @@ export const ReadingGoalsModal: React.FC<ReadingGoalsModalProps> = ({
     </Modal>
   );
 };
+

@@ -213,7 +213,7 @@ export const AchievementsModal: React.FC<AchievementsModalProps> = ({
 
           <div className="w-full h-2 rounded-[var(--radius-pill)] border border-[var(--border-hairline)] bg-[var(--bg-recessed)] overflow-hidden shadow-[var(--shadow-pressed)] inset">
             <div
-              className="h-full bg-[var(--accent-primary)] rounded-[var(--radius-pill)] transition-all duration-500"
+              className="h-full bg-[var(--accent-primary)] rounded-[var(--radius-pill)] transition-colors transition-transform transition-opacity duration-500"
               style={{ width: `${levelProgressPercent}%` }}
             />
           </div>
@@ -258,7 +258,7 @@ export const AchievementsModal: React.FC<AchievementsModalProps> = ({
             return (
               <div
                 key={badge.id}
-                className={`surface shadow-[var(--shadow-raised)] rounded-[var(--radius-md)] border p-3 transition-all flex items-start gap-3 ${
+                className={`surface shadow-[var(--shadow-raised)] rounded-[var(--radius-md)] border p-3 transition-colors transition-transform transition-opacity flex items-start gap-3 ${
                   badge.unlocked
                     ? 'border-[var(--border-hairline)]'
                     : 'border-[var(--border-hairline)]/50 opacity-80'
@@ -291,3 +291,4 @@ export const AchievementsModal: React.FC<AchievementsModalProps> = ({
     </div>
   );
 };
+

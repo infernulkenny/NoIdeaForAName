@@ -240,7 +240,7 @@ export const BossBattleModal: React.FC<BossBattleModalProps> = ({
           {/* Boss HP Bar */}
           <div className="w-full bg-[var(--bg-recessed)] rounded-full h-2 border border-[var(--border-hairline)] overflow-hidden shadow-[var(--shadow-pressed)] inset">
             <div
-              className="h-full bg-[var(--status-error)] transition-all duration-500"
+              className="h-full bg-[var(--status-error)] transition-colors transition-transform transition-opacity duration-500"
               style={{ width: `${hpPercent(activeBattle.bossHp, activeBattle.requiredPages)}%` }}
             />
           </div>
@@ -248,7 +248,7 @@ export const BossBattleModal: React.FC<BossBattleModalProps> = ({
           {/* Player HP Bar */}
           <div className="w-full bg-[var(--bg-recessed)] rounded-full h-2 border border-[var(--border-hairline)] overflow-hidden shadow-[var(--shadow-pressed)] inset mt-1">
             <div
-              className="h-full bg-[var(--accent-primary)] transition-all duration-500"
+              className="h-full bg-[var(--accent-primary)] transition-colors transition-transform transition-opacity duration-500"
               style={{ width: `${hpPercent(activeBattle.playerHp, 100)}%` }}
             />
           </div>
@@ -333,7 +333,7 @@ export const BossBattleModal: React.FC<BossBattleModalProps> = ({
                   type="button"
                   onClick={() => handleStartBattle(book)}
                   disabled={loading || !canFight}
-                  className={`flex flex-col items-center gap-1.5 p-2 rounded-[var(--radius-md)] border text-[var(--text-meta-size)] font-medium transition-all shadow-[var(--shadow-raised)] ${!canFight
+                  className={`flex flex-col items-center gap-1.5 p-2 rounded-[var(--radius-md)] border text-[var(--text-meta-size)] font-medium transition-colors transition-transform transition-opacity shadow-[var(--shadow-raised)] ${!canFight
                     ? 'border-transparent text-[var(--text-muted)] opacity-60'
                     : 'border-[var(--border-hairline)] text-[var(--text-primary)] hover:border-[var(--accent-primary)] hover:bg-[var(--bg-recessed)]'
                   }`}
@@ -395,3 +395,4 @@ export const BossBattleModal: React.FC<BossBattleModalProps> = ({
     </Modal>
   );
 };
+

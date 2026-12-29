@@ -274,7 +274,7 @@ export const ChatPage: React.FC<ChatPageProps> = ({
                     setRoomInput(directId);
                     joinRoom(directId);
                   }}
-                  className="flex items-center justify-between p-2.5 rounded-[var(--radius-sm)] border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-primary)] font-medium text-sm transition-all hover:bg-[var(--bg-elevated)] hover:border-[var(--border-hairline)]"
+                  className="flex items-center justify-between p-2.5 rounded-[var(--radius-sm)] border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-primary)] font-medium text-sm transition-colors transition-transform transition-opacity hover:bg-[var(--bg-elevated)] hover:border-[var(--border-hairline)]"
                 >
                   <div className="flex items-center gap-2.5">
                     <div className="relative">
@@ -486,3 +486,4 @@ export const ChatPage: React.FC<ChatPageProps> = ({
     </div>
   );
 };
+

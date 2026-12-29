@@ -129,7 +129,7 @@ export const ThemeSwitcher: React.FC = () => {
                     key={id}
                     type="button"
                     onClick={() => handleSelectTheme(id)}
-                    className="flex items-center gap-3 px-3.5 py-3 rounded-[var(--radius-md)] border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-primary)] font-medium text-base transition-all shadow-[var(--shadow-raised)] hover:bg-[var(--bg-elevated)] hover:border-[var(--border-hairline)] group"
+                    className="flex items-center gap-3 px-3.5 py-3 rounded-[var(--radius-md)] border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-primary)] font-medium text-base transition-colors transition-transform transition-opacity shadow-[var(--shadow-raised)] hover:bg-[var(--bg-elevated)] hover:border-[var(--border-hairline)] group"
                   >
                     <span className="surface-recessed p-1.5 rounded-[var(--radius-sm)] flex-shrink-0 shrink-0 text-center">
                       <AvatarGlyph kind={glyphKind} size={20} decorative className="text-[var(--text-secondary)] group-hover:text-[var(--accent-primary)]" />
@@ -157,7 +157,7 @@ export const ThemeSwitcher: React.FC = () => {
                 <button
                   type="button"
                   onClick={toggleMode}
-                  className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-[var(--radius-sm)] border border-[var(--border-hairline)] bg-[var(--bg-recessed)] text-[var(--text-primary)] font-medium text-base transition-all"
+                  className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-[var(--radius-sm)] border border-[var(--border-hairline)] bg-[var(--bg-recessed)] text-[var(--text-primary)] font-medium text-base transition-colors transition-transform transition-opacity"
                 >
                   {mode === 'light' ? (
                     <>
@@ -179,3 +179,4 @@ export const ThemeSwitcher: React.FC = () => {
     </>
   );
 };
+

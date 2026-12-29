@@ -250,7 +250,7 @@ export const DarkWheelModal: React.FC<DarkWheelModalProps> = ({
             const active = wheelMode === m.id;
             const Glyph = m.glyph;
             return (
-              <button key={m.id} type="button" onClick={() => handleSwitchMode(m.id as WheelMode)} disabled={isSpinning} className={`flex items-center justify-center gap-1.5 py-2 px-3 rounded-[var(--radius-sm)] text-[var(--text-meta-size)] font-medium uppercase tracking-wider transition-all shadow-[var(--shadow-raised)] ${active ? 'bg-[var(--bg-surface)] border-[var(--border-hairline)] text-[var(--text-primary)]' : 'text-[var(--text-secondary)] border-transparent hover:bg-[var(--bg-recessed)]'}`}>
+              <button key={m.id} type="button" onClick={() => handleSwitchMode(m.id as WheelMode)} disabled={isSpinning} className={`flex items-center justify-center gap-1.5 py-2 px-3 rounded-[var(--radius-sm)] text-[var(--text-meta-size)] font-medium uppercase tracking-wider transition-colors transition-transform transition-opacity shadow-[var(--shadow-raised)] ${active ? 'bg-[var(--bg-surface)] border-[var(--border-hairline)] text-[var(--text-primary)]' : 'text-[var(--text-secondary)] border-transparent hover:bg-[var(--bg-recessed)]'}`}>
                 <Glyph className="w-3.5 h-3.5 text-[var(--text-secondary)]" aria-hidden="true" />
                 <span className="whitespace-nowrap">{m.label} (<Numeric value={m.cost} /> coins)</span>
               </button>
@@ -322,3 +322,4 @@ export const DarkWheelModal: React.FC<DarkWheelModalProps> = ({
     </div>
   );
 };
+

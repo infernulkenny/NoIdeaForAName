@@ -82,7 +82,7 @@ export const OracleModal: React.FC<OracleModalProps> = ({ book, onClose }) => {
                   key={item.id}
                   type="button"
                   onClick={() => { setQueryType(item.id); setResult(null); }}
-                  className={`p-3 rounded-[var(--radius-sm)] border text-left transition-all shadow-[var(--shadow-raised)] ${active
+                  className={`p-3 rounded-[var(--radius-sm)] border text-left transition-colors transition-transform transition-opacity shadow-[var(--shadow-raised)] ${active
                     ? 'bg-[var(--bg-surface)] border-[var(--border-hairline)] text-[var(--text-primary)]'
                     : 'text-[var(--text-secondary)] hover:bg-[var(--bg-recessed)] hover:border-[var(--border-hairline)]'
                   }`}
@@ -154,3 +154,4 @@ export const OracleModal: React.FC<OracleModalProps> = ({ book, onClose }) => {
     </Modal>
   );
 };
+

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { MessageSquare, Users, Link, Copy, Check, Wifi } from 'lucide-react';
+import { MessageSquare, Users, Link, Copy, Check, Wifi, X } from 'lucide-react';
 
 interface LiveChatBannerProps {
   onOpenFriends: () => void;
@@ -13,9 +13,9 @@ export const LiveChatBanner: React.FC<LiveChatBannerProps> = ({
   const [copied, setCopied] = useState(false);
   const [pulse, setPulse] = useState(true);
 
-  // Pulsing dot animation
+  // Pulsing dot animation (honors reduced motion via CSS)
   useEffect(() => {
-    const interval = setInterval(() => setPulse((p) => !p), 1200);
+    const interval = setInterval(() => setPulse((p) => !p), 1600);
     return () => clearInterval(interval);
   }, []);
 
@@ -34,29 +34,24 @@ export const LiveChatBanner: React.FC<LiveChatBannerProps> = ({
       title="Open Friends & Live Chat"
     >
       <div
-        className="relative flex items-center gap-3 px-5 py-3 rounded-2xl border overflow-hidden transition-all duration-300 group-hover:scale-[1.01] group-hover:shadow-2xl"
+        className="relative flex items-center gap-3 px-5 py-3 rounded-[var(--radius-lg)] border overflow-hidden transition-colors transition-transform duration-300 group-hover:scale-[1.01] group-hover:shadow-[var(--shadow-raised)]"
         style={{
-          background: 'linear-gradient(90deg, rgba(6,95,70,0.3) 0%, rgba(5,150,105,0.15) 50%, rgba(6,95,70,0.3) 100%)',
-          borderColor: 'rgba(16,185,129,0.4)',
-          boxShadow: '0 0 20px rgba(16,185,129,0.1)',
+          backgroundColor: 'var(--accent-primary-soft)',
+          borderColor: 'var(--border-hairline)',
         }}
       >
-        {/* Animated shimmer */}
-        <div
-          className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500"
-          style={{
-            background: 'linear-gradient(90deg, transparent 0%, rgba(16,185,129,0.08) 50%, transparent 100%)',
-          }}
-        />
-
         {/* Live dot */}
-        <div className="relative flex items-center justify-center w-8 h-8 rounded-full bg-emerald-500/20 border border-emerald-500/40 shrink-0">
+        <div className="relative flex items-center justify-center w-8 h-8 rounded-full border shrink-0" style={{
+          borderColor: 'var(--accent-primary)',
+          backgroundColor: 'var(--accent-primary-soft)',
+        }}>
           <span
-            className="w-3 h-3 rounded-full bg-emerald-400"
+            className="w-3 h-3 rounded-full shrink-0"
             style={{
+              backgroundColor: 'var(--accent-primary)',
               boxShadow: pulse
-                ? '0 0 0 4px rgba(52,211,153,0.3)'
-                : '0 0 0 2px rgba(52,211,153,0.15)',
+                ? '0 0 0 4px rgba(47, 94, 64, 0.3)'
+                : '0 0 0 2px rgba(47, 94, 64, 0.15)',
               transition: 'box-shadow 0.6s ease',
             }}
           />
@@ -65,17 +60,17 @@ export const LiveChatBanner: React.FC<LiveChatBannerProps> = ({
         {/* Text */}
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2">
-            <MessageSquare className="w-4 h-4 text-emerald-400 shrink-0" />
+            <MessageSquare className="w-4 h-4 text-[var(--accent-primary)] shrink-0" />
             <span className="font-ui text-[var(--text-meta-size)] font-semibold text-[var(--text-primary)] whitespace-nowrap">
               Real-Time Friend Chat — Open Now!
             </span>
-            <span className="hidden sm:flex items-center gap-1 text-xs font-mono text-emerald-400/70 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded-full">
-              <Wifi className="w-3 h-3" />
+            <span className="hidden sm:flex items-center gap-1 text-[var(--text-meta-size)] font-mono text-[var(--text-secondary)] bg-[var(--bg-recessed)] border border-[var(--border-hairline)] px-[var(--space-xs)] py-[0.05rem] rounded-[var(--radius-pill)]">
+              <Wifi className="w-3 h-3 shrink-0" />
               Live
             </span>
           </div>
-          <p className="text-xs text-gray-400 mt-0.5 hidden sm:block">
-            Create a room → Copy the link → Share with friends → Chat instantly in real-time!
+          <p className="text-[var(--text-meta-size)] text-[var(--text-muted)] mt-[var(--space-3xs)] hidden sm:block">
+            Create a room &rarr; Copy the link &rarr; Share with friends &rarr; Chat instantly in real-time!
           </p>
         </div>
 
@@ -83,27 +78,27 @@ export const LiveChatBanner: React.FC<LiveChatBannerProps> = ({
         <div className="flex items-center gap-2 shrink-0">
           <button
             onClick={handleCopyLink}
-            className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold border border-emerald-600/50 text-emerald-300 bg-emerald-950/60 hover:bg-emerald-900/60 transition-colors"
+            className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-[var(--radius-sm)] border border-[var(--border-hairline)] text-[var(--text-secondary)] bg-[var(--bg-surface)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] transition-colors shrink-0"
             title="Copy page link to share with friends"
           >
             {copied ? (
               <>
-                <Check className="w-3.5 h-3.5" />
+                <Check className="w-3.5 h-3.5" aria-hidden="true" />
                 Copied!
               </>
             ) : (
               <>
-                <Copy className="w-3.5 h-3.5" />
+                <Copy className="w-3.5 h-3.5" aria-hidden="true" />
                 Copy Link
               </>
             )}
           </button>
           <button
             onClick={(e) => { e.stopPropagation(); onOpenFriends(); }}
-            className="flex items-center gap-1.5 px-4 py-1.5 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-black transition-all shadow-lg hover:shadow-emerald-500/30"
+            className="flex items-center gap-1.5 px-4 py-1.5 rounded-[var(--radius-md)] text-[var(--text-meta-size)] font-medium bg-[var(--accent-primary)] text-[var(--on-accent)] shadow-[var(--shadow-raised)] hover:bg-[var(--accent-primary-hover)] transition-colors"
           >
-            <Users className="w-3.5 h-3.5" />
-            <span>Open Chat</span>
+            <Users className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            <span className="whitespace-nowrap">Open Chat</span>
           </button>
         </div>
       </div>

@@ -11,6 +11,15 @@ interface IssuedBooksVaultProps {
   onOpenAuth: () => void;
 }
 
+const LEATHER_TONES = [
+  'bg-[var(--leather)]',
+  'bg-[#4A3426]',
+  'bg-[#6B4C37]',
+  'bg-[#8E322A]',
+  'bg-[#A87F3D]',
+  'bg-[#2F5E40]',
+];
+
 export const IssuedBooksVault: React.FC<IssuedBooksVaultProps> = ({
   issuedBooks,
   allBooks,
@@ -42,7 +51,6 @@ export const IssuedBooksVault: React.FC<IssuedBooksVaultProps> = ({
 
   const today = new Date();
 
-  // Calculate total penalties across all overdue books
   let totalPenalty = 0;
   const processedItems = issuedBooks.map((item) => {
     const bookObj = allBooks.find((b) => b.title === item.title);
@@ -67,48 +75,85 @@ export const IssuedBooksVault: React.FC<IssuedBooksVaultProps> = ({
     };
   });
 
+  const issuedCount = processedItems.length;
+  const overdueCount = processedItems.filter((i) => i.isOverdue).length;
+  const clearCount = issuedCount - overdueCount;
+
+  const TABS = [
+    { id: 'all', label: 'Issued', count: issuedCount },
+    { id: 'clear', label: 'In Good Standing', count: clearCount },
+    { id: 'overdue', label: 'Overdue', count: overdueCount },
+  ] as const;
+  const [activeTab, setActiveTab] = React.useState<'all' | 'clear' | 'overdue'>('all');
+
+  const filtered = processedItems.filter((item) => {
+    if (activeTab === 'clear') return !item.isOverdue;
+    if (activeTab === 'overdue') return item.isOverdue;
+    return true;
+  });
+
   return (
-    <div className="max-w-7xl mx-auto py-8 px-4 sm:px-8 space-y-6">
-      {/* Header Banner */}
-      <div className="surface shadow-[var(--shadow-raised)] p-5 rounded-[var(--radius-lg)] border border-[var(--border-hairline)] flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2.5">
-            <Shield className="w-5 h-5 text-[var(--accent-primary)]" aria-hidden="true" />
-            <h2 className="font-display text-title text-[var(--text-primary)] leading-none">
-              My Issued Vault <span className="font-mono text-meta text-[var(--text-muted)]">({issuedBooks.length})</span>
-            </h2>
+    <div className="max-w-7xl mx-auto py-[var(--space-lg)] px-[var(--space-xs)] sm:px-[var(--space-sm)] space-y-[var(--space-md)]">
+      {/* Shelf banner — material moment: flat spines in varied leather tones with brass lines */}
+      <div className="surface shadow-[var(--shadow-raised)] border border-[var(--border-hairline)] rounded-[var(--radius-md)] overflow-hidden">
+        <div className="bg-[var(--leather)] px-[var(--space-md)] py-[var(--space-xs)] border-b border-[var(--border-hairline)]">
+          <div className="flex items-center gap-[var(--space-xs)]">
+            <Shield className="w-5 h-5 text-[var(--on-accent)] shrink-0" aria-hidden="true" />
+            <span className="font-display text-[var(--text-title-size)] text-[var(--on-accent)] leading-none">My Issued Vault</span>
           </div>
-          <p className="font-ui text-meta text-[var(--text-secondary)] leading-none">
-            Current checked out manuscripts for scholar{' '}
-            <span className="font-medium text-[var(--text-primary)]">{user.username}</span>
+        </div>
+        <div className="flex items-end gap-[1px] px-[var(--space-xs)] py-[var(--space-xs)] h-[140px] sm:h-[160px] overflow-x-auto scrollbar-hide snap-mandatory sm:px-[var(--space-sm)]">
+          {[...Array(10)].map((_, i) => {
+            const tone = LEATHER_TONES[i % LEATHER_TONES.length];
+            const width = 18 + (i % 5) * 4;
+            return (
+              <div
+                key={i}
+                className={`snap-start flex-shrink-0 w-[${width}px] sm:w-[${width + 4}px] h-full border-l-[1px] border-[var(--brass)]/40 ${tone}`}
+                aria-hidden="true"
+              />
+            );
+          })}
+        </div>
+        <div className="px-[var(--space-md)] py-[var(--space-xs)] border-t border-[var(--border-hairline)] bg-[var(--bg-surface)]">
+          <p className="font-mono text-[var(--text-meta-size)] text-[var(--text-muted)] uppercase tracking-[0.08em]">
+            Issued Ledger • {issuedCount} tome{issuedCount !== 1 ? 's' : ''}
           </p>
         </div>
+      </div>
 
-        {totalPenalty > 0 ? (
-          <div className="px-3 py-2 rounded-[var(--radius-pill)] border border-[var(--status-error)] bg-[var(--status-error-soft)] text-[var(--status-error)] font-mono text-sm font-medium flex items-center gap-2 whitespace-nowrap">
-            <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
-            <span>Total Overdue Penalty:</span>
-            <span className="font-semibold">₹{totalPenalty}</span>
-          </div>
-        ) : (
-          <div className="px-3 py-2 rounded-[var(--radius-pill)] border border-[var(--status-success)] bg-[var(--status-success-soft)] text-[var(--status-success)] font-mono text-sm font-medium flex items-center gap-2 whitespace-nowrap">
-            <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
-            <span>All accounts in good standing. No active penalties.</span>
-          </div>
-        )}
+      {/* Tabs with counts */}
+      <div className="flex bg-[var(--bg-recessed)] p-[var(--space-3xs)] rounded-[var(--radius-sm)] border border-[var(--border-hairline)] shadow-[var(--shadow-pressed)]">
+        {TABS.map((tab) => {
+          const active = activeTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setActiveTab(tab.id)}
+              className={`flex-1 py-[var(--space-2xs)] rounded-[var(--radius-sm)] text-[var(--text-meta-size)] font-medium whitespace-nowrap transition-colors border ${
+                active
+                  ? 'bg-[var(--accent-primary)] border-[var(--accent-primary)] text-[var(--on-accent)] shadow-[var(--shadow-raised)] underline underline-offset-[3px] decoration-[var(--accent-primary)] decoration-2'
+                  : 'border-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-recessed)] hover:border-[var(--control-border)]'
+              }`}
+            >
+              {tab.label} <span className="font-mono opacity-80 ml-[var(--space-3xs)]">{tab.count}</span>
+            </button>
+          );
+        })}
       </div>
 
       {/* Issued Books Ledger */}
-      {processedItems.length === 0 ? (
-        <div className="surface-recessed shadow-[var(--shadow-pressed)] rounded-[var(--radius-lg)] p-12 text-center border border-[var(--border-hairline)]">
-          <BookOpen className="mb-4 w-12 h-12 text-[var(--text-muted)] mx-auto" aria-hidden="true" />
-          <p className="font-ui text-body text-[var(--text-secondary)] max-w-[var(--measure)] mx-auto">
+      {filtered.length === 0 ? (
+        <div className="surface-recessed shadow-[var(--shadow-pressed)] rounded-[var(--radius-lg)] p-[var(--space-lg)] text-center border border-[var(--border-hairline)]">
+          <BookOpen className="mb-[var(--space-xs)] w-10 h-10 text-[var(--text-muted)] mx-auto" aria-hidden="true" />
+          <p className="font-ui text-[var(--text-body-size)] text-[var(--text-secondary)] max-w-[var(--measure)] mx-auto">
             No books currently issued. Explore the Library Archives to issue your first tome.
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-[var(--space-lg)]">
-          {processedItems.map((item) => (
+        <div className="space-y-[var(--space-xs)]">
+          {filtered.map((item) => (
             <div
               key={item.title}
               className={`surface shadow-[var(--shadow-raised)] rounded-[var(--radius-md)] border border-[var(--border-hairline)] flex flex-col justify-between overflow-hidden ${item.isOverdue
@@ -116,58 +161,73 @@ export const IssuedBooksVault: React.FC<IssuedBooksVaultProps> = ({
                 : ''
               }`}
             >
-              <div className="p-4 space-y-2">
+              <div className="p-[var(--space-xs)] space-y-[var(--space-3xs)]">
                 <div className="flex items-start justify-between gap-2">
-                  <h3 className="font-display text-title-sm text-[var(--text-primary)] leading-none">
+                  <h3 className="font-display text-[var(--text-title-sm-size)] text-[var(--text-primary)] leading-none">
                     {item.title}
                   </h3>
                   {item.isOverdue && (
-                    <span className="px-2 py-0.5 rounded-[var(--radius-pill)] border border-[var(--status-error)] bg-[var(--status-error-soft)] text-[var(--status-error)] text-[var(--text-meta-size)] font-medium whitespace-nowrap">
+                    <span className="px-[var(--space-3xs)] py-[0.05rem] rounded-[var(--radius-pill)] border border-[var(--status-error)] bg-[var(--status-error-soft)] text-[var(--status-error)] text-[var(--text-meta-size)] font-medium whitespace-nowrap shrink-0">
                       Overdue
                     </span>
                   )}
                 </div>
 
-                <div className="space-y-1.5">
-                  <div className="flex items-center gap-2">
-                    <Clock className="w-4 h-4 text-[var(--text-muted)]" aria-hidden="true" />
-                    <span className="font-mono text-[var(--text-meta-size)] text-[var(--text-secondary)]">Due Date: {item.due.toLocaleDateString()}</span>
+                <div className="space-y-[var(--space-3xs)]">
+                  <div className="flex items-center gap-[var(--space-xs)]">
+                    <Clock className="w-4 h-4 text-[var(--text-muted)] shrink-0" aria-hidden="true" />
+                    <span className="font-mono text-[var(--text-meta-size)] text-[var(--text-secondary)] shrink-0">
+                      Due {item.due.toLocaleDateString()}
+                    </span>
                   </div>
                   {item.isOverdue && (
-                    <div className="flex items-center gap-2">
-                      <span className="w-1 h-1 rounded-full bg-[var(--status-error)]" />
-                      <span className="font-mono text-[var(--text-meta-size)] text-[var(--status-error)] font-semibold">
-                        Overdue by {item.overdueDays} day(s) &bull; Penalty: ₹{item.penalty}
+                    <div className="flex items-center gap-[var(--space-xs)]">
+                      <span className="w-1.5 h-1.5 rounded-full bg-[var(--status-error)] shrink-0" />
+                      <span className="font-mono text-[var(--text-meta-size)] text-[var(--status-error)] font-semibold shrink-0">
+                        Overdue by {item.overdueDays} day(s) &middot; Penalty: ₹{item.penalty}
                       </span>
                     </div>
                   )}
+                  <div className="flex items-center gap-[var(--space-xs)] text-[var(--text-meta-size)] font-mono text-[var(--text-secondary)]">
+                    <span>Genre</span>
+                    <span className="w-1 h-1 rounded-full bg-[var(--accent-secondary-strong)] shrink-0" />
+                    <span>{item.bookObj?.category}</span>
+                  </div>
                 </div>
               </div>
 
               {/* Action Buttons */}
-              <div className="p-4 border-t border-[var(--border-hairline)] bg-[var(--bg-recessed)] shadow-[var(--shadow-pressed)] inset">
+              <div className="p-[var(--space-xs)] border-t border-[var(--border-hairline)] bg-[var(--bg-recessed)] shadow-[var(--shadow-pressed)]">
                 {item.bookObj && (
                   <button
                     type="button"
                     onClick={() => onReadPdf(item.bookObj!)}
-                    className="w-full btn-secondary whitespace-nowrap mb-2"
+                    className="w-full btn btn-secondary whitespace-nowrap mb-[var(--space-3xs)]"
                   >
-                    <FileText className="w-4 h-4" aria-hidden="true" />
+                    <FileText className="w-4 h-4 shrink-0" aria-hidden="true" />
                     <span className="hidden sm:inline whitespace-nowrap">Read PDF</span>
                   </button>
                 )}
-
                 <button
                   type="button"
                   onClick={() => onReturnBook(item.title)}
-                  className="w-full btn-primary whitespace-nowrap"
+                  className="w-full btn btn-primary whitespace-nowrap"
                 >
-                  <RotateCcw className="w-4 h-4" aria-hidden="true" />
+                  <RotateCcw className="w-4 h-4 shrink-0" aria-hidden="true" />
                   <span className="hidden sm:inline whitespace-nowrap">Return to Vault</span>
                 </button>
               </div>
             </div>
           ))}
+        </div>
+      )}
+
+      {/* Penalty summary */}
+      {totalPenalty > 0 && (
+        <div className="px-3 py-[var(--space-2xs)] rounded-[var(--radius-pill)] border border-[var(--status-error)] bg-[var(--status-error-soft)] text-[var(--status-error)] font-mono text-[var(--text-meta-size)] font-medium flex items-center gap-[var(--space-xs)] whitespace-nowrap mx-auto fit-content border-[var(--status-error)]">
+          <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
+          <span>Total Overdue Penalty: </span>
+          <span className="font-semibold">₹{totalPenalty}</span>
         </div>
       )}
     </div>

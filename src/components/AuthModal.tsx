@@ -132,7 +132,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onLoginSu
         <button
           type="button"
           onClick={() => { setMode('login'); setErrorMessage(''); }}
-          className={`flex-1 py-2 rounded-[var(--radius-sm)] text-[var(--text-meta-size)] font-medium uppercase tracking-wider whitespace-nowrap transition-all ${mode === 'login'
+          className={`flex-1 py-2 rounded-[var(--radius-sm)] text-[var(--text-meta-size)] font-medium uppercase tracking-wider whitespace-nowrap transition-colors transition-transform transition-opacity ${mode === 'login'
             ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-[var(--shadow-raised)]'
             : 'text-[var(--text-secondary)] hover:bg-[var(--bg-recessed)]'
           }`}
@@ -143,7 +143,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onLoginSu
         <button
           type="button"
           onClick={() => { setMode('register'); setErrorMessage(''); }}
-          className={`flex-1 py-2 rounded-[var(--radius-sm)] text-[var(--text-meta-size)] font-medium uppercase tracking-wider whitespace-nowrap transition-all ${mode === 'register'
+          className={`flex-1 py-2 rounded-[var(--radius-sm)] text-[var(--text-meta-size)] font-medium uppercase tracking-wider whitespace-nowrap transition-colors transition-transform transition-opacity ${mode === 'register'
             ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-[var(--shadow-raised)]'
             : 'text-[var(--text-secondary)] hover:bg-[var(--bg-recessed)]'
           }`}
@@ -234,7 +234,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onLoginSu
                   key={av.id}
                   type="button"
                   onClick={() => setRegAvatar(av.id)}
-                  className={`flex flex-col items-center justify-center p-2 rounded-[var(--radius-sm)] border text-[var(--text-meta-size)] font-medium transition-all shadow-[var(--shadow-raised)] ${regAvatar === av.id
+                  className={`flex flex-col items-center justify-center p-2 rounded-[var(--radius-sm)] border text-[var(--text-meta-size)] font-medium transition-colors transition-transform transition-opacity shadow-[var(--shadow-raised)] ${regAvatar === av.id
                     ? 'bg-[var(--bg-surface)] border-[var(--border-hairline)] text-[var(--text-primary)]'
                     : 'text-[var(--text-secondary)] hover:bg-[var(--bg-recessed)] hover:border-[var(--border-hairline)]'
                   }`}
@@ -257,3 +257,4 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onLoginSu
     </Modal>
   );
 };
+

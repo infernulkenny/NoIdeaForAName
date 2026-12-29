@@ -166,7 +166,7 @@ export const AmbientSoundscape: React.FC = () => {
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className={`btn surface shadow-[var(--shadow-raised)] flex items-center gap-2 px-3 py-2 whitespace-nowrap transition-all ${isPlaying
+        className={`btn surface shadow-[var(--shadow-raised)] flex items-center gap-2 px-3 py-2 whitespace-nowrap transition-colors transition-transform transition-opacity ${isPlaying
           ? 'border-[var(--accent-secondary-strong)] bg-[var(--accent-secondary-soft)] text-[var(--accent-secondary-strong)] animate-pulse'
           : ''
         }`}
@@ -247,7 +247,7 @@ export const AmbientSoundscape: React.FC = () => {
             <button
               type="button"
               onClick={playPrev}
-              className="w-10 h-10 rounded-[var(--radius-sm)] border border-[var(--border-hairline)] bg-[var(--bg-surface)] flex items-center justify-center text-[var(--text-primary)] transition-all shadow-[var(--shadow-raised)] hover:bg-[var(--bg-elevated)]"
+              className="w-10 h-10 rounded-[var(--radius-sm)] border border-[var(--border-hairline)] bg-[var(--bg-surface)] flex items-center justify-center text-[var(--text-primary)] transition-colors transition-transform transition-opacity shadow-[var(--shadow-raised)] hover:bg-[var(--bg-elevated)]"
             >
               <SkipBack className="w-5 h-5" aria-hidden="true" />
             </button>
@@ -255,7 +255,7 @@ export const AmbientSoundscape: React.FC = () => {
             <button
               type="button"
               onClick={playPause}
-              className="w-14 h-14 rounded-full bg-[var(--accent-primary)] text-[var(--text-on-accent)] flex items-center justify-center shadow-[var(--shadow-raised)] hover:bg-[var(--accent-primary-hover)] active:scale-95 transition-all"
+              className="w-14 h-14 rounded-full bg-[var(--accent-primary)] text-[var(--text-on-accent)] flex items-center justify-center shadow-[var(--shadow-raised)] hover:bg-[var(--accent-primary-hover)] active:scale-95 transition-colors transition-transform transition-opacity"
             >
               {isPlaying ? <Pause className="w-6 h-6 ml-0.5" aria-hidden="true" /> : <Play className="w-6 h-6 ml-1" aria-hidden="true" />}
             </button>
@@ -263,7 +263,7 @@ export const AmbientSoundscape: React.FC = () => {
             <button
               type="button"
               onClick={playNext}
-              className="w-10 h-10 rounded-[var(--radius-sm)] border border-[var(--border-hairline)] bg-[var(--bg-surface)] flex items-center justify-center text-[var(--text-primary)] transition-all shadow-[var(--shadow-raised)] hover:bg-[var(--bg-elevated)]"
+              className="w-10 h-10 rounded-[var(--radius-sm)] border border-[var(--border-hairline)] bg-[var(--bg-surface)] flex items-center justify-center text-[var(--text-primary)] transition-colors transition-transform transition-opacity shadow-[var(--shadow-raised)] hover:bg-[var(--bg-elevated)]"
             >
               <SkipForward className="w-5 h-5" aria-hidden="true" />
             </button>
@@ -288,7 +288,7 @@ export const AmbientSoundscape: React.FC = () => {
             <button
               type="button"
               onClick={() => setShuffle(!shuffle)}
-              className={`w-10 h-10 rounded-[var(--radius-sm)] border border-[var(--border-hairline)] bg-[var(--bg-surface)] flex items-center justify-center text-[var(--text-secondary)] transition-all shadow-[var(--shadow-raised)] hover:bg-[var(--bg-elevated)] ${shuffle
+              className={`w-10 h-10 rounded-[var(--radius-sm)] border border-[var(--border-hairline)] bg-[var(--bg-surface)] flex items-center justify-center text-[var(--text-secondary)] transition-colors transition-transform transition-opacity shadow-[var(--shadow-raised)] hover:bg-[var(--bg-elevated)] ${shuffle
                 ? 'border-[var(--accent-primary)] text-[var(--accent-primary)] bg-[var(--accent-primary-soft)]'
                 : ''
               }`}
@@ -307,7 +307,7 @@ export const AmbientSoundscape: React.FC = () => {
                   key={track.id}
                   type="button"
                   onClick={() => setCurrentTrackIndex(idx)}
-                  className={`flex items-center gap-2 p-2 rounded-[var(--radius-sm)] border text-sm font-medium transition-all ${
+                  className={`flex items-center gap-2 p-2 rounded-[var(--radius-sm)] border text-sm font-medium transition-colors transition-transform transition-opacity ${
                     currentTrackIndex === idx
                       ? 'border-[var(--accent-primary)] bg-[var(--accent-primary-soft)] text-[var(--accent-primary)] shadow-[var(--shadow-raised)]'
                       : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-recessed)] hover:border-[var(--border-hairline)]'
@@ -335,3 +335,4 @@ export const AmbientSoundscape: React.FC = () => {
     </div>
   );
 };
+

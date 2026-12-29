@@ -199,7 +199,7 @@ export const OracleQuizModal: React.FC<OracleQuizModalProps> = ({
           </div>
           <div className="mb-6 h-1.5 w-full rounded-[var(--radius-pill)] border border-[var(--border-hairline)] bg-[var(--bg-recessed)] overflow-hidden">
             <div
-              className="h-full bg-[var(--accent-primary)] rounded-[var(--radius-pill)] transition-all duration-300"
+              className="h-full bg-[var(--accent-primary)] rounded-[var(--radius-pill)] transition-colors transition-transform transition-opacity duration-300"
               style={{ width: `${((currentStep + 1) / QUESTIONS.length) * 100}%` }}
             />
           </div>
@@ -214,7 +214,7 @@ export const OracleQuizModal: React.FC<OracleQuizModalProps> = ({
                 key={idx}
                 type="button"
                 onClick={() => handleSelectOption(opt.archetype)}
-                className="w-full rounded-[var(--radius-md)] border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-3 text-left text-[var(--text-meta-size)] font-medium text-[var(--text-secondary)] transition-all shadow-[var(--shadow-raised)] hover:bg-[var(--bg-elevated)] hover:border-[var(--border-hairline)] active:scale-[0.99]"
+                className="w-full rounded-[var(--radius-md)] border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-3 text-left text-[var(--text-meta-size)] font-medium text-[var(--text-secondary)] transition-colors transition-transform transition-opacity shadow-[var(--shadow-raised)] hover:bg-[var(--bg-elevated)] hover:border-[var(--border-hairline)] active:scale-[0.99]"
               >
                 <span className="mr-2 font-display text-[var(--accent-secondary-strong)] font-semibold">{String.fromCharCode(65 + idx)}.</span>
                 {opt.label}
@@ -261,7 +261,7 @@ export const OracleQuizModal: React.FC<OracleQuizModalProps> = ({
                   onSelectBook(book);
                   onClose();
                 }}
-                className="surface shadow-[var(--shadow-raised)] rounded-[var(--radius-md)] border border-[var(--border-hairline)] p-3 transition-all hover:shadow-[var(--shadow-floating)] cursor-pointer"
+                className="surface shadow-[var(--shadow-raised)] rounded-[var(--radius-md)] border border-[var(--border-hairline)] p-3 transition-colors transition-transform transition-opacity hover:shadow-[var(--shadow-floating)] cursor-pointer"
               >
                 <img
                   src={book.image}
@@ -297,3 +297,4 @@ export const OracleQuizModal: React.FC<OracleQuizModalProps> = ({
     </Modal>
   );
 };
+

@@ -179,7 +179,7 @@ export const LeaderboardModal: React.FC<LeaderboardModalProps> = ({
               key={opt.key}
               type="button"
               onClick={() => setSortBy(opt.key)}
-              className={`flex-1 py-2 text-[var(--text-meta-size)] font-bold uppercase tracking-wider whitespace-nowrap transition-all flex items-center justify-center gap-1.5 shadow-[var(--shadow-raised)] ${sortBy === opt.key
+              className={`flex-1 py-2 text-[var(--text-meta-size)] font-bold uppercase tracking-wider whitespace-nowrap transition-colors transition-transform transition-opacity flex items-center justify-center gap-1.5 shadow-[var(--shadow-raised)] ${sortBy === opt.key
                 ? 'bg-[var(--accent-primary-soft)] border-[var(--accent-primary)] text-[var(--accent-primary)]'
                 : 'text-[var(--text-secondary)] border-[var(--border-hairline)] hover:bg-[var(--bg-recessed)]'
               }`}
@@ -195,7 +195,7 @@ export const LeaderboardModal: React.FC<LeaderboardModalProps> = ({
         {rankedEntries.map((entry) => {
           const Glyph = entry.glyph;
           return (
-            <div key={entry.name} className={`surface shadow-[var(--shadow-raised)] rounded-[var(--radius-md)] border p-3 transition-all flex items-center justify-between ${entry.isCurrentUser
+            <div key={entry.name} className={`surface shadow-[var(--shadow-raised)] rounded-[var(--radius-md)] border p-3 transition-colors transition-transform transition-opacity flex items-center justify-between ${entry.isCurrentUser
               ? 'border-[var(--accent-primary)] shadow-[var(--shadow-floating)]'
               : 'border-[var(--border-hairline)]'
             }`}>
@@ -228,7 +228,7 @@ export const LeaderboardModal: React.FC<LeaderboardModalProps> = ({
                     {sortBy === 'coins' && `Coins ${entry.coins.toLocaleString()}`}
                     {sortBy === 'quizScore' && `Quiz ${entry.quizScore} Pts`}
                   </p>
-                  <span className="text-[var(--text-meta-size)] text-emerald-400 flex items-center justify-end gap-0.5">
+                  <span className="text-[var(--text-meta-size)] text-[var(--accent-secondary-strong)] flex items-center justify-end gap-0.5">
                     <TrendingUp className="w-3 h-3" />
                     <span>Scaled Live</span>
                   </span>
@@ -279,3 +279,4 @@ export const LeaderboardModal: React.FC<LeaderboardModalProps> = ({
     </Modal>
   );
 };
+

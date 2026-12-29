@@ -168,7 +168,7 @@ export const SpeedRunQuizModal: React.FC<SpeedRunQuizModalProps> = ({ isOpen, on
               {/* Timer bar */}
               <div className="h-2 rounded-full overflow-hidden border border-[var(--border-hairline)] bg-[var(--bg-recessed)]">
                 <div
-                  className="h-full transition-all duration-1000 ease-linear"
+                  className="h-full transition-colors transition-transform transition-opacity duration-1000 ease-linear"
                   style={{
                     width: `${(timeLeft / 8) * 100}%`,
                     background: timeLeft <= 3 ? 'var(--status-error)' : 'var(--accent-primary)',
@@ -197,7 +197,7 @@ export const SpeedRunQuizModal: React.FC<SpeedRunQuizModalProps> = ({ isOpen, on
                 {q.options.map((opt, idx) => {
                   const isCorrect = idx === q.correct;
                   const isSelected = answered === idx;
-                  let style = 'border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-primary)] rounded-[var(--radius-md)] p-3 text-left text-sm font-bold transition-all hover:bg-[var(--bg-recessed)]';
+                  let style = 'border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-primary)] rounded-[var(--radius-md)] p-3 text-left text-sm font-bold transition-colors transition-transform transition-opacity hover:bg-[var(--bg-recessed)]';
                   if (answered !== null) {
                     if (isCorrect) style = 'border-[var(--status-success)] bg-[var(--status-success-soft)] text-[var(--status-success)] font-bold shadow-[var(--shadow-floating)]';
                     else if (isSelected) style = 'border-[var(--status-error)] bg-[var(--status-error-soft)] text-[var(--status-error)]';
@@ -265,3 +265,4 @@ export const SpeedRunQuizModal: React.FC<SpeedRunQuizModalProps> = ({ isOpen, on
     </Modal>
   );
 };
+

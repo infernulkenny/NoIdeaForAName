@@ -685,7 +685,7 @@ console.log("Result indices (O(n) Time):", solveTwoSum(numbers, target));
                   PRO IDE
                 </span>
               </div>
-              <p className={`text-[var(--text-meta-size)] tracking-wider ${isCartoon ? 'font-hand text-gray-700' : 'font-mono'}`} style={{ color: isCartoon ? undefined : theme.colors.textMuted }}>
+              <p className={`text-[var(--text-meta-size)] tracking-wider ${isCartoon ? 'font-hand text-[var(--text-secondary)]' : 'font-mono'}`} style={{ color: isCartoon ? undefined : theme.colors.textMuted }}>
                 Multi-File Projects • 60 FPS Games • Live Sandbox • Cloud AI • 0.2ms Speed
               </p>
             </div>
@@ -1165,7 +1165,7 @@ console.log("Result indices (O(n) Time):", solveTwoSum(numbers, target));
                   }}
                   placeholder="Ask any coding or project question (Python, JS, C++, SQL, Algorithms, Games)..."
                   rows={2}
-                  className={`flex-1 px-4 py-2 rounded-[var(--radius-md)] text-[var(--text-meta-size)] font-mono resize-none focus:outline-none transition-all ${
+                  className={`flex-1 px-4 py-2 rounded-[var(--radius-md)] text-[var(--text-meta-size)] font-mono resize-none focus:outline-none transition-colors transition-transform transition-opacity ${
                     isCartoon
                       ? 'bg-white border-2 border-black shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] text-black placeholder-[var(--text-muted)] font-hand'
                       : isGamer
@@ -1182,9 +1182,9 @@ console.log("Result indices (O(n) Time):", solveTwoSum(numbers, target));
                   <button
                     onClick={() => sendMessage(input)}
                     disabled={isLoading || !input.trim()}
-                    className={`px-4 py-2 flex-1 rounded-[var(--radius-md)] font-mono text-[var(--text-meta-size)] font-bold uppercase tracking-wider transition-all hover:scale-105 active:scale-95 disabled:opacity-40 disabled:hover:scale-100 flex items-center justify-center gap-1 ${
+                    className={`px-4 py-2 flex-1 rounded-[var(--radius-md)] font-mono text-[var(--text-meta-size)] font-bold uppercase tracking-wider transition-colors transition-transform transition-opacity hover:scale-105 active:scale-95 disabled:opacity-40 disabled:hover:scale-100 flex items-center justify-center gap-1 ${
                       isCartoon
-                        ? 'bg-black text-white border-2 border-black shadow-[2px_2px_0px_0px_rgba(0,0,0,0.3)] hover:bg-gray-800'
+                        ? 'bg-[var(--bg-recessed)] border-2 border-[var(--border-hairline)] text-[var(--text-primary)] shadow-[var(--shadow-pressed)] hover:bg-[var(--bg-elevated)]'
                         : isGamer
                           ? 'bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] text-[var(--text-on-accent)] shadow-[var(--shadow-raised)]'
                           : ''
@@ -1293,3 +1293,4 @@ console.log("Result indices (O(n) Time):", solveTwoSum(numbers, target));
     </Modal>
   );
 };
+

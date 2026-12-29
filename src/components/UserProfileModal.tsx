@@ -137,7 +137,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
                 key={t}
                 type="button"
                 onClick={() => setActiveTitle(t)}
-                className={`px-3 py-2 rounded-[var(--radius-sm)] border text-[var(--text-meta-size)] font-medium whitespace-nowrap truncate transition-all text-left ${activeTitle === t
+                className={`px-3 py-2 rounded-[var(--radius-sm)] border text-[var(--text-meta-size)] font-medium whitespace-nowrap truncate transition-colors transition-transform transition-opacity text-left ${activeTitle === t
                   ? 'bg-[var(--accent-secondary-soft)] border-[var(--accent-secondary-strong)] text-[var(--accent-secondary-strong)] font-semibold'
                   : 'border-[var(--border-hairline)] text-[var(--text-secondary)] hover:bg-[var(--bg-recessed)] hover:border-[var(--border-hairline)]'
                 }`}
@@ -161,7 +161,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
                 key={opt.id}
                 type="button"
                 onClick={() => setAvatar(opt.id)}
-                className={`p-2 rounded-[var(--radius-sm)] border flex flex-col items-center gap-1.5 transition-all shadow-[var(--shadow-raised)] ${avatar === opt.id
+                className={`p-2 rounded-[var(--radius-sm)] border flex flex-col items-center gap-1.5 transition-colors transition-transform transition-opacity shadow-[var(--shadow-raised)] ${avatar === opt.id
                   ? 'bg-[var(--accent-primary-soft)] border-[var(--accent-primary)] text-[var(--accent-primary)]'
                   : 'border-[var(--border-hairline)] text-[var(--text-secondary)] hover:bg-[var(--bg-recessed)] hover:border-[var(--border-hairline)]'
                 }`}
@@ -259,3 +259,4 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
     </Modal>
   );
 };
+

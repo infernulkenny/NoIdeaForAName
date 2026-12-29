@@ -136,7 +136,7 @@ export const TarotModal: React.FC<TarotModalProps> = ({
               return (
                 <div
                   key={card.id}
-                  className={`rounded-[var(--radius-md)] border p-4 flex flex-col items-center text-center shadow-[var(--shadow-raised)] hover:shadow-[var(--shadow-floating)] transition-all ${card.color}`}
+                  className={`rounded-[var(--radius-md)] border p-4 flex flex-col items-center text-center shadow-[var(--shadow-raised)] hover:shadow-[var(--shadow-floating)] transition-colors transition-transform transition-opacity ${card.color}`}
                 >
                   <span className="font-mono text-[var(--text-meta-size)] font-bold block">{card.roman}</span>
                   <Glyph className="w-10 h-10 text-[var(--accent-primary)] mb-1" aria-hidden="true" />
@@ -168,3 +168,4 @@ export const TarotModal: React.FC<TarotModalProps> = ({
     </Modal>
   );
 };
+

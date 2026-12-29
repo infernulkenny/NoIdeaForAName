@@ -244,7 +244,7 @@ export const NumberGuessGame: React.FC<NumberGuessGameProps> = ({
                     key={diff}
                     type="button"
                     onClick={() => startGame(diff)}
-                    className={`group relative flex flex-col items-center gap-2 p-3 rounded-[var(--radius-md)] border-2 transition-all duration-300 hover:scale-105 hover:shadow-[var(--shadow-floating)] border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-primary)]`}
+                    className={`group relative flex flex-col items-center gap-2 p-3 rounded-[var(--radius-md)] border-2 transition-colors transition-transform transition-opacity duration-300 hover:scale-105 hover:shadow-[var(--shadow-floating)] border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-primary)]`}
                   >
                     <Glyph className="w-8 h-8 group-hover:scale-125 transition-transform" aria-hidden="true" />
                     <span className="font-display text-title-sm font-bold uppercase tracking-wider whitespace-nowrap">{cfg.label}</span>
@@ -366,3 +366,4 @@ export const NumberGuessGame: React.FC<NumberGuessGameProps> = ({
     </Modal>
   );
 };
+

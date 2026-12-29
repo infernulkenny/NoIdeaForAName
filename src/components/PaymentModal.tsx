@@ -122,7 +122,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
                     key={id}
                     type="button"
                     onClick={() => setPaymentMethod(id)}
-                    className={`p-2.5 rounded-[var(--radius-sm)] border text-center transition-all flex flex-col items-center gap-1.5 shadow-[var(--shadow-raised)] ${active
+                    className={`p-2.5 rounded-[var(--radius-sm)] border text-center transition-colors transition-transform transition-opacity flex flex-col items-center gap-1.5 shadow-[var(--shadow-raised)] ${active
                       ? 'bg-[var(--accent-primary-soft)] border-[var(--accent-primary)] text-[var(--accent-primary)]'
                       : 'text-[var(--text-secondary)] border-[var(--border-hairline)] hover:bg-[var(--bg-recessed)] hover:border-[var(--border-hairline)]'
                     }`}
@@ -193,3 +193,4 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
     </Modal>
   );
 };
+

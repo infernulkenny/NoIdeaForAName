@@ -426,7 +426,7 @@ export const CrazyQuizzesModal: React.FC<CrazyQuizzesModalProps> = ({
       <button
         type="button"
         onClick={() => setActiveTab('trivia')}
-        className={`flex items-center gap-2 rounded-[var(--radius-md)] px-4 py-2 text-[var(--text-meta-size)] font-medium uppercase tracking-wider whitespace-nowrap transition-all shadow-[var(--shadow-raised)] ${activeTab === 'trivia'
+        className={`flex items-center gap-2 rounded-[var(--radius-md)] px-4 py-2 text-[var(--text-meta-size)] font-medium uppercase tracking-wider whitespace-nowrap transition-colors transition-transform transition-opacity shadow-[var(--shadow-raised)] ${activeTab === 'trivia'
           ? 'bg-[var(--bg-surface)] border-[var(--border-hairline)] text-[var(--text-primary)]'
           : 'text-[var(--text-secondary)] border-transparent hover:bg-[var(--bg-recessed)]'
           }`}
@@ -437,7 +437,7 @@ export const CrazyQuizzesModal: React.FC<CrazyQuizzesModalProps> = ({
       <button
         type="button"
         onClick={() => setActiveTab('villain')}
-        className={`flex items-center gap-2 rounded-[var(--radius-md)] px-4 py-2 text-[var(--text-meta-size)] font-medium uppercase tracking-wider whitespace-nowrap transition-all shadow-[var(--shadow-raised)] ${activeTab === 'villain'
+        className={`flex items-center gap-2 rounded-[var(--radius-md)] px-4 py-2 text-[var(--text-meta-size)] font-medium uppercase tracking-wider whitespace-nowrap transition-colors transition-transform transition-opacity shadow-[var(--shadow-raised)] ${activeTab === 'villain'
           ? 'bg-[var(--bg-surface)] border-[var(--border-hairline)] text-[var(--text-primary)]'
           : 'text-[var(--text-secondary)] border-transparent hover:bg-[var(--bg-recessed)]'
           }`}
@@ -475,7 +475,7 @@ export const CrazyQuizzesModal: React.FC<CrazyQuizzesModalProps> = ({
           <div className="grid grid-cols-1 gap-3">
             {TRIVIA_QUESTIONS[triviaStep].options.map((opt, idx) => {
               const currentQ = TRIVIA_QUESTIONS[triviaStep];
-              let base = 'flex items-center justify-between rounded-[var(--radius-md)] border p-4 text-left text-[var(--text-meta-size)] transition-all shadow-[var(--shadow-raised)]';
+              let base = 'flex items-center justify-between rounded-[var(--radius-md)] border p-4 text-left text-[var(--text-meta-size)] transition-colors transition-transform transition-opacity shadow-[var(--shadow-raised)]';
               let style = 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-recessed)]';
               if (selectedOption === idx) {
                 style = 'border-[var(--accent-secondary-strong)] bg-[var(--accent-secondary-soft)] text-[var(--accent-secondary-strong)] font-semibold shadow-[var(--shadow-floating)]';
@@ -585,7 +585,7 @@ export const CrazyQuizzesModal: React.FC<CrazyQuizzesModalProps> = ({
                 key={idx}
                 type="button"
                 onClick={() => handleSelectVillainOption(opt.villain)}
-                className="flex items-center justify-between rounded-[var(--radius-md)] border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4 text-left text-[var(--text-meta-size)] text-[var(--text-secondary)] transition-all shadow-[var(--shadow-raised)] hover:bg-[var(--bg-recessed)] hover:border-[var(--border-hairline)]"
+                className="flex items-center justify-between rounded-[var(--radius-md)] border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4 text-left text-[var(--text-meta-size)] text-[var(--text-secondary)] transition-colors transition-transform transition-opacity shadow-[var(--shadow-raised)] hover:bg-[var(--bg-recessed)] hover:border-[var(--border-hairline)]"
               >
                 <span>{opt.label}</span>
               </button>
@@ -642,3 +642,4 @@ export const CrazyQuizzesModal: React.FC<CrazyQuizzesModalProps> = ({
     </Modal>
   );
 };
+
