@@ -1,0 +1,51 @@
+
+/* ── Hybrid Multi-Mode Color Tokens (per redesign spec) ──*/
+[data-mode='dark'] {
+  /* Dark Editorial Hero canvas */
+  --hero-canvas: #070609;
+  --hero-text: #F8F9F4;
+  --hero-text-muted: #9E9CAC;
+  --hero-card: #111015;
+  --hero-border: rgba(255, 255, 255, 0.10);
+  --hero-accent: #6852EB;
+  --hero-accent-hover: #5B46D4;
+  --hero-glow-indigo: rgba(104, 82, 235, 0.14);
+  --hero-glow-gold: rgba(217, 146, 48, 0.32);
+  --hero-glow-indigo-deep: rgba(92, 75, 224, 0.45);
+  --hero-glow-teal: rgba(96, 138, 128, 0.30);
+  --hero-gold-star: #F5B942;
+}
+
+[data-mode='light'] {
+  /* Light Mode Golden Ratio palette */
+  --hero-canvas: #F9F8F6;
+  --hero-text: #161519;
+  --hero-text-muted: #5C5A66;
+  --hero-card: #FFFFFF;
+  --hero-border: #E6E3DC;
+  --hero-accent: #1E1D24;
+  --hero-accent-hover: #000000;
+  --hero-glow-gold: rgba(200, 155, 60, 0.15);
+  --hero-gold-star: #C89B3C;
+  --shadow-raised: 0 4px 20px rgba(20, 18, 15, 0.04);
+}
+
+/* Mobile app-style bento tokens */
+[data-mode='dark'] {
+  --mobile-canvas: #070609;
+  --mobile-card: #111015;
+  --mobile-text: #F8F9F4;
+  --mobile-text-muted: #9E9CAC;
+  --mobile-border: rgba(255, 255, 255, 0.10);
+  --mobile-active-pill: #6852EB;
+  --mobile-active-pill-text: #FFFFFF;
+}
+[data-mode='light'] {
+  --mobile-canvas: #F7F6F3;
+  --mobile-card: #FFFFFF;
+  --mobile-text: #161519;
+  --mobile-text-muted: #5C5A66;
+  --mobile-border: #E6E3DC;
+  --mobile-active-pill: #161519;
+  --mobile-active-pill-text: #F7F6F3;
+}

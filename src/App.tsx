@@ -3,6 +3,10 @@ import { BOOKS_DATA } from './data/books';
 import { Book, IssuedBook, UserAccount, BookNote, ReadingSession } from './types';
 import { useTheme } from './themes/ThemeContext';
 import { Header } from './components/Header';
+import { DarkEditorialHero } from './components/DarkEditorialHero';
+import { DarkBentoGrid } from './components/DarkBentoGrid';
+import { LightGoldenRatioLayout } from './components/LightGoldenRatioLayout';
+import { MobileBentoUI } from './components/MobileBentoUI';
 import { BookCard } from './components/BookCard';
 import { AuthModal } from './components/AuthModal';
 import { PdfReaderModal } from './components/PdfReaderModal';
@@ -25,7 +29,6 @@ import { LeaderboardModal } from './components/LeaderboardModal';
 import { SpeedRunQuizModal } from './components/SpeedRunQuizModal';
 import { UserProfileModal } from './components/UserProfileModal';
 import { FriendsHubModal } from './components/FriendsHubModal';
-import { PremiumLibrary } from './components/PremiumLibrary';
 import { ChatPage } from './components/ChatPage';
 import { NumberGuessGame } from './components/NumberGuessGame';
 import { BookTradeModal } from './components/BookTradeModal';
@@ -733,7 +736,7 @@ export default function App() {
           )}
 
           {/* Main Body View */}
-          <main id="main-content" className="w-full min-w-0 pb-16">
+          <main id="main-content" className="w-full min-w-0 pb-16 overflow-x-hidden">
             {isChatPage ? (
               <ChatPage
                 user={user}
@@ -744,9 +747,26 @@ export default function App() {
                 }}
               />
             ) : (
-              <div className="w-full max-w-[1440px] mx-auto px-4 md:px-8 py-6 space-y-8 min-w-0">
+              <div className="w-full max-w-[1440px] mx-auto px-4 md:px-8 py-6 space-y-8 min-w-0 overflow-x-hidden">
+                {/* ── HOME / HERO SECTION (always shown on Library tab) ── */}
+                {activeTab === 'library' && (
+                  <DarkEditorialHero
+                    searchQuery={searchQuery}
+                    setSearchQuery={setSearchQuery}
+                    mode={mode}
+                    toggleMode={toggleMode}
+                    user={user ? { username: user.username, avatar: user.avatar } : null}
+                    onOpenProfile={() => setIsProfileOpen(true)}
+                    onOpenFriends={() => setIsFriendsOpen(true)}
+                    onOpenOverseer={() => setIsOverseerOpen(true)}
+                    onOpenAuth={() => setIsAuthOpen(true)}
+                  />
+                )}
+
+                {/* ── BOOKS & DISCOVERY SECTION ── */}
                 {activeTab === 'library' && (
                   <>
+                    {/* Token Discount Panel (kept) */}
                     <TokenDiscountPanel
                       user={user}
                       onApplyTokenSuccess={handleApplyTokenSuccess}
@@ -756,26 +776,78 @@ export default function App() {
                       allBooks={BOOKS_DATA}
                     />
 
-                    <PremiumLibrary
-                      books={filteredBooks}
-                      user={user}
-                      issuedBooks={issuedBooks}
-                      favorites={favorites}
-                      searchQuery={searchQuery}
-                      setSearchQuery={setSearchQuery}
-                      selectedCategory={selectedCategory}
-                      setSelectedCategory={setSelectedCategory}
-                      categories={CATEGORIES}
-                      showFavoritesOnly={showFavoritesOnly}
-                      setShowFavoritesOnly={setShowFavoritesOnly}
-                      onToggleFavorite={handleToggleFavorite}
-                      onIssue={handleIssueBook}
-                      onReturn={handleReturnBook}
-                      onReadPdf={(b) => setSelectedPdfBook(b)}
-                      onOpenOracle={(b) => setSelectedOracleBook(b)}
-                      onUnlockWithCoins={handleUnlockWithCoins}
-                      onBuyWithRealMoney={(b) => setSelectedPaymentBook(b)}
-                    />
+                    {mode === 'dark' && window.innerWidth >= 1024 ? (
+                      <DarkBentoGrid
+                        books={filteredBooks}
+                        user={user}
+                        issuedBooks={issuedBooks}
+                        favorites={favorites}
+                        searchQuery={searchQuery}
+                        setSearchQuery={setSearchQuery}
+                        selectedCategory={selectedCategory}
+                        setSelectedCategory={setSelectedCategory}
+                        categories={CATEGORIES}
+                        showFavoritesOnly={showFavoritesOnly}
+                        setShowFavoritesOnly={setShowFavoritesOnly}
+                        onToggleFavorite={handleToggleFavorite}
+                        onIssue={handleIssueBook}
+                        onReturn={handleReturnBook}
+                        onReadPdf={(b) => setSelectedPdfBook(b)}
+                        onOpenOracle={(b) => setSelectedOracleBook(b)}
+                        onUnlockWithCoins={handleUnlockWithCoins}
+                        onBuyWithRealMoney={(b) => setSelectedPaymentBook(b)}
+                      />
+                    ) : mode === 'light' && window.innerWidth >= 1024 ? (
+                      <LightGoldenRatioLayout
+                        books={filteredBooks}
+                        user={user}
+                        issuedBooks={issuedBooks}
+                        favorites={favorites}
+                        searchQuery={searchQuery}
+                        setSearchQuery={setSearchQuery}
+                        selectedCategory={selectedCategory}
+                        setSelectedCategory={setSelectedCategory}
+                        categories={CATEGORIES}
+                        showFavoritesOnly={showFavoritesOnly}
+                        setShowFavoritesOnly={setShowFavoritesOnly}
+                        onToggleFavorite={handleToggleFavorite}
+                        onIssue={handleIssueBook}
+                        onReturn={handleReturnBook}
+                        onReadPdf={(b) => setSelectedPdfBook(b)}
+                        onOpenOracle={(b) => setSelectedOracleBook(b)}
+                        onUnlockWithCoins={handleUnlockWithCoins}
+                        onBuyWithRealMoney={(b) => setSelectedPaymentBook(b)}
+                      />
+                    ) : (
+                      <MobileBentoUI
+                        books={filteredBooks}
+                        user={user}
+                        issuedBooks={issuedBooks}
+                        favorites={favorites}
+                        searchQuery={searchQuery}
+                        setSearchQuery={setSearchQuery}
+                        selectedCategory={selectedCategory}
+                        setSelectedCategory={setSelectedCategory}
+                        categories={CATEGORIES}
+                        showFavoritesOnly={showFavoritesOnly}
+                        setShowFavoritesOnly={setShowFavoritesOnly}
+                        onToggleFavorite={handleToggleFavorite}
+                        onIssue={handleIssueBook}
+                        onReturn={handleReturnBook}
+                        onReadPdf={(b) => setSelectedPdfBook(b)}
+                        onOpenOracle={(b) => setSelectedOracleBook(b)}
+                        onUnlockWithCoins={handleUnlockWithCoins}
+                        onBuyWithRealMoney={(b) => setSelectedPaymentBook(b)}
+                        mode={mode}
+                        toggleMode={toggleMode}
+                        onOpenProfile={() => setIsProfileOpen(true)}
+                        onOpenFriends={() => setIsFriendsOpen(true)}
+                        onOpenOverseer={() => setIsOverseerOpen(true)}
+                        onOpenAuth={() => setIsAuthOpen(true)}
+                        activeTab={activeTab}
+                        setActiveTab={setActiveTab}
+                      />
+                    )}
                   </>
                 )}
 

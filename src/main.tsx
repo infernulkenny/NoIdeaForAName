@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import App from './App.tsx';
 import { ThemeProvider } from './themes/ThemeContext';
 import './index.css';
+import './hybrid-tokens.css';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
