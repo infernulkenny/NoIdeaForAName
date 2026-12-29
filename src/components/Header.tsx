@@ -203,7 +203,7 @@ export const Header: React.FC<HeaderProps> = ({
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search titles, authors, themes…"
                 aria-label="Search titles, authors, themes"
-                className="input pl-9 w-full min-w-0"
+                className="bento-search pl-10 w-full min-w-0"
               />
             </div>
 

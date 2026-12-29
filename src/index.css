@@ -32,6 +32,24 @@
   --shadow-raised: 0 4px 12px rgba(45, 34, 22, 0.12);
   --shadow-pressed: inset 0 2px 6px rgba(45, 34, 22, 0.10);
 
+  /* ── Dark-Mode Bento Grid tokens (additive; dark mode overrides below) ──*/
+  --bento-canvas: #080608;
+  --bento-card: #121015;
+  --bento-border: 1px solid rgba(255, 255, 255, 0.08);
+  --bento-card-radius: 18px;
+  --bento-elevated: #1A1720;
+  --bento-elevated-border: 1px solid rgba(255, 255, 255, 0.12);
+  --bento-recessed: #0C0A0E;
+  --bento-recessed-border: 1px solid rgba(255, 255, 255, 0.06);
+  --bento-text-primary: #F8F9F4;
+  --bento-text-secondary: #9A96A6;
+  --bento-glow-indigo: #181756;
+  --bento-glow-violet: #423FAD;
+  --bento-glow-terracotta: #B74328;
+  --bento-editorial-bg: #F6D860;
+  --bento-editorial-ink: #141218;
+  --bento-cover-ratio: 2 / 3;
+
   /* Supporting — library palette */
   --bg-elevated: #FBF8F1;
   --bg-header: rgba(242, 236, 223, 0.94);
@@ -120,6 +138,23 @@
   /* Supporting — library palette */
   --bg-elevated: #221C17;
   --bg-header: rgba(23, 19, 16, 0.94);
+
+  /* ── Dark-Mode Bento Grid tokens (dark overrides) ──*/
+  --bento-canvas: #080608;
+  --bento-card: #121015;
+  --bento-border: 1px solid rgba(255, 255, 255, 0.08);
+  --bento-card-radius: 18px;
+  --bento-elevated: #1A1720;
+  --bento-elevated-border: 1px solid rgba(255, 255, 255, 0.12);
+  --bento-recessed: #0C0A0E;
+  --bento-recessed-border: 1px solid rgba(255, 255, 255, 0.06);
+  --bento-text-primary: #F8F9F4;
+  --bento-text-secondary: #9A96A6;
+  --bento-glow-indigo: #181756;
+  --bento-glow-violet: #423FAD;
+  --bento-glow-terracotta: #B74328;
+  --bento-editorial-bg: #F6D860;
+  --bento-editorial-ink: #141218;
   --text-muted: #B3A692;
   --text-on-accent: #171310;
   --accent-primary-hover: #A8CFAE;
@@ -210,6 +245,19 @@
   --color-text-on-status: var(--text-on-status);
   --color-focus-ring: var(--focus-ring);
   --color-scrim: var(--scrim);
+
+  /* ── Dark-Mode Bento Grid tokens ──*/
+  --color-bento-canvas: var(--bento-canvas);
+  --color-bento-card: var(--bento-card);
+  --color-bento-elevated: var(--bento-elevated);
+  --color-bento-recessed: var(--bento-recessed);
+  --color-bento-text-primary: var(--bento-text-primary);
+  --color-bento-text-secondary: var(--bento-text-secondary);
+  --color-bento-glow-indigo: var(--bento-glow-indigo);
+  --color-bento-glow-violet: var(--bento-glow-violet);
+  --color-bento-glow-terracotta: var(--bento-glow-terracotta);
+  --color-bento-editorial-bg: var(--bento-editorial-bg);
+  --color-bento-editorial-ink: var(--bento-editorial-ink);
 
   --font-display: "EB Garamond", Georgia, "Times New Roman", serif;
   --font-ui: "Source Sans 3", "Segoe UI", system-ui, -apple-system, sans-serif;
@@ -543,3 +591,154 @@ select {
 }
 
 
+/* -- Dark-Mode Bento Grid Primitives -----------------------------------*/
+.bento-canvas {
+  background: var(--bento-canvas);
+  color: var(--bento-text-primary);
+}
+
+/* Bento card surface � primary card with inner border + rounded corners */
+.bento-card {
+  position: relative;
+  background: var(--bento-card);
+  border: var(--bento-border);
+  border-radius: var(--bento-card-radius);
+  overflow: hidden;
+  transition: border-color var(--dur-base) var(--ease-out),
+    transform var(--dur-base) var(--ease-out);
+  isolation: isolate;
+}
+.bento-card:hover {
+  border-color: rgba(255, 255, 255, 0.18);
+  transform: translateY(-2px);
+}
+
+/* Elevated / interactive surface */
+.bento-elevated {
+  background: var(--bento-elevated);
+  border: var(--bento-elevated-border);
+  border-radius: var(--bento-card-radius);
+}
+
+/* Recessed input & search well */
+.bento-recessed {
+  background: var(--bento-recessed);
+  border: var(--bento-recessed-border);
+  border-radius: var(--bento-card-radius);
+}
+
+/* Cover well � 2:3 book cover ratio with overflow-hidden for scale hover */
+.bento-cover {
+  position: relative;
+  aspect-ratio: var(--bento-cover-ratio);
+  width: 100%;
+  overflow: hidden;
+  background: var(--bento-card);
+}
+.bento-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform var(--dur-base) var(--ease-out);
+}
+.bento-card:hover .bento-cover img {
+  transform: scale(1.02);
+}
+
+/* Bottom gradient scrim on cover art */
+.bento-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.55) 100%);
+  pointer-events: none;
+}
+
+/* Ambient radial mesh glow behind featured cards (subtle) */
+.bento-glow {
+  position: absolute;
+  inset: -20%;
+  z-index: 0;
+  opacity: 0.35;
+  filter: blur(48px);
+  pointer-events: none;
+}
+.bento-glow-indigo {
+  background: radial-gradient(600px 400px at 20% 20%, var(--bento-glow-indigo), transparent 60%);
+}
+.bento-glow-violet {
+  background: radial-gradient(500px 350px at 80% 30%, var(--bento-glow-violet), transparent 60%);
+}
+.bento-glow-terracotta {
+  background: radial-gradient(450px 300px at 50% 80%, var(--bento-glow-terracotta), transparent 60%);
+}
+
+/* Editorial callout tile � high-contrast warm canary */
+.bento-editorial {
+  background: var(--bento-editorial-bg);
+  color: var(--bento-editorial-ink);
+  border-radius: var(--bento-card-radius);
+  overflow: hidden;
+}
+
+/* Bento grid architecture */
+.bento-grid {
+  display: grid;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+  gap: 1rem;
+}
+@media (min-width: 768px) {
+  .bento-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1440px) {
+  .bento-grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+}
+
+/* Typography pairings for bento */
+.font-bento-display {
+  font-family: var(--font-display);
+}
+.font-bento-ui {
+  font-family: var(--font-ui);
+}
+
+/* Pill-shaped search input */
+.bento-search {
+  width: 100%;
+  padding: 0.875rem 1.25rem;
+  font-family: var(--font-ui);
+  font-size: var(--text-body-size);
+  border: var(--bento-recessed-border);
+  border-radius: 9999px;
+  background: var(--bento-recessed);
+  color: var(--bento-text-primary);
+  transition: border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
+}
+.bento-search::placeholder {
+  color: var(--bento-text-secondary);
+  opacity: 0.8;
+}
+.bento-search:focus {
+  outline: none;
+  border-color: rgba(255, 255, 255, 0.18);
+}
+
+/* Small line-clamp helpers preserved across sizes */
+.bento-title {
+  font-family: var(--font-display);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.bento-author {
+  font-family: var(--font-ui);
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}

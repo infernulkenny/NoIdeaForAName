@@ -2,6 +2,7 @@ import React from 'react';
 import { Book, IssuedBook, UserAccount } from '../types';
 import { BookOpen, Download, CheckCircle2, AlertTriangle, Lock, ShieldCheck, FileText, Heart, CreditCard, Star as StarIcon, Coins } from 'lucide-react';
 import { AvatarGlyph } from './ui/AvatarGlyph';
+import { BentoCard, BentoCover } from './BentoCard';
 
 // Rarity -> Lucide glyph + token color (visual-only, rarity key unchanged)
 const RARITY_GLYPH: Record<string, React.ElementType> = {
@@ -12,7 +13,7 @@ const RARITY_GLYPH: Record<string, React.ElementType> = {
   Exotic: StarIcon,
 };
 const RARITY_TOKEN: Record<string, { bg: string; border: string; text: string }> = {
-  Common: { bg: 'var(--bg-recessed)', border: 'var(--border-hairline)', text: 'var(--text-secondary)' },
+  Common: { bg: 'var(--bento-recessed)', border: 'var(--bento-recessed-border)', text: 'var(--bento-text-secondary)' },
   Rare: { bg: 'var(--accent-primary-soft)', border: 'var(--border-hairline)', text: 'var(--accent-primary)' },
   Epic: { bg: 'var(--accent-secondary-soft)', border: 'var(--border-hairline)', text: 'var(--accent-secondary-strong)' },
   Mythic: { bg: 'var(--accent-secondary-soft)', border: 'var(--border-hairline)', text: 'var(--accent-secondary-strong)' },
@@ -89,21 +90,12 @@ export const BookCard: React.FC<BookCardProps> = ({
   };
 
   return (
-    <article className="flex flex-col h-full min-w-0 group">
-      {/* Cover well — 2:3, thin cream mat, spine crease, cover radius 3px */}
-      <div className="relative aspect-[2/3] w-full overflow-hidden rounded-[var(--radius-xs)] border border-[var(--border-hairline)] bg-[var(--bg-surface)] shadow-[var(--shadow-raised)]">
-        <img
-          src={book.image}
-          alt={book.title}
-          className="w-full h-full object-cover block"
-          loading="lazy"
-          onError={(e) => {
-            (e.target as HTMLImageElement).src =
-              'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="300" height="450"><rect width="100%" height="100%" fill="%23E7DECB"/><text x="50%" y="50%" font-family="serif" font-size="16" fill="%235E5245" text-anchor="middle">Tome</text></svg>';
-          }}
-        />
+    <article className="flex flex-col h-full min-w-0 group" onClick={() => onReadPdf(book)}>
+      {/* Cover well — 2:3, bento card surface, subtle bottom scrim */}
+      <div className="relative aspect-[2/3] w-full overflow-hidden rounded-[var(--bento-card-radius)] border border-[var(--bento-card-border)] bg-[var(--bento-card)] shadow-[var(--shadow-raised)] group">
+        <BentoCover src={book.image} alt={book.title} withScrim />
         {/* 8px spine crease */}
-        <div className="absolute inset-0 w-[8px] left-0 bg-[var(--leather)]/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" aria-hidden="true" />
+        <div className="absolute inset-0 w-[8px] left-0 bg-[var(--leather)]/20 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" aria-hidden="true" />
         <div className="absolute top-[var(--space-3xs)] left-[var(--space-3xs)] z-10 flex flex-col gap-[var(--space-3xs)]">
           <span
             className="px-[var(--space-3xs)] py-[0.125rem] rounded-[var(--radius-sm)] border text-[var(--text-meta-size)] font-medium whitespace-nowrap shadow-[var(--shadow-pressed)]"
@@ -163,12 +155,12 @@ export const BookCard: React.FC<BookCardProps> = ({
         </button>
       </div>
 
-      {/* Content — no box around the text, serif title + author */}
+      {/* Content — bento card text block */}
       <div className="p-[var(--space-2xs)] space-y-[var(--space-3xs)] min-w-0">
-        <h3 className="font-display text-[var(--text-title-sm-size)] text-[var(--text-primary)] leading-tight line-clamp-2">
+        <h3 className="font-bento-display text-[var(--text-title-sm-size)] text-[var(--bento-text-primary)] leading-tight line-clamp-2">
           {book.title}
         </h3>
-        <p className="font-ui text-[var(--text-meta-size)] text-[var(--text-secondary)] italic leading-none line-clamp-1">
+        <p className="font-ui text-[var(--text-meta-size)] text-[var(--bento-text-secondary)] italic leading-none line-clamp-1">
           by {book.author}
         </p>
 
@@ -178,12 +170,12 @@ export const BookCard: React.FC<BookCardProps> = ({
               ₹{calculatedPrice}
             </span>
             {effectiveDiscountRate < 1.0 && (
-              <span className="font-mono text-[var(--text-meta-size)] text-[var(--text-secondary)] line-through">
+              <span className="font-mono text-[var(--text-meta-size)] text-[var(--bento-text-secondary)] line-through">
                 ₹{book.price}
               </span>
             )}
           </div>
-          <span className="font-mono text-[var(--text-meta-size)] text-[var(--text-muted)] whitespace-nowrap">
+          <span className="font-mono text-[var(--text-meta-size)] text-[var(--bento-text-secondary)] whitespace-nowrap">
             {book.pageCount} pp.
           </span>
         </div>

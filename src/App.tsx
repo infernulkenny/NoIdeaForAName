@@ -658,10 +658,10 @@ export default function App() {
   return (
     <ToastHost>
       <div
-        className="min-h-screen font-ui antialiased flex flex-col justify-between"
+        className="min-h-screen font-ui antialiased flex flex-col justify-between bento-canvas"
         style={{
-          background: isVillainMode ? 'var(--status-error-soft)' : 'var(--bg-canvas)',
-          color: isVillainMode ? 'var(--status-error)' : 'var(--text-primary)',
+          background: isVillainMode ? 'var(--status-error-soft)' : 'var(--bento-canvas)',
+          color: isVillainMode ? 'var(--status-error)' : 'var(--bento-text-primary)',
         }}
       >
         {/* Skip link for keyboard users */}
