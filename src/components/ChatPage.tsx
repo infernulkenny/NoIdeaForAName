@@ -6,20 +6,12 @@ import {
 } from 'lucide-react';
 import { UserAccount, ChatMessage } from '../types';
 import { useTheme } from '../themes/ThemeContext';
+import { AvatarGlyph } from './ui/AvatarGlyph';
+import { Numeric } from './ui/Numeric';
 
 interface ChatPageProps {
   user: UserAccount | null;
   onBackToLibrary: () => void;
-}
-
-// ─── Avatar emoji map (matches the rest of the app) ──────────────────────────
-const AVATAR_MAP: Record<string, string> = {
-  gargoyle: '🗿', phantom: '👻', dragon: '🐉', raven: '🐦‍⬛',
-  alchemist: '⚗️', vampire: '🧛', wizard: '🧙', cyberpunk: '🤖',
-};
-function getAvatarEmoji(avatar?: string) {
-  if (!avatar) return '📚';
-  return AVATAR_MAP[avatar] || '📚';
 }
 
 function generateRoomId() {
@@ -53,10 +45,10 @@ export const ChatPage: React.FC<ChatPageProps> = ({
 
   // ── Friends / directory (local directory — in a production app this comes from an API) ──
   const [friends, setFriends] = useState<Array<{ id: string; name: string; avatar: string; status: 'online' | 'offline' }>>([
-    { id: 'f1', name: 'PixelWitch', avatar: '🧙‍♀️', status: 'online' },
-    { id: 'f2', name: 'DragonSlayer99', avatar: '🐉', status: 'online' },
-    { id: 'f3', name: 'NeonPhantom', avatar: '👻', status: 'offline' },
-    { id: 'f4', name: 'VoidScribe', avatar: '📜', status: 'online' },
+    { id: 'f1', name: 'PixelWitch', avatar: 'wizard', status: 'online' },
+    { id: 'f2', name: 'DragonSlayer99', avatar: 'dragon', status: 'online' },
+    { id: 'f3', name: 'NeonPhantom', avatar: 'phantom', status: 'offline' },
+    { id: 'f4', name: 'VoidScribe', avatar: 'raven', status: 'online' },
   ]);
 
   // ── Scroll messages to bottom ────────────────────────────────────────────
@@ -77,7 +69,7 @@ export const ChatPage: React.FC<ChatPageProps> = ({
   useEffect(() => {
     const socket = io(window.location.origin, {
       transports: ['websocket', 'polling'],
-      auth: { username: user?.username ?? 'guest', avatar: getAvatarEmoji(user?.avatar) },
+      auth: { username: user?.username ?? 'guest', avatar: user?.avatar ?? 'raven' },
     });
     socketRef.current = socket;
 
@@ -124,7 +116,7 @@ export const ChatPage: React.FC<ChatPageProps> = ({
     socketRef.current?.emit('join_room', {
       roomId: cleanId,
       username: user.username,
-      avatar: getAvatarEmoji(user.avatar),
+      avatar: user.avatar,
     });
     setIsJoined(true);
     setView('chat');
@@ -171,27 +163,19 @@ export const ChatPage: React.FC<ChatPageProps> = ({
     window.location.hash = '';
   };
 
-  // ── Shared style helpers ─────────────────────────────────────────────────
-  const borderClr = `${theme.colors.primary}40`;
-  const surface = 'rgba(16, 14, 22, 0.6)';
-  const inputStyle: React.CSSProperties = {
-    borderColor: `${theme.colors.primary}60`,
-    color: theme.colors.textPrimary,
-    background: 'rgba(0,0,0,0.45)',
-  };
-
   if (!user) {
     return (
       <div className="flex flex-col items-center justify-center min-h-screen text-center px-6">
-        <div className="p-8 rounded-3xl border border-[#2a1a1a] bg-black/60 backdrop-blur-sm shadow-2xl max-w-md w-full">
-          <ShieldCheck className="mb-4 w-12 h-12 text-[#7a7a7a]" />
-          <h2 className="font-cinzel text-xl text-[#e5e5e5] mb-2">Enter the Vault First</h2>
-          <p className="font-mono text-xs text-[#7a7a7a] mb-6">
+        <div className="surface shadow-[var(--shadow-floating)] rounded-[var(--radius-lg)] p-10 border border-[var(--border-hairline)] max-w-md w-full">
+          <ShieldCheck className="mb-4 w-12 h-12 text-[var(--accent-primary)] mx-auto" aria-hidden="true" />
+          <h2 className="font-display text-title text-[var(--text-primary)] mb-2 leading-none">Enter the Vault First</h2>
+          <p className="font-ui text-body text-[var(--text-secondary)] max-w-[var(--measure)] mx-auto mb-6">
             The Scholar Lounge is reserved for registered members. Log in to chat with friends in real-time.
           </p>
           <button
+            type="button"
             onClick={onBackToLibrary}
-            className="w-full py-3 rounded-xl font-mono font-bold text-xs uppercase tracking-wider bg-[#8b0000] hover:bg-[#a00000] text-white transition shadow-lg"
+            className="btn-primary whitespace-nowrap"
           >
             Return to Library
           </button>
@@ -200,39 +184,34 @@ export const ChatPage: React.FC<ChatPageProps> = ({
     );
   }
 
-  const meAvatar = getAvatarEmoji(user.avatar);
+  const meAvatarKind = user.avatar;
   const myUsername = user.username;
 
-  const panelGradient = `linear-gradient(180deg, ${theme.colors.bgHeader}, ${theme.colors.bgBase})`;
-
   return (
-    <div
-      className="flex flex-col min-h-screen"
-      style={{
-        background: panelGradient,
-        color: theme.colors.textPrimary,
-      }}
-    >
+    <div className="flex flex-col min-h-screen" style={{ background: 'var(--bg-canvas)', color: 'var(--text-primary)' }}>
       {/* ─── Top Nav ─── */}
-      <header className="border-b border-[#2a1a1a] bg-black/40 backdrop-blur-md px-4 sm:px-6 py-4 flex items-center justify-between z-20">
+      <header className="border-b border-[var(--border-hairline)] bg-[var(--bg-header)] px-4 sm:px-6 py-4 flex items-center justify-between z-20 sticky top-0">
         <button
+          type="button"
           onClick={onBackToLibrary}
-          className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-[#2a1a1a] hover:bg-white/5 transition text-sm font-mono"
+          className="flex items-center gap-2 px-3 py-1.5 rounded-[var(--radius-sm)] border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-primary)] font-medium text-sm transition shadow-[var(--shadow-raised)] hover:bg-[var(--bg-elevated)]"
         >
-          <ChevronLeft className="w-4 h-4" />
-          <span>Back to Library</span>
+          <ChevronLeft className="w-4 h-4" aria-hidden="true" />
+          <span className="whitespace-nowrap">Back to Library</span>
         </button>
         <div className="flex items-center gap-2">
-          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#2a1a1a] bg-black/40 text-xs font-mono">
-            <span className={`w-2 h-2 rounded-full ${isConnected ? 'bg-emerald-400 animate-pulse' : 'bg-gray-600'}`} />
-            <span>{isConnected ? 'Live' : 'Reconnecting…'}</span>
+          <div className="flex items-center gap-2 px-3 py-1.5 rounded-[var(--radius-sm)] border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] font-medium text-sm shadow-[var(--shadow-raised)]">
+            <span className={`w-2 h-2 rounded-full ${isConnected ? 'bg-[var(--status-success)]' : 'bg-[var(--text-muted)]'} ${isConnected ? 'animate-pulse' : ''}`} />
+            <span className="whitespace-nowrap">{isConnected ? 'Live' : 'Reconnecting…'}</span>
           </div>
           <button
+            type="button"
             onClick={() => setView('lobby')}
-            className="p-2 rounded-lg hover:bg-white/5 text-[#7a7a7a] hover:text-white transition"
+            className="p-2 text-[var(--text-secondary)] hover:text-[var(--text-primary)] rounded-[var(--radius-sm)] hover:bg-[var(--bg-recessed)] transition"
             title="Change room"
+            aria-label="Change room"
           >
-            <Users className="w-4 h-4" />
+            <Users className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
       </header>
@@ -240,41 +219,42 @@ export const ChatPage: React.FC<ChatPageProps> = ({
       {/* ─── Body ─── */}
       <div className="flex-1 flex overflow-hidden">
         {/* ── Sidebar: Friends & Rooms ── */}
-        <aside className="hidden md:flex flex-col w-80 border-r border-[#2a1a1a] bg-black/30">
-          <div className="p-5 border-b border-[#2a1a1a]">
+        <aside className="hidden md:flex flex-col w-80 border-r border-[var(--border-hairline)] bg-[var(--bg-surface)] shadow-[var(--shadow-raised)]">
+          <div className="p-5 border-b border-[var(--border-hairline)]">
             <div className="flex items-center gap-2 mb-3">
-              <BookOpen className="w-5 h-5 text-[#7b1f2e]" />
-              <h3 className="font-cinzel text-sm font-semibold uppercase tracking-wider">Scholar Lounge</h3>
+              <BookOpen className="w-5 h-5 text-[var(--accent-primary)]" aria-hidden="true" />
+              <h3 className="font-display text-title-sm text-[var(--text-primary)] font-semibold uppercase tracking-wider leading-none">Scholar Lounge</h3>
             </div>
-            <p className="font-mono text-[10px] text-[#7a7a7a]">
+            <p className="font-mono text-[var(--text-meta-size)] text-[var(--text-muted)]">
               Real-time conversations with fellow readers
             </p>
           </div>
 
           {/* Create / Join Room */}
-          <div className="p-5 space-y-4 border-b border-[#2a1a1a]">
-            <p className="font-mono text-xs text-[#7a7a7a] uppercase tracking-wider">Start a Room</p>
+          <div className="p-5 space-y-4 border-b border-[var(--border-hairline)]">
+            <p className="font-mono text-[var(--text-meta-size)] text-[var(--text-muted)] uppercase tracking-wider whitespace-nowrap">Start a Room</p>
             <button
+              type="button"
               onClick={handleCreateRoom}
-              className="w-full py-3 rounded-xl border border-[#2a1a1a] bg-white/5 hover:bg-white/10 flex items-center justify-center gap-2 text-xs font-mono font-bold transition-all group"
+              className="w-full btn-secondary whitespace-nowrap"
             >
-              <Plus className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
-              <span>Create New Room</span>
+              <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+              <span className="hidden sm:inline whitespace-nowrap">Create New Room</span>
             </button>
-            <div className="flex gap-1">
+            <div className="flex gap-2 mt-2">
               <input
                 value={roomInput}
                 onChange={(e) => setRoomInput(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && handleJoinRoom()}
                 placeholder="room code…"
-                className="flex-1 px-3 py-2 rounded-lg border border-[#2a1a1a] text-xs font-mono focus:outline-none focus:border-[#8b0000]"
-                style={inputStyle}
+                className="input flex-1 disabled:opacity-60"
                 disabled={isJoined}
               />
               <button
+                type="button"
                 onClick={handleJoinRoom}
                 disabled={!roomInput.trim() || isJoined}
-                className="px-3 py-2 rounded-lg border border-[#2a1a1a] text-xs font-mono font-bold disabled:opacity-40 disabled:cursor-not-allowed transition bg-[#8b0000]/10 hover:bg-[#8b0000]/20"
+                className="btn-secondary whitespace-nowrap disabled:opacity-60 disabled:cursor-not-allowed"
               >
                 Join
               </button>
@@ -283,32 +263,32 @@ export const ChatPage: React.FC<ChatPageProps> = ({
 
           {/* Friends Directory */}
           <div className="p-5 flex-1 overflow-y-auto">
-            <p className="font-mono text-xs text-[#7a7a7a] uppercase tracking-wider mb-3">Friends</p>
+            <p className="font-mono text-[var(--text-meta-size)] text-[var(--text-muted)] uppercase tracking-wider mb-3 whitespace-nowrap">Friends</p>
             <div className="space-y-2">
               {friends.map((f) => (
                 <button
                   key={f.id}
+                  type="button"
                   onClick={() => {
-                    // Open a direct room named after the friend (shareable)
                     const directId = `dm-${f.name.toLowerCase().replace(/[^a-z0-9]/g, '-')}`;
                     setRoomInput(directId);
                     joinRoom(directId);
                   }}
-                  className="flex items-center justify-between p-2.5 rounded-lg border border-[#2a1a1a] bg-white/5 hover:bg-white/10 transition group"
+                  className="flex items-center justify-between p-2.5 rounded-[var(--radius-sm)] border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-primary)] font-medium text-sm transition-all hover:bg-[var(--bg-elevated)] hover:border-[var(--border-hairline)]"
                 >
-                  <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-2.5">
                     <div className="relative">
-                      <span className="text-lg">{f.avatar}</span>
-                      <span className={`absolute -bottom-1 -right-1 w-2.5 h-2.5 rounded-full border-2 border-black ${f.status === 'online' ? 'bg-emerald-400' : 'bg-gray-600'}`} />
+                      <AvatarGlyph kind={f.avatar} size={20} decorative className="text-[var(--text-secondary)]" />
+                      <span className={`absolute -bottom-1 -right-1 w-2.5 h-2.5 rounded-full border-2 border-[var(--bg-surface)] ${f.status === 'online' ? 'bg-[var(--status-success)]' : 'bg-[var(--text-muted)]'}`} />
                     </div>
                     <div>
-                      <p className="text-xs font-mono font-bold">{f.name}</p>
-                      <p className="text-[10px] text-[#7a7a7a]">
+                      <p className="font-mono text-sm text-[var(--text-primary)] font-bold">{f.name}</p>
+                      <p className="font-mono text-[var(--text-meta-size)] text-[var(--text-secondary)]">
                         {f.status === 'online' ? 'Available to chat' : 'Offline'}
                       </p>
                     </div>
                   </div>
-                  <ShieldCheck className="w-3 h-3 text-[#7a7a7a] group-hover:text-emerald-400 transition" />
+                  <ShieldCheck className="w-3 h-3 text-[var(--text-muted)] group-hover:text-[var(--accent-primary)] transition" aria-hidden="true" />
                 </button>
               ))}
             </div>
@@ -316,26 +296,28 @@ export const ChatPage: React.FC<ChatPageProps> = ({
         </aside>
 
         {/* ── Main: Chat Room ── */}
-        <main className="flex-1 flex flex-col min-w-0 bg-[#0a090e]">
+        <main className="flex-1 flex flex-col min-w-0 bg-[var(--bg-canvas)]">
           {view === 'lobby' ? (
             <div className="flex flex-col items-center justify-center flex-1 p-8 text-center">
-              <div className="inline-flex items-center justify-center w-20 h-20 rounded-full border border-[#2a1a1a] bg-white/5 mb-6">
-                <MessageSquare className="w-10 h-10 text-[#7a7a7a]" />
+              <div className="inline-flex items-center justify-center w-20 h-20 rounded-[var(--radius-lg)] border border-[var(--border-hairline)] bg-[var(--bg-surface)] mb-6 shadow-[var(--shadow-raised)]">
+                <MessageSquare className="w-10 h-10 text-[var(--text-secondary)]" aria-hidden="true" />
               </div>
-              <h2 className="font-cinzel text-2xl font-light mb-2">Step into the Lounge</h2>
-              <p className="font-mono text-xs text-[#7a7a7a] mb-8 max-w-xs leading-relaxed">
+              <h2 className="font-display text-headline text-[var(--text-primary)] mb-2 leading-none">Step into the Lounge</h2>
+              <p className="font-ui text-lead text-[var(--text-secondary)] mb-8 max-w-[var(--measure)] mx-auto leading-relaxed">
                 Create a room or join one with a code. Copy the link and send it to a friend — messages appear instantly for everyone in the room.
               </p>
               <div className="flex flex-col sm:flex-row gap-3 w-full max-w-md">
                 <button
+                  type="button"
                   onClick={handleCreateRoom}
-                  className="flex-1 py-4 rounded-xl font-mono font-bold text-xs uppercase tracking-wider bg-[#8b0000] hover:bg-[#a00000] text-white shadow-lg hover:shadow-[#7b1f2e]/40 transition"
+                  className="flex-1 btn-primary whitespace-nowrap"
                 >
-                  ✨ Create a Room
+                  <span className="hidden sm:inline">Create a Room</span>
                 </button>
                 <button
+                  type="button"
                   onClick={onBackToLibrary}
-                  className="flex-1 py-4 rounded-xl font-mono font-bold text-xs uppercase tracking-wider border border-[#2a1a1a] bg-white/5 hover:bg-white/10 text-[#e5e5e5] transition"
+                  className="flex-1 btn-secondary whitespace-nowrap"
                 >
                   Browse Library
                 </button>
@@ -344,39 +326,40 @@ export const ChatPage: React.FC<ChatPageProps> = ({
           ) : (
             <div className="flex flex-col h-full">
               {/* Room Header */}
-              <div className="border-b border-[#2a1a1a] px-6 py-3 flex items-center justify-between bg-black/40 backdrop-blur">
+              <div className="border-b border-[var(--border-hairline)] px-6 py-3 flex items-center justify-between bg-[var(--bg-surface)] sticky top-0 z-10">
                 <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-full flex items-center justify-center border border-[#2a1a1a] bg-white/10 text-xs font-mono font-bold shadow-inner">
+                  <div className="w-9 h-9 rounded-[var(--radius-md)] flex items-center justify-center border border-[var(--border-hairline)] bg-[var(--bg-recessed)] text-xs font-mono font-bold shadow-[var(--shadow-pressed)]">
                     {roomId.charAt(0).toUpperCase()}
                   </div>
                   <div>
-                    <p className="font-cinzel text-sm font-semibold">#{roomId}</p>
-                    <p className="font-mono text-[10px] text-[#7a7a7a]">
-                      {onlineUsers.length} {onlineUsers.length === 1 ? 'scholar' : 'scholars'} online
+                    <p className="font-display text-title-sm text-[var(--text-primary)] leading-none">#{roomId}</p>
+                    <p className="font-mono text-[var(--text-meta-size)] text-[var(--text-secondary)]">
+                      <Numeric value={onlineUsers.length} /> {onlineUsers.length === 1 ? 'scholar' : 'scholars'} online
                     </p>
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span
-                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-mono border ${
-                      isConnected
-                        ? 'bg-emerald-950/30 border-emerald-700/50 text-emerald-300'
-                        : 'bg-red-950/30 border-red-700/50 text-red-300'
-                    }`}
-                  >
-                    <span className={`w-1.5 h-1.5 rounded-full ${isConnected ? 'bg-emerald-400 animate-pulse' : 'bg-red-500'}`} />
+                  <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-[var(--radius-pill)] border text-[var(--text-meta-size)] font-medium whitespace-nowrap`} style={{
+                    backgroundColor: isConnected ? 'var(--status-success-soft)' : 'var(--status-error-soft)',
+                    borderColor: isConnected ? 'var(--status-success)' : 'var(--status-error)',
+                    color: isConnected ? 'var(--status-success)' : 'var(--status-error)',
+                  }}>
+                    <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: isConnected ? 'var(--status-success)' : 'var(--status-error)' }} />
                     {isConnected ? 'Connected' : 'Disconnected'}
                   </span>
                   <button
+                    type="button"
                     onClick={handleCopyLink}
-                    className="p-2 rounded hover:bg-white/5 text-[#7a7a7a] hover:text-white transition"
+                    className="p-1.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)] rounded-[var(--radius-sm)] hover:bg-[var(--bg-recessed)] transition"
                     title={copied ? 'Link copied!' : 'Copy room link'}
+                    aria-label={copied ? 'Link copied!' : 'Copy room link'}
                   >
-                    {copied ? <Check className="w-3.5 h-3.5" /> : <Link className="w-3.5 h-3.5" />}
+                    {copied ? <Check className="w-4 h-4" aria-hidden="true" /> : <Link className="w-4 h-4" aria-hidden="true" />}
                   </button>
                   <button
+                    type="button"
                     onClick={handleLeaveRoom}
-                    className="px-3 py-1.5 rounded-lg border border-red-700/50 text-red-400 text-xs font-mono hover:bg-red-950/20 transition"
+                    className="px-3 py-1.5 rounded-[var(--radius-sm)] border border-[var(--status-error)] bg-[var(--status-error-soft)] text-[var(--status-error)] font-medium text-sm whitespace-nowrap transition hover:bg-[var(--status-error)] hover:text-[var(--text-on-status)]"
                   >
                     Leave Room
                   </button>
@@ -385,52 +368,51 @@ export const ChatPage: React.FC<ChatPageProps> = ({
 
               {/* Typing indicator (local only) */}
               {typingUsers.length > 0 && (
-                <div className="px-6 py-2 font-mono text-[11px] text-[#7a7a7a]">
+                <div className="px-6 py-2 font-mono text-[var(--text-meta-size)] text-[var(--text-secondary)]">
                   {typingUsers.join(', ')} {typingUsers.length === 1 ? 'is typing…' : 'are typing…'}
                 </div>
               )}
 
               {/* Messages */}
-              <div className="flex-1 overflow-y-auto p-4 sm:px-6 pb-20 scroll-smooth">
+              <div className="flex-1 overflow-y-auto p-4 sm:px-6 pb-24">
                 {messages.length === 0 && (
                   <div className="h-full flex flex-col items-center justify-center text-center">
-                    <Clock className="w-12 h-12 text-[#2a1a1a] mb-3" />
-                    <p className="font-mono text-xs text-[#5a545c]">No messages yet. Say the first word. 👋</p>
+                    <Clock className="w-12 h-12 text-[var(--text-muted)] mb-3" aria-hidden="true" />
+                    <p className="font-mono text-[var(--text-meta-size)] text-[var(--text-secondary)]">No messages yet. Say the first word.</p>
                   </div>
                 )}
                 {messages.map((m) => (
-                  <div
-                    key={m.id}
-                    className={`w-full flex ${m.isCurrentUser ? 'justify-end' : 'justify-start'} animate-[fadeIn_0.3s_ease-out]`}
-                  >
+                  <div key={m.id} className={`w-full flex ${m.isCurrentUser ? 'justify-end' : 'justify-start'}`}>
                     {m.isCurrentUser ? null : (
-                      <div className="w-7 h-7 rounded-full flex items-center justify-center shrink-0 border border-[#2a1a1a] bg-white/10 text-xs font-bold shadow-inner mb-0.5">
-                        {m.avatar}
+                      <div className="w-8 h-8 rounded-[var(--radius-md)] flex items-center justify-center shrink-0 border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-meta-size)] font-bold shadow-[var(--shadow-raised)] mb-0.5">
+                        <AvatarGlyph kind={m.avatar} size={16} decorative />
                       </div>
                     )}
                     <div
-                      className={`max-w-[80%] px-3 py-2.5 rounded-2xl rounded-${m.isCurrentUser ? 'tl-none' : 'tr-none'} text-sm leading-relaxed whitespace-pre-wrap break-words font-mono text-[13px] shadow-lg border`}
+                      className={`max-w-[80%] px-3 py-2.5 rounded-[var(--radius-md)] rounded-${m.isCurrentUser ? 'tl-none' : 'tr-none'} text-sm leading-relaxed whitespace-pre-wrap break-words font-mono shadow-[var(--shadow-raised)] border`}
                       style={{
                         background: m.isCurrentUser
-                          ? `${theme.colors.primary}25`
-                          : 'rgba(255,255,255,0.04)',
+                          ? 'var(--accent-primary-soft)'
+                          : 'var(--bg-recessed)',
                         borderColor: m.isCurrentUser
-                          ? `${theme.colors.primary}60`
-                          : 'rgba(255,255,255,0.08)',
-                        color: theme.colors.textPrimary,
+                          ? 'var(--accent-primary)'
+                          : 'var(--border-hairline)',
+                        color: m.isCurrentUser
+                          ? 'var(--text-on-accent)'
+                          : 'var(--text-primary)',
                       }}
                     >
                       <div className="flex items-baseline gap-1.5 mb-1">
                         {!m.isCurrentUser && (
-                          <span className="text-[10px] font-bold text-amber-300">{m.sender}</span>
+                          <span className="text-[var(--text-meta-size)] font-bold text-[var(--accent-secondary-strong)]">{m.sender}</span>
                         )}
-                        <span className="text-[10px] text-[#7a7a7a] font-mono">{m.timestamp}</span>
+                        <span className="text-[var(--text-meta-size)] text-[var(--text-muted)] font-mono">{m.timestamp}</span>
                       </div>
                       <p className="m-0">{m.text}</p>
                     </div>
                     {m.isCurrentUser ? (
-                      <div className="w-7 h-7 rounded-full flex items-center justify-center shrink-0 border border-[#2a1a1a] bg-[#8b0000] text-white text-xs font-bold shadow-inner mb-0.5">
-                        {meAvatar}
+                      <div className="w-8 h-8 rounded-[var(--radius-md)] flex items-center justify-center shrink-0 border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-meta-size)] font-bold shadow-[var(--shadow-raised)] mb-0.5">
+                        <AvatarGlyph kind={meAvatarKind} size={16} decorative />
                       </div>
                     ) : null}
                   </div>
@@ -439,7 +421,7 @@ export const ChatPage: React.FC<ChatPageProps> = ({
               </div>
 
               {/* Chat Input */}
-              <div className="border-t border-[#2a1a1a] px-4 sm:px-6 py-3 bg-black/50 backdrop-blur">
+              <div className="border-t border-[var(--border-hairline)] px-4 sm:px-6 py-3 bg-[var(--bg-surface)]">
                 <form onSubmit={handleSendMessage} className="flex gap-2 max-w-4xl mx-auto">
                   <input
                     ref={inputRef}
@@ -448,20 +430,19 @@ export const ChatPage: React.FC<ChatPageProps> = ({
                     onChange={(e) => setInputText(e.target.value)}
                     placeholder="Type a message…"
                     disabled={!isJoined || !isConnected}
-                    className="flex-1 px-4 py-3 rounded-xl border border-[#2a1a1a] text-sm font-mono focus:outline-none focus:border-[#8b0000] focus:ring-1 focus:ring-[#8b0000] disabled:opacity-50 disabled:cursor-not-allowed"
-                    style={inputStyle}
+                    className="input whitespace-nowrap disabled:opacity-60"
                   />
                   <button
                     type="submit"
                     disabled={!inputText.trim() || !isJoined || !isConnected}
-                    className="px-5 py-3 rounded-xl border border-[#2a1a1a] text-sm font-mono font-bold disabled:opacity-40 disabled:cursor-not-allowed transition-all bg-[#8b0000] hover:bg-[#a00000] text-white shadow-lg hover:shadow-[#7b1f2e]/30"
+                    className="btn-primary whitespace-nowrap disabled:opacity-60 disabled:cursor-not-allowed"
                   >
-                    <Send className="w-4 h-4" />
+                    <Send className="w-4 h-4" aria-hidden="true" />
                   </button>
                 </form>
                 {connectionError && (
-                  <div className="mx-auto max-w-4xl mt-2 p-2.5 rounded-lg border border-red-700/50 bg-red-950/20 text-[11px] font-mono text-red-300">
-                    <WifiOff className="w-3 h-3 mr-1.5" /> {connectionError}
+                  <div className="mx-auto max-w-4xl mt-2 p-3 rounded-[var(--radius-sm)] border border-[var(--status-error)] bg-[var(--status-error-soft)] text-[var(--status-error)] font-mono text-[var(--text-meta-size)]">
+                    <WifiOff className="w-3 h-3 mr-1.5" aria-hidden="true" /> {connectionError}
                   </div>
                 )}
               </div>
@@ -470,35 +451,32 @@ export const ChatPage: React.FC<ChatPageProps> = ({
         </main>
 
         {/* ── Right Sidebar: Online Users ── */}
-        <aside className="hidden md:flex flex-col w-72 border-l border-[#2a1a1a] bg-black/30">
-          <div className="p-4 border-b border-[#2a1a1a]">
+        <aside className="hidden md:flex flex-col w-72 border-l border-[var(--border-hairline)] bg-[var(--bg-surface)] shadow-[var(--shadow-raised)]">
+          <div className="p-4 border-b border-[var(--border-hairline)]">
             <div className="flex items-center gap-2 mb-2">
-              <Users className="w-4 h-4 text-[#7a7a7a]" />
-              <h3 className="font-mono text-xs font-bold uppercase tracking-wider">Present</h3>
+              <Users className="w-4 h-4 text-[var(--text-secondary)]" aria-hidden="true" />
+              <h3 className="font-mono text-[var(--text-meta-size)] font-bold uppercase tracking-wider">Present</h3>
             </div>
-            <p className="font-mono text-[10px] text-[#7a7a7a]">
-              {onlineUsers.length} in this room
+            <p className="font-mono text-[var(--text-meta-size)] text-[var(--text-muted)]">
+              <Numeric value={onlineUsers.length} /> in this room
             </p>
           </div>
           <div className="p-3 flex-1 overflow-y-auto space-y-2">
             {onlineUsers.length === 0 ? (
-              <p className="font-mono text-[11px] text-[#5a545c] text-center py-4">No one else yet.</p>
+              <p className="font-mono text-[var(--text-meta-size)] text-[var(--text-muted)] text-center py-4">No one else yet.</p>
             ) : (
               onlineUsers.map((u) => (
-                <div
-                  key={u.socketId}
-                  className="flex items-center gap-2.5 p-2 rounded-lg border border-transparent hover:border-white/5 hover:bg-white/5 transition group"
-                >
-                  <div className="w-6 h-6 rounded-full flex items-center justify-center shrink-0 border border-[#2a1a1a] bg-white/10 text-[10px] font-bold shadow-inner group-hover:border-[#8b0000] transition">
-                    {u.avatar}
+                <div key={u.socketId} className="flex items-center gap-2.5 p-2 rounded-[var(--radius-sm)] border border-transparent hover:border-[var(--border-hairline)] hover:bg-[var(--bg-recessed)] transition group">
+                  <div className="w-7 h-7 rounded-[var(--radius-sm)] flex items-center justify-center shrink-0 border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-meta-size)] font-bold shadow-[var(--shadow-raised)]">
+                    <AvatarGlyph kind={u.avatar} size={14} decorative />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-xs font-mono truncate">{u.username}</p>
-                    <p className="text-[9px] text-[#7a7a7a]">
-                      {u.username === myUsername ? 'You' : u.socketId === onlineUsers[0]?.socketId ? 'Online' : 'Online'}
+                    <p className="font-mono text-sm text-[var(--text-primary)] truncate">{u.username}</p>
+                    <p className="font-mono text-[var(--text-meta-size)] text-[var(--text-muted)]">
+                      {u.username === myUsername ? 'You' : 'Online'}
                     </p>
                   </div>
-                  <span className={`w-1.5 h-1.5 rounded-full ${isConnected ? 'bg-emerald-400' : 'bg-gray-600'}`} />
+                  <span className={`w-2 h-2 rounded-full shrink-0`} style={{ backgroundColor: isConnected ? 'var(--status-success)' : 'var(--text-muted)' }} />
                 </div>
               ))
             )}

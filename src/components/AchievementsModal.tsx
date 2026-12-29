@@ -1,6 +1,10 @@
 import React from 'react';
-import { UserAccount, IssuedBook, BookNote, Badge } from '../types';
-import { Award, Flame, BookOpen, Lock, CheckCircle2, Shield, Sparkles, X, Zap, Skull, Clock } from 'lucide-react';
+import { UserAccount, IssuedBook, BookNote } from '../types';
+import {
+  Award, Flame, BookOpen, Lock, CheckCircle2, Shield, Sparkles, X, Zap, Skull, Clock,
+  Trophy, Crown, Moon, Star, PenTool,
+} from 'lucide-react';
+import { Numeric } from './ui/Numeric';
 
 interface AchievementsModalProps {
   isOpen: boolean;
@@ -9,6 +13,23 @@ interface AchievementsModalProps {
   issuedBooks: IssuedBook[];
   notes: BookNote[];
 }
+
+const BADGE_GLYPH: Record<string, React.ElementType> = {
+  'badge-initiate': BookOpen,
+  'badge-decipherer': KeyIcon,
+  'badge-vaultmaster': KeyIcon,
+  'badge-scribe': PenTool,
+  'badge-scholar': Moon,
+  'badge-oracle': Sparkles,
+  'badge-trivia-master': Trophy,
+  'badge-villain-soul': Skull,
+  'badge-focus-reader': Clock,
+  'badge-streak-flame': Flame,
+  'badge-collector': BookOpen,
+  'badge-arch-librarian': Crown,
+};
+
+import { Key as KeyIcon } from 'lucide-react';
 
 export const AchievementsModal: React.FC<AchievementsModalProps> = ({
   isOpen,
@@ -33,35 +54,40 @@ export const AchievementsModal: React.FC<AchievementsModalProps> = ({
 
   // Level ranks
   let levelName = 'Level 1: Novice Neophyte';
-  let levelBadgeIcon = '🕯️';
+  let levelGlyph: React.ElementType = Shield;
   let nextLevelXp = 300;
 
   if (totalXp >= 2000) {
     levelName = 'Level 5: Arch-Librarian of the Shadow Realm';
-    levelBadgeIcon = '👑';
+    levelGlyph = Crown;
     nextLevelXp = 5000;
   } else if (totalXp >= 1000) {
     levelName = 'Level 4: Vault Guardian';
-    levelBadgeIcon = '🗝️';
+    levelGlyph = KeyIcon;
     nextLevelXp = 2000;
   } else if (totalXp >= 500) {
     levelName = 'Level 3: Midnight Scholar';
-    levelBadgeIcon = '🦉';
+    levelGlyph = Star;
     nextLevelXp = 1000;
   } else if (totalXp >= 200) {
     levelName = 'Level 2: Crypt Scribe';
-    levelBadgeIcon = '📜';
+    levelGlyph = BookOpen;
     nextLevelXp = 500;
   }
 
   const levelProgressPercent = Math.min(Math.round((totalXp / nextLevelXp) * 100), 100);
 
-  const BADGES: Badge[] = [
+  const BADGES: Array<{
+    id: string;
+    title: string;
+    description: string;
+    unlocked: boolean;
+    progress: string;
+  }> = [
     {
       id: 'badge-initiate',
       title: "Raven's Initiate",
       description: 'Issue your first manuscript from the Gothic Vault.',
-      icon: '🦅',
       unlocked: issuedCount > 0,
       progress: `${Math.min(issuedCount, 1)} / 1 Issued`,
     },
@@ -69,7 +95,6 @@ export const AchievementsModal: React.FC<AchievementsModalProps> = ({
       id: 'badge-decipherer',
       title: 'Decipherer of Shadows',
       description: 'Solve at least one encrypted gothic cryptogram.',
-      icon: '📜',
       unlocked: solvedCount > 0,
       progress: `${solvedCount} / 1 Solved`,
     },
@@ -77,7 +102,6 @@ export const AchievementsModal: React.FC<AchievementsModalProps> = ({
       id: 'badge-vaultmaster',
       title: 'Vault Master',
       description: 'Inscribe a secret discount token to unlock vault privileges.',
-      icon: '🔑',
       unlocked: Boolean(hasDiscount),
       progress: hasDiscount ? 'Token Unlocked' : '0 / 1 Token',
     },
@@ -85,23 +109,20 @@ export const AchievementsModal: React.FC<AchievementsModalProps> = ({
       id: 'badge-scribe',
       title: 'Scribe of Shadows',
       description: 'Inscribe personal analytical notes into the Scriptorium.',
-      icon: '📝',
       unlocked: notesCount > 0,
       progress: `${notesCount} / 1 Note`,
     },
     {
       id: 'badge-scholar',
       title: 'Midnight Scholar',
-      description: 'Issue or read a manuscript during nocturnal hours.',
-      icon: '🕯️',
+      description: 'Read a manuscript during nocturnal hours.',
       unlocked: true,
       progress: 'Unlocked',
     },
     {
       id: 'badge-oracle',
       title: "Oracle's Chosen",
-      description: 'Complete the Oracle Sorting Ceremony to discover your reading soul.',
-      icon: '🔮',
+      description: 'Complete the Oracle Sorting Ceremony.',
       unlocked: Boolean(user),
       progress: user ? 'Initiated' : 'Pending',
     },
@@ -109,15 +130,13 @@ export const AchievementsModal: React.FC<AchievementsModalProps> = ({
       id: 'badge-trivia-master',
       title: 'Trivia Duel Master',
       description: 'Score 50+ points in the Crazy Gothic Trivia Arena.',
-      icon: '⚡',
       unlocked: quizHighScore >= 50,
       progress: quizHighScore >= 50 ? `${quizHighScore} PTS` : 'Score 50 PTS',
     },
     {
       id: 'badge-villain-soul',
       title: 'Dark Character Alignment',
-      description: 'Discover your Gothic Villain Soulmate in the Crazy Quiz Arena.',
-      icon: '💀',
+      description: 'Discover your Gothic Villain Soulmate.',
       unlocked: Boolean(villainResult),
       progress: villainResult ? villainResult : 'Unmatched',
     },
@@ -125,7 +144,6 @@ export const AchievementsModal: React.FC<AchievementsModalProps> = ({
       id: 'badge-focus-reader',
       title: 'Nocturnal Focus Reader',
       description: 'Log at least 30 focus minutes in the Reading Timer.',
-      icon: '⏱️',
       unlocked: readMins >= 30,
       progress: `${readMins} / 30 Mins`,
     },
@@ -133,7 +151,6 @@ export const AchievementsModal: React.FC<AchievementsModalProps> = ({
       id: 'badge-streak-flame',
       title: 'Keeper of the Flame',
       description: 'Maintain a reading streak of 3+ days.',
-      icon: '🔥',
       unlocked: streakDays >= 3,
       progress: `${streakDays} / 3 Days`,
     },
@@ -141,7 +158,6 @@ export const AchievementsModal: React.FC<AchievementsModalProps> = ({
       id: 'badge-collector',
       title: 'Athenaeum Collector',
       description: 'Issue 3 or more manuscripts to your personal vault.',
-      icon: '📚',
       unlocked: issuedCount >= 3,
       progress: `${issuedCount} / 3 Issued`,
     },
@@ -149,126 +165,129 @@ export const AchievementsModal: React.FC<AchievementsModalProps> = ({
       id: 'badge-arch-librarian',
       title: 'Arch-Librarian Status',
       description: 'Reach 1,000+ Scholar XP points.',
-      icon: '👑',
       unlocked: totalXp >= 1000,
       progress: `${totalXp} / 1000 XP`,
     },
   ];
 
   const unlockedCount = BADGES.filter((b) => b.unlocked).length;
+  const LevelGlyph = levelGlyph;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--border-subtle)] p-4 backdrop-blur-md animate-in fade-in">
-      <div className="relative w-full max-w-3xl overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6 shadow-xl space-y-5">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[var(--scrim)]">
+      <div className="relative w-full max-w-3xl overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-6 shadow-[var(--shadow-floating)] space-y-5">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-[var(--border)] pb-4">
-          <div className="flex items-center gap-2">
-            <Award className="h-5 w-5 text-amber-400" />
-            <h3 className="font-serif text-lg font-bold text-[var(--text-primary)]">
-              Scholar's Badges & Level Rank
+        <div className="flex items-center justify-between border-b border-[var(--border-hairline)] pb-4">
+          <div className="flex items-center gap-2.5">
+            <div className="surface-recessed p-1.5 rounded-[var(--radius-sm)] flex items-center justify-center">
+              <Award className="w-5 h-5 text-[var(--accent-secondary-strong)]" aria-hidden="true" />
+            </div>
+            <h3 className="font-display text-title text-[var(--text-primary)] leading-none">
+              Scholar's Badges &amp; Level Rank
             </h3>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="rounded-lg p-1.5 text-purple-400 hover:bg-purple-900/40 hover:text-white"
+            className="p-1.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)] rounded-[var(--radius-sm)] hover:bg-[var(--bg-recessed)] transition"
+            aria-label="Close"
           >
-            <X className="h-5 w-5" />
+            <X className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
 
         {/* Scholar XP & Level Rank Bar */}
-        <div className="rounded-xl border border-amber-900/40 bg-gradient-to-r from-purple-950/60 via-amber-950/20 to-black p-4 space-y-2">
+        <div className="surface-recessed shadow-[var(--shadow-pressed)] rounded-[var(--radius-md)] border border-[var(--border-hairline)] p-4 space-y-3">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <span className="text-2xl">{levelBadgeIcon}</span>
+            <div className="flex items-center gap-3">
+              <div className="surface p-2 rounded-[var(--radius-sm)] flex items-center justify-center shadow-[var(--shadow-raised)]">
+                <LevelGlyph className="w-5 h-5 text-[var(--accent-primary)]" aria-hidden="true" />
+              </div>
               <div>
-                <h4 className="font-serif text-sm font-bold text-amber-300">{levelName}</h4>
-                <span className="text-[10px] text-purple-300/80 font-mono">Total Scholar XP: {totalXp} PTS</span>
+                <h4 className="font-display text-title-sm text-[var(--text-primary)] leading-none">{levelName}</h4>
+                <span className="font-mono text-[var(--text-meta-size)] text-[var(--text-muted)]">Total Scholar XP: <Numeric value={totalXp} /></span>
               </div>
             </div>
-            <span className="font-mono text-xs text-amber-400 font-bold">{levelProgressPercent}% XP</span>
+            <span className="font-mono numeric text-base font-semibold text-[var(--text-primary)]">{levelProgressPercent}% XP</span>
           </div>
 
-          <div className="w-full h-2 rounded-full bg-purple-950 border border-purple-800/40 overflow-hidden">
+          <div className="w-full h-2 rounded-[var(--radius-pill)] border border-[var(--border-hairline)] bg-[var(--bg-recessed)] overflow-hidden shadow-[var(--shadow-pressed)] inset">
             <div
-              className="h-full bg-gradient-to-r from-amber-500 to-yellow-400 transition-all duration-500"
+              className="h-full bg-[var(--accent-primary)] rounded-[var(--radius-pill)] transition-all duration-500"
               style={{ width: `${levelProgressPercent}%` }}
             />
           </div>
         </div>
 
         {/* Stats Dashboard Bar */}
-        <div className="grid grid-cols-4 gap-2 rounded-xl border border-purple-900/40 bg-purple-950/20 p-3 text-center">
-          <div>
-            <div className="flex items-center justify-center gap-1 text-amber-400 font-serif text-base font-bold">
-              <Flame className="h-4 w-4 fill-amber-400" />
-              {streakDays}d
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-[var(--space-sm)]">
+          <div className="surface-recessed shadow-[var(--shadow-pressed)] p-3 rounded-[var(--radius-sm)] border border-[var(--border-hairline)] text-center">
+            <div className="flex items-center justify-center gap-2 text-[var(--accent-secondary-strong)]">
+              <Flame className="w-4 h-4" aria-hidden="true" />
+              <span className="font-display text-title font-semibold">{streakDays}d</span>
             </div>
-            <span className="text-[9px] text-purple-400 uppercase tracking-wider">Streak</span>
+            <p className="font-mono text-[var(--text-meta-size)] text-[var(--text-secondary)] mt-1 uppercase tracking-wider whitespace-nowrap">Streak</p>
           </div>
-
-          <div>
-            <div className="flex items-center justify-center gap-1 text-purple-300 font-serif text-base font-bold">
-              <BookOpen className="h-4 w-4" />
-              {issuedCount}
+          <div className="surface-recessed shadow-[var(--shadow-pressed)] p-3 rounded-[var(--radius-sm)] border border-[var(--border-hairline)] text-center">
+            <div className="flex items-center justify-center gap-2 text-[var(--text-primary)]">
+              <BookOpen className="w-4 h-4" aria-hidden="true" />
+              <span className="font-display text-title font-semibold">{issuedCount}</span>
             </div>
-            <span className="text-[9px] text-purple-400 uppercase tracking-wider">Issued</span>
+            <p className="font-mono text-[var(--text-meta-size)] text-[var(--text-secondary)] mt-1 uppercase tracking-wider whitespace-nowrap">Issued</p>
           </div>
-
-          <div>
-            <div className="flex items-center justify-center gap-1 text-indigo-400 font-serif text-base font-bold">
-              <Zap className="h-4 w-4" />
-              {quizHighScore}
+          <div className="surface-recessed shadow-[var(--shadow-pressed)] p-3 rounded-[var(--radius-sm)] border border-[var(--border-hairline)] text-center">
+            <div className="flex items-center justify-center gap-2 text-[var(--accent-primary)]">
+              <Trophy className="w-4 h-4" aria-hidden="true" />
+              <span className="font-mono numeric text-base font-semibold">{quizHighScore}</span>
             </div>
-            <span className="text-[9px] text-purple-400 uppercase tracking-wider">Quiz High</span>
+            <p className="font-mono text-[var(--text-meta-size)] text-[var(--text-secondary)] mt-1 uppercase tracking-wider whitespace-nowrap">Quiz High</p>
           </div>
-
-          <div>
-            <div className="flex items-center justify-center gap-1 text-emerald-400 font-serif text-base font-bold">
-              <Award className="h-4 w-4" />
-              {unlockedCount}/{BADGES.length}
+          <div className="surface-recessed shadow-[var(--shadow-pressed)] p-3 rounded-[var(--radius-sm)] border border-[var(--border-hairline)] text-center">
+            <div className="flex items-center justify-center gap-2 text-[var(--text-secondary)]">
+              <Award className="w-4 h-4" aria-hidden="true" />
+              <span className="font-display text-title font-semibold">{unlockedCount}</span>
             </div>
-            <span className="text-[9px] text-purple-400 uppercase tracking-wider">Badges</span>
+            <p className="font-mono text-[var(--text-meta-size)] text-[var(--text-secondary)] mt-1 uppercase tracking-wider whitespace-nowrap">/{BADGES.length} Badges</p>
           </div>
         </div>
 
         {/* Badges Grid */}
-        <div className="max-h-[45vh] overflow-y-auto pr-1 grid grid-cols-1 gap-3 sm:grid-cols-2">
-          {BADGES.map((badge) => (
-            <div
-              key={badge.id}
-              className={`flex items-start gap-3 rounded-xl border p-3 transition-all ${
-                badge.unlocked
-                  ? 'border-purple-500/60 bg-gradient-to-br from-purple-950/50 to-indigo-950/30 text-purple-100 shadow-md shadow-purple-950/50'
-                  : 'border-purple-900/30 bg-purple-950/10 text-purple-400/60 opacity-60'
-              }`}
-            >
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-purple-800/40 bg-purple-900/40 text-xl">
-                {badge.icon}
-              </div>
-              <div className="flex-1">
-                <div className="flex items-center justify-between">
-                  <h4 className="font-serif text-xs font-bold text-purple-100">
-                    {badge.title}
-                  </h4>
-                  {badge.unlocked ? (
-                    <CheckCircle2 className="h-4 w-4 text-emerald-400" />
-                  ) : (
-                    <Lock className="h-3.5 w-3.5 text-purple-400/60" />
-                  )}
+        <div className="max-h-[44vh] overflow-y-auto pr-1 grid grid-cols-1 sm:grid-cols-2 gap-[var(--space-sm)]">
+          {BADGES.map((badge) => {
+            const Glyph = BADGE_GLYPH[badge.id] || BookOpen;
+            return (
+              <div
+                key={badge.id}
+                className={`surface shadow-[var(--shadow-raised)] rounded-[var(--radius-md)] border p-3 transition-all flex items-start gap-3 ${
+                  badge.unlocked
+                    ? 'border-[var(--border-hairline)]'
+                    : 'border-[var(--border-hairline)]/50 opacity-80'
+                }`}
+              >
+                <div className="surface-recessed p-1.5 rounded-[var(--radius-sm)] flex-shrink-0 shrink-0 text-center shadow-[var(--shadow-pressed)]">
+                  <Glyph className={`w-5 h-5 ${badge.unlocked ? 'text-[var(--accent-primary)]' : 'text-[var(--text-muted)]'}`} aria-hidden="true" />
                 </div>
-                <p className="mt-1 text-[11px] leading-tight text-purple-300/80">
-                  {badge.description}
-                </p>
-                <div className="mt-2 text-[10px] font-semibold text-purple-400">
-                  {badge.progress}
+                <div className="flex-1">
+                  <div className="flex items-center justify-between">
+                    <h4 className="font-display text-title-sm text-[var(--text-primary)] leading-none">{badge.title}</h4>
+                    {badge.unlocked ? (
+                      <CheckCircle2 className="w-4 h-4 text-[var(--status-success)]" aria-hidden="true" />
+                    ) : (
+                      <Lock className="w-3.5 h-3.5 text-[var(--text-muted)]" aria-hidden="true" />
+                    )}
+                  </div>
+                  <p className="mt-1 font-ui text-[var(--text-meta-size)] text-[var(--text-secondary)] leading-relaxed">
+                    {badge.description}
+                  </p>
+                  <div className="mt-2 font-mono text-[var(--text-meta-size)] text-[var(--text-muted)]">
+                    {badge.progress}
+                  </div>
                 </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
     </div>
   );
 };
-

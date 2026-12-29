@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useTheme } from '../themes/ThemeContext';
-import { X, Zap, Timer, Trophy, SkipForward, CheckCircle2, XCircle } from 'lucide-react';
+import { X, Zap, Timer, Trophy, SkipForward, CheckCircle2, XCircle, Flag } from 'lucide-react';
+import { Modal } from './ui/Modal';
+import { Numeric } from './ui/Numeric';
 
 interface SpeedRunQuizModalProps {
   isOpen: boolean;
@@ -70,11 +72,9 @@ export const SpeedRunQuizModal: React.FC<SpeedRunQuizModalProps> = ({ isOpen, on
     setGameState('playing');
   }, []);
 
-  // Timer countdown
   useEffect(() => {
     if (gameState !== 'playing' || answered !== null) return;
     if (timeLeft <= 0) {
-      // Time's up — wrong answer
       setCombo(0);
       nextQuestion();
       return;
@@ -124,83 +124,72 @@ export const SpeedRunQuizModal: React.FC<SpeedRunQuizModalProps> = ({ isOpen, on
   const coinReward = Math.round(score / 10);
 
   return (
-    <div className="fixed inset-0 z-[80] flex items-center justify-center p-4" style={{ background: 'rgba(0,0,0,0.85)' }}>
-      <div className="w-full max-w-lg overflow-hidden" style={{
-        background: theme.colors.bgCard,
-        border: `2px solid ${theme.colors.primary}`,
-        borderRadius: '12px',
-        boxShadow: `0 0 60px ${theme.colors.accentGlow}`,
-      }}>
-        {/* Header */}
-        <div className="px-5 py-4 flex items-center justify-between" style={{ borderBottom: `1px solid ${theme.colors.border}`, background: `${theme.colors.primary}15` }}>
-          <div className="flex items-center gap-3">
-            <Zap className="w-6 h-6" style={{ color: theme.colors.primary }} />
-            <div>
-              <h2 className="text-lg font-bold font-cinzel" style={{ color: theme.colors.textPrimary }}>⚡ Speed Run Quiz</h2>
-              <p className="text-xs" style={{ color: theme.colors.textMuted }}>Answer fast for bonus points!</p>
-            </div>
-          </div>
-          <button onClick={onClose} className="p-1.5 transition-colors rounded" style={{ color: theme.colors.textMuted }}>
-            <X className="w-5 h-5" />
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title="Speed Run Quiz"
+      subtitle="Answer fast for bonus points!"
+      maxW="min(92vw, 30rem)"
+      showClose
+      aria-label="Speed run quiz"
+    >
+      {gameState === 'ready' ? (
+        <div className="text-center py-6 space-y-5">
+          <Flag className="w-12 h-12 text-[var(--accent-secondary-strong)] mx-auto" aria-hidden="true" />
+          <h3 className="font-display text-title text-[var(--text-primary)] leading-none">Ready to Speed Run?</h3>
+          <p className="font-ui text-[var(--text-meta-size)] text-[var(--text-secondary)]">
+            {TOTAL_QUESTIONS} questions • 8 seconds each • Combos = bonus points
+          </p>
+          <button
+            type="button"
+            onClick={startGame}
+            className="btn-primary whitespace-nowrap"
+          >
+            <Flag className="w-4 h-4 mr-2" aria-hidden="true" />
+            <span className="hidden sm:inline whitespace-nowrap">Start Speed Run</span>
           </button>
         </div>
-
-        <div className="p-5">
-          {gameState === 'ready' && (
-            <div className="text-center py-8 space-y-4">
-              <div className="text-5xl mb-4">⚡🎮</div>
-              <h3 className="text-xl font-bold font-cinzel" style={{ color: theme.colors.textPrimary }}>Ready to Speed Run?</h3>
-              <p className="text-sm" style={{ color: theme.colors.textMuted }}>
-                {TOTAL_QUESTIONS} questions • 8 seconds each • Combos = bonus points
-              </p>
-              <button
-                onClick={startGame}
-                className="px-8 py-3 font-bold uppercase tracking-wider text-sm transition-all hover:scale-105"
-                style={{ background: theme.colors.primary, color: theme.colors.selectionText, borderRadius: '8px' }}
-              >
-                🏁 Start Speed Run
-              </button>
-            </div>
-          )}
-
+      ) : (
+        <>
           {gameState === 'playing' && q && (
-            <div className="space-y-4">
+            <div className="space-y-5">
               {/* Progress bar */}
-              <div className="flex items-center justify-between text-xs font-mono" style={{ color: theme.colors.textMuted }}>
+              <div className="flex items-center justify-between text-[var(--text-meta-size)] font-mono text-[var(--text-secondary)]">
                 <span>Q{currentQ + 1}/{questions.length}</span>
-                <span className="flex items-center gap-1">
-                  <Trophy className="w-3.5 h-3.5" style={{ color: theme.colors.accent }} />
-                  {score} pts
-                </span>
-                <span className="font-bold" style={{ color: combo >= 3 ? theme.colors.accent : theme.colors.textMuted }}>
-                  🔥 x{combo}
+                <div className="flex items-center gap-1.5">
+                  <Trophy className="w-3 h-3 text-[var(--accent-secondary-strong)]" aria-hidden="true" />
+                  <span className="font-mono numeric">{score}</span> pts
+                </div>
+                <span className={combo >= 3 ? 'text-[var(--accent-secondary-strong)]' : 'text-[var(--text-secondary)]'} font-bold>
+                  x{combo} Combo
                 </span>
               </div>
 
               {/* Timer bar */}
-              <div className="h-2 rounded-full overflow-hidden" style={{ background: `${theme.colors.border}` }}>
+              <div className="h-2 rounded-full overflow-hidden border border-[var(--border-hairline)] bg-[var(--bg-recessed)]">
                 <div
                   className="h-full transition-all duration-1000 ease-linear"
                   style={{
                     width: `${(timeLeft / 8) * 100}%`,
-                    background: timeLeft <= 3 ? '#ef4444' : theme.colors.primary,
-                    boxShadow: timeLeft <= 3 ? '0 0 10px #ef4444' : 'none',
+                    background: timeLeft <= 3 ? 'var(--status-error)' : 'var(--accent-primary)',
                   }}
                 />
               </div>
 
               {/* Timer display */}
               <div className="text-center">
-                <span className="text-3xl font-bold font-mono" style={{ color: timeLeft <= 3 ? '#ef4444' : theme.colors.textPrimary }}>
-                  <Timer className="w-5 h-5 inline-block mr-1" />
+                <span className="font-mono text-3xl font-bold text-[var(--text-primary)]">
+                  <Timer className="w-5 h-5 inline-block mr-1.5" aria-hidden="true" />
                   {timeLeft}s
                 </span>
               </div>
 
               {/* Question */}
-              <div className="p-4 rounded-lg text-center" style={{ background: `${theme.colors.primary}10`, border: `1px solid ${theme.colors.border}` }}>
-                <span className="text-[10px] uppercase tracking-widest font-mono" style={{ color: theme.colors.accent }}>{q.category}</span>
-                <p className="text-base font-bold mt-2" style={{ color: theme.colors.textPrimary }}>{q.question}</p>
+              <div className="surface-recessed shadow-[var(--shadow-pressed)] p-4 rounded-[var(--radius-md)] border border-[var(--border-hairline)] text-center">
+                <span className="font-mono text-[var(--text-meta-size)] text-[var(--accent-primary)] uppercase tracking-widest whitespace-nowrap block">
+                  {q.category}
+                </span>
+                <p className="font-display text-title-sm text-[var(--text-primary)] mt-2 leading-none">{q.question}</p>
               </div>
 
               {/* Options */}
@@ -208,26 +197,21 @@ export const SpeedRunQuizModal: React.FC<SpeedRunQuizModalProps> = ({ isOpen, on
                 {q.options.map((opt, idx) => {
                   const isCorrect = idx === q.correct;
                   const isSelected = answered === idx;
-                  let btnStyle: React.CSSProperties = {
-                    background: theme.colors.bgBase,
-                    border: `1px solid ${theme.colors.border}`,
-                    color: theme.colors.textPrimary,
-                    borderRadius: '8px',
-                  };
+                  let style = 'border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-primary)] rounded-[var(--radius-md)] p-3 text-left text-sm font-bold transition-all hover:bg-[var(--bg-recessed)]';
                   if (answered !== null) {
-                    if (isCorrect) btnStyle = { ...btnStyle, background: '#16a34a20', border: '1px solid #16a34a', color: '#22c55e' };
-                    else if (isSelected) btnStyle = { ...btnStyle, background: '#ef444420', border: '1px solid #ef4444', color: '#ef4444' };
+                    if (isCorrect) style = 'border-[var(--status-success)] bg-[var(--status-success-soft)] text-[var(--status-success)] font-bold shadow-[var(--shadow-floating)]';
+                    else if (isSelected) style = 'border-[var(--status-error)] bg-[var(--status-error-soft)] text-[var(--status-error)]';
                   }
                   return (
                     <button
                       key={idx}
+                      type="button"
                       onClick={() => handleAnswer(idx)}
                       disabled={answered !== null}
-                      className="p-3 text-sm font-bold text-left transition-all hover:scale-[1.02]"
-                      style={btnStyle}
+                      className={`${style} whitespace-normal`}
                     >
-                      {answered !== null && isCorrect && <CheckCircle2 className="w-4 h-4 inline mr-1.5" />}
-                      {answered !== null && isSelected && !isCorrect && <XCircle className="w-4 h-4 inline mr-1.5" />}
+                      {answered !== null && isCorrect && <CheckCircle2 className="w-3 h-3 mr-1.5" aria-hidden="true" />}
+                      {answered !== null && isSelected && !isCorrect && <XCircle className="w-3 h-3 mr-1.5 text-[var(--status-error)]" aria-hidden="true" />}
                       {opt}
                     </button>
                   );
@@ -237,46 +221,47 @@ export const SpeedRunQuizModal: React.FC<SpeedRunQuizModalProps> = ({ isOpen, on
           )}
 
           {gameState === 'finished' && (
-            <div className="text-center py-6 space-y-4">
-              <div className="text-5xl mb-2">🏆</div>
-              <h3 className="text-2xl font-bold font-cinzel" style={{ color: theme.colors.textPrimary }}>Speed Run Complete!</h3>
-              <div className="grid grid-cols-3 gap-3 py-4">
-                <div className="p-3 rounded-lg" style={{ background: `${theme.colors.primary}15`, border: `1px solid ${theme.colors.border}` }}>
-                  <p className="text-2xl font-bold font-mono" style={{ color: theme.colors.primary }}>{score}</p>
-                  <p className="text-[10px] uppercase tracking-wider" style={{ color: theme.colors.textMuted }}>Score</p>
+            <div className="text-center py-6 space-y-5">
+              <Trophy className="w-10 h-10 text-[var(--accent-secondary-strong)] mx-auto" aria-hidden="true" />
+              <h3 className="font-display text-title text-[var(--text-primary)] leading-none">Speed Run Complete!</h3>
+              <div className="grid grid-cols-3 gap-[var(--space-sm)] py-4">
+                <div className="surface-recessed shadow-[var(--shadow-pressed)] p-3 rounded-[var(--radius-md)] border border-[var(--border-hairline)] text-center">
+                  <p className="font-mono numeric text-2xl font-semibold text-[var(--text-primary)]">{score}</p>
+                  <p className="font-mono text-[var(--text-meta-size)] text-[var(--text-secondary)] uppercase tracking-wider whitespace-nowrap">Score</p>
                 </div>
-                <div className="p-3 rounded-lg" style={{ background: `${theme.colors.accent}15`, border: `1px solid ${theme.colors.border}` }}>
-                  <p className="text-2xl font-bold font-mono" style={{ color: theme.colors.accent }}>x{maxCombo}</p>
-                  <p className="text-[10px] uppercase tracking-wider" style={{ color: theme.colors.textMuted }}>Best Combo</p>
+                <div className="surface-recessed shadow-[var(--shadow-pressed)] p-3 rounded-[var(--radius-md)] border border-[var(--border-hairline)] text-center">
+                  <p className="font-mono numeric text-2xl font-semibold text-[var(--accent-secondary-strong)]">x{maxCombo}</p>
+                  <p className="font-mono text-[var(--text-meta-size)] text-[var(--text-secondary)] uppercase tracking-wider whitespace-nowrap">Best Combo</p>
                 </div>
-                <div className="p-3 rounded-lg" style={{ background: `${theme.colors.primary}15`, border: `1px solid ${theme.colors.border}` }}>
-                  <p className="text-2xl font-bold font-mono" style={{ color: theme.colors.textPrimary }}>{totalTime}s</p>
-                  <p className="text-[10px] uppercase tracking-wider" style={{ color: theme.colors.textMuted }}>Total Time</p>
+                <div className="surface-recessed shadow-[var(--shadow-pressed)] p-3 rounded-[var(--radius-md)] border border-[var(--border-hairline)] text-center">
+                  <p className="font-mono numeric text-2xl font-semibold text-[var(--text-primary)]">{totalTime}s</p>
+                  <p className="font-mono text-[var(--text-meta-size)] text-[var(--text-secondary)] uppercase tracking-wider whitespace-nowrap">Total Time</p>
                 </div>
               </div>
-              <p className="text-sm font-mono" style={{ color: theme.colors.accent }}>
-                🪙 +{coinReward} Coins Earned!
+              <p className="font-mono text-[var(--text-meta-size)] text-[var(--accent-primary)]">
+                <Numeric value={coinReward} /> Coins Earned!
               </p>
               <div className="flex gap-3 justify-center pt-2">
                 <button
+                  type="button"
                   onClick={() => { onAddCoins(coinReward); startGame(); }}
-                  className="px-6 py-2 font-bold uppercase text-sm tracking-wider hover:scale-105 transition-all"
-                  style={{ background: theme.colors.primary, color: theme.colors.selectionText, borderRadius: '8px' }}
+                  className="btn-primary whitespace-nowrap flex items-center gap-2"
                 >
-                  🔄 Play Again
+                  <SkipForward className="w-3 h-3" aria-hidden="true" />
+                  <span className="hidden sm:inline whitespace-nowrap">Play Again</span>
                 </button>
                 <button
+                  type="button"
                   onClick={() => { onAddCoins(coinReward); onClose(); }}
-                  className="px-6 py-2 font-bold uppercase text-sm tracking-wider hover:scale-105 transition-all"
-                  style={{ background: theme.colors.bgBase, color: theme.colors.textPrimary, border: `1px solid ${theme.colors.border}`, borderRadius: '8px' }}
+                  className="btn-secondary whitespace-nowrap flex items-center gap-2"
                 >
-                  Collect & Exit
+                  <span className="hidden sm:inline whitespace-nowrap">Collect & Exit</span>
                 </button>
               </div>
             </div>
           )}
-        </div>
-      </div>
-    </div>
+        </>
+      )}
+    </Modal>
   );
 };

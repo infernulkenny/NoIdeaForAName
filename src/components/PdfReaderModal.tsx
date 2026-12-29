@@ -1,6 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { Book, BookNote, UserAccount } from '../types';
-import { X, FileText, Download, Moon, Sun, Plus, Save, Trash2, Sparkles, BookOpen, ExternalLink } from 'lucide-react';
+import { X, FileText, Download, Moon, Sun, Plus, Save, Trash2, BookOpen, ExternalLink } from 'lucide-react';
+import { Modal } from './ui/Modal';
+import { InlineNotice } from './ui/InlineNotice';
+import { CheckDraw } from './ui/CheckDraw';
+import { Numeric } from './ui/Numeric';
 
 interface PdfReaderModalProps {
   book: Book | null;
@@ -13,15 +17,17 @@ export const PdfReaderModal: React.FC<PdfReaderModalProps> = ({
   book,
   user,
   onClose,
-  onOpenOracle
+  onOpenOracle,
 }) => {
   const [activeTab, setActiveTab] = useState<'reader' | 'notes' | 'excerpt'>('reader');
   const [isDarkModeFilter, setIsDarkModeFilter] = useState(true);
-  
+
   // Notes State
   const [notes, setNotes] = useState<BookNote[]>([]);
   const [newChapter, setNewChapter] = useState('Chapter 1');
   const [newContent, setNewContent] = useState('');
+  const [pendingDelete, setPendingDelete] = useState<{ id: string; note: BookNote } | null>(null);
+  const [saveNotice, setSaveNotice] = useState(false);
 
   // Load Notes from localStorage when book changes
   useEffect(() => {
@@ -48,7 +54,33 @@ export const PdfReaderModal: React.FC<PdfReaderModalProps> = ({
     }
   }, [book, user]);
 
-  if (!book) return null;
+  // Auto-dismiss save notice
+  useEffect(() => {
+    if (!saveNotice) return;
+    const t = setTimeout(() => setSaveNotice(false), 2000);
+    return () => clearTimeout(t);
+  }, [saveNotice]);
+
+  // Auto-finalize pending delete after 5s unless undone
+  useEffect(() => {
+    if (!pendingDelete) return;
+    const t = setTimeout(() => {
+      const { id, note } = pendingDelete;
+      setNotes((prev) => prev.filter((n) => n.id !== id));
+      if (user) {
+        const storageKey = `notes_${user.username}_${book!.id}`;
+        const saved = localStorage.getItem(storageKey);
+        if (saved) {
+          try {
+            const arr = JSON.parse(saved);
+            localStorage.setItem(storageKey, JSON.stringify(arr.filter((n: BookNote) => n.id !== id)));
+          } catch { /* noop */ }
+        }
+      }
+      setPendingDelete(null);
+    }, 5000);
+    return () => clearTimeout(t);
+  }, [pendingDelete, user, book]);
 
   const handleAddNote = (e: React.FormEvent) => {
     e.preventDefault();
@@ -56,7 +88,7 @@ export const PdfReaderModal: React.FC<PdfReaderModalProps> = ({
 
     const note: BookNote = {
       id: Date.now().toString(),
-      bookId: book.id,
+      bookId: book!.id,
       chapter: newChapter.trim() || 'General Thoughts',
       content: newContent.trim(),
       createdAt: new Date().toLocaleDateString(),
@@ -65,254 +97,210 @@ export const PdfReaderModal: React.FC<PdfReaderModalProps> = ({
     const updated = [note, ...notes];
     setNotes(updated);
     setNewContent('');
+    setSaveNotice(true);
 
     if (user) {
-      const storageKey = `notes_${user.username}_${book.id}`;
+      const storageKey = `notes_${user.username}_${book!.id}`;
       localStorage.setItem(storageKey, JSON.stringify(updated));
     }
   };
 
   const handleDeleteNote = (id: string) => {
-    const updated = notes.filter(n => n.id !== id);
-    setNotes(updated);
-    if (user) {
-      const storageKey = `notes_${user.username}_${book.id}`;
-      localStorage.setItem(storageKey, JSON.stringify(updated));
-    }
+    const note = notes.find((n) => n.id === id);
+    if (!note) return;
+    setPendingDelete({ id, note });
+  };
+
+  const handleUndoDelete = () => {
+    setPendingDelete(null);
   };
 
   const handleDownload = () => {
+    if (!book) return;
     const link = document.createElement('a');
     link.href = book.pdfUrl;
     link.target = '_blank';
-    link.download = `${book.title.replace(/[^a-zA-Z0-0]/g, '_')}.pdf`;
+    link.download = `${book.title.replace(/[^a-zA-Z0-9]/g, '_')}.pdf`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
   };
 
+  if (!book) return null;
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-6 bg-black/95 backdrop-blur-md animate-fade-in">
-      <div className="relative w-full max-w-5xl h-[92vh] bg-[#080808] border border-[#2a1a1a] rounded-none flex flex-col overflow-hidden text-[#d1d1d1] shadow-2xl gothic-glow-crimson">
-        
-        {/* Top Navigation Bar */}
-        <div className="flex flex-wrap items-center justify-between p-4 bg-[#0a0a0a] border-b border-[#2a1a1a] gap-3">
-          <div className="flex items-center gap-3">
-            <div className="p-2 border border-[#8b0000] bg-black text-[#8b0000]">
-              <FileText className="w-5 h-5 text-[#8b0000]" />
+    <Modal
+      isOpen={true}
+      onClose={onClose}
+      title={book.title}
+      subtitle={`Gothic Manuscript Codex • ${book.author}`}
+      maxW="min(92vw, 76rem)"
+      showClose
+      aria-label={`Reader: ${book.title}`}
+    >
+      {/* Tab Selection */}
+      <div className="flex bg-[var(--bg-recessed)] p-1 mb-4 rounded-[var(--radius-sm)] border border-[var(--border-hairline)] shadow-[var(--shadow-pressed)]">
+        {[
+          { id: 'reader', label: 'PDF Viewer', icon: FileText },
+          { id: 'notes', label: `Margin Notes (${notes.length})`, icon: Plus },
+          { id: 'excerpt', label: 'Excerpt & Overview', icon: BookOpen },
+        ].map((tab) => (
+          <button
+            key={tab.id}
+            type="button"
+            onClick={() => setActiveTab(tab.id)}
+            className={`flex-1 py-2 rounded-[var(--radius-sm)] text-[var(--text-meta-size)] font-medium uppercase tracking-wider whitespace-nowrap transition-all ${activeTab === tab.id
+              ? 'bg-[var(--bg-surface)] text-[var(--accent-primary)] shadow-[var(--shadow-raised)] border border-[var(--accent-primary)]'
+              : 'text-[var(--text-secondary)] hover:bg-[var(--bg-recessed)] border-transparent'
+            }`}
+          >
+            <tab.icon className="w-4 h-4 mr-1.5" aria-hidden="true" />
+            {tab.label}
+          </button>
+        ))}
+      </div>
+
+      {saveNotice && (
+        <InlineNotice type="success" message="Note saved." className="mb-4" />
+      )}
+
+      {pendingDelete && (
+        <InlineNotice
+          type="info"
+          message="Note removed. "
+          actionLabel="Undo"
+          onAction={handleUndoDelete}
+          className="mb-4"
+        />
+      )}
+
+      {/* Tab Content Area */}
+      <div className="overflow-y-auto max-h-[70vh]">
+
+        {/* TAB 1: PDF Viewer */}
+        {activeTab === 'reader' && (
+          <div className="w-full h-full flex flex-col items-center justify-center relative p-4">
+            <iframe
+              src={book.pdfUrl}
+              title={book.title}
+              className="w-full h-full border border-[var(--border-hairline)] shadow-[var(--shadow-pressed)]"
+              loading="lazy"
+            />
+            <div className="absolute bottom-4 right-6 px-3 py-1.5 rounded-[var(--radius-pill)] border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-meta-size)] font-medium text-[var(--text-secondary)] shadow-[var(--shadow-raised)] flex items-center gap-2 whitespace-nowrap">
+              <span>PDF Link Active</span>
+              <a
+                href={book.pdfUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="text-[var(--accent-primary)] hover:text-[var(--accent-primary-hover)] flex items-center gap-1 whitespace-nowrap"
+              >
+                <ExternalLink className="w-3 h-3" aria-hidden="true" />
+                Open External
+              </a>
             </div>
-            <div>
-              <h2 className="font-cinzel text-base sm:text-lg uppercase tracking-[0.15em] font-light text-[#e5e5e5] line-clamp-1">
-                {book.title}
-              </h2>
-              <p className="font-garamond italic text-xs text-[#7a7a7a]">
-                Gothic Manuscript Codex • {book.author}
+          </div>
+        )}
+
+        {/* TAB 2: Analytical Margin Notes */}
+        {activeTab === 'notes' && (
+          <div className="w-full p-4 space-y-6">
+            <div className="surface-recessed shadow-[var(--shadow-pressed)] p-4 rounded-[var(--radius-md)]">
+              <h3 className="font-display text-title-sm text-[var(--text-primary)] mb-2 flex items-center gap-2 leading-none">
+                <Plus className="w-4 h-4 text-[var(--accent-primary)]" aria-hidden="true" />
+                Inscribe Analytical Note / Chapter Theory
+              </h3>
+              {user ? (
+                <form onSubmit={handleAddNote} className="space-y-3">
+                  <input
+                    type="text"
+                    autoCapitalize="none"
+                    value={newChapter}
+                    onChange={(e) => setNewChapter(e.target.value)}
+                    placeholder="Chapter / Section Title (e.g. Chapter 3: The Crypt)"
+                    className="input"
+                  />
+                  <textarea
+                    rows={3}
+                    value={newContent}
+                    onChange={(e) => setNewContent(e.target.value)}
+                    placeholder="Jot down your critical analysis, symbolic motifs, or theories…"
+                    className="input"
+                  />
+                  <button
+                    type="submit"
+                    className="btn-primary whitespace-nowrap"
+                  >
+                    <Save className="w-4 h-4" aria-hidden="true" />
+                    <span className="hidden sm:inline whitespace-nowrap">Save Note</span>
+                    {saveNotice && <CheckDraw checked size={14} className="ml-2" />}
+                  </button>
+                </form>
+              ) : (
+                <p className="font-ui text-[var(--text-meta-size)] text-[var(--text-secondary)] italic">
+                  Please log into your Vault to save persistent margin notes.
+                </p>
+              )}
+            </div>
+
+            {/* Saved Notes List */}
+            <div className="space-y-3">
+              <h4 className="font-display text-title-sm text-[var(--text-primary)] leading-none">
+                Recorded Notes &amp; Hypotheses <span className="font-mono text-[var(--text-meta-size)] text-[var(--text-muted)]">({notes.length})</span>
+              </h4>
+              {notes.length === 0 ? (
+                <p className="font-mono text-[var(--text-meta-size)] text-[var(--text-secondary)] italic">
+                  No margin notes inscribed yet for this tome.
+                </p>
+              ) : (
+                notes.map((n) => (
+                  <div
+                    key={n.id}
+                    className="surface shadow-[var(--shadow-raised)] p-3 rounded-[var(--radius-md)] border border-[var(--border-hairline)] space-y-1"
+                  >
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <span className="font-display text-title-sm text-[var(--accent-primary)] leading-none">{n.chapter}</span>
+                        <span className="font-mono text-[var(--text-meta-size)] text-[var(--text-muted)]">{n.createdAt}</span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteNote(n.id)}
+                        className="p-1 text-[var(--text-secondary)] hover:text-[var(--status-error)] rounded hover:bg-[var(--bg-recessed)] transition"
+                        title="Delete Note"
+                        aria-label="Delete Note"
+                      >
+                        <Trash2 className="w-4 h-4" aria-hidden="true" />
+                      </button>
+                    </div>
+                    <p className="font-ui text-body text-[var(--text-secondary)] leading-relaxed whitespace-pre-wrap">
+                      {n.content}
+                    </p>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* TAB 3: Excerpt & Overview */}
+        {activeTab === 'excerpt' && (
+          <div className="w-full p-4 space-y-6">
+            <div className="surface-recessed shadow-[var(--shadow-pressed)] p-5 rounded-[var(--radius-md)] border border-[var(--border-hairline)] space-y-3">
+              <h3 className="font-display text-title-sm text-[var(--text-primary)] leading-none">Analytical Prompt for Readers</h3>
+              <p className="font-ui text-body text-[var(--text-secondary)] leading-relaxed">
+                {book.analyticalPrompt}
               </p>
             </div>
+
+            <div className="surface-recessed shadow-[var(--shadow-pressed)] p-5 rounded-[var(--radius-md)] border border-[var(--border-hairline)] space-y-3">
+              <h3 className="font-display text-title-sm text-[var(--text-primary)] leading-none">Manuscript Opening Excerpt</h3>
+              <blockquote className="font-display text-lead text-[var(--text-primary)] italic leading-relaxed border-l-3 border-l-[var(--accent-secondary-strong)] pl-4 py-2 my-2 bg-[var(--bg-surface)]">
+                {book.sampleExcerpt}
+              </blockquote>
+            </div>
           </div>
-
-          {/* Reader Action Controls */}
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => setIsDarkModeFilter(!isDarkModeFilter)}
-              className="p-2 bg-[#080808] border border-[#2a1a1a] text-[#7a7a7a] hover:text-[#e5e5e5] transition"
-              title="Toggle Night Tint Mode"
-            >
-              {isDarkModeFilter ? <Moon className="w-4 h-4 text-[#d1d1d1]" /> : <Sun className="w-4 h-4 text-amber-500" />}
-            </button>
-
-            <button
-              onClick={handleDownload}
-              className="flex items-center gap-1.5 px-3 py-1.5 bg-[#080808] hover:bg-[#111] border border-[#2a1a1a] text-[#d1d1d1] text-xs font-mono uppercase tracking-wider transition"
-            >
-              <Download className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Download PDF</span>
-            </button>
-
-            <button
-              onClick={() => onOpenOracle(book)}
-              className="flex items-center gap-1.5 px-3 py-1.5 bg-[#8b0000] hover:bg-[#a00000] border border-[#8b0000] text-white text-xs font-mono uppercase tracking-wider transition"
-            >
-              <Sparkles className="w-3.5 h-3.5 text-white" />
-              <span className="hidden sm:inline">Ask AI Oracle</span>
-            </button>
-
-            <button
-              onClick={onClose}
-              className="p-2 bg-[#080808] border border-[#2a1a1a] text-[#7a7a7a] hover:text-[#8b0000] transition ml-2"
-            >
-              <X className="w-5 h-5" />
-            </button>
-          </div>
-        </div>
-
-        {/* Tab Selection */}
-        <div className="flex bg-[#0a0a0a] border-b border-[#2a1a1a] px-4 pt-2 gap-2 font-mono text-[11px] uppercase tracking-widest">
-          <button
-            onClick={() => setActiveTab('reader')}
-            className={`px-4 py-2 font-mono text-xs uppercase tracking-wider border-b-2 transition ${
-              activeTab === 'reader'
-                ? 'border-[#8b0000] text-[#8b0000] bg-[#050505]'
-                : 'border-transparent text-[#7a7a7a] hover:text-white'
-            }`}
-          >
-            📄 PDF Viewer
-          </button>
-          <button
-            onClick={() => setActiveTab('notes')}
-            className={`px-4 py-2 font-mono text-xs uppercase tracking-wider border-b-2 transition ${
-              activeTab === 'notes'
-                ? 'border-[#8b0000] text-[#8b0000] bg-[#050505]'
-                : 'border-transparent text-[#7a7a7a] hover:text-white'
-            }`}
-          >
-            ✏️ Margin Notes ({notes.length})
-          </button>
-          <button
-            onClick={() => setActiveTab('excerpt')}
-            className={`px-4 py-2 font-mono text-xs uppercase tracking-wider border-b-2 transition ${
-              activeTab === 'excerpt'
-                ? 'border-[#8b0000] text-[#8b0000] bg-[#050505]'
-                : 'border-transparent text-[#7a7a7a] hover:text-white'
-            }`}
-          >
-            📖 Excerpt & Overview
-          </button>
-        </div>
-
-        {/* Tab Content Area */}
-        <div className="flex-1 bg-[#050505] overflow-hidden relative">
-          
-          {/* TAB 1: PDF Viewer */}
-          {activeTab === 'reader' && (
-            <div className="w-full h-full flex flex-col items-center justify-center relative p-2">
-              <iframe
-                src={book.pdfUrl}
-                title={book.title}
-                className={`w-full h-full rounded-none border border-[#2a1a1a] shadow-inner ${
-                  isDarkModeFilter ? 'invert opacity-90 contrast-125' : ''
-                }`}
-              />
-              <div className="absolute bottom-4 right-6 bg-black/90 px-3 py-1.5 border border-[#2a1a1a] text-[11px] font-mono text-[#7a7a7a] flex items-center gap-2">
-                <span>PDF Link Active</span>
-                <a
-                  href={book.pdfUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="text-[#8b0000] hover:underline flex items-center gap-0.5"
-                >
-                  <ExternalLink className="w-3 h-3" /> External
-                </a>
-              </div>
-            </div>
-          )}
-
-          {/* TAB 2: Analytical Margin Notes */}
-          {activeTab === 'notes' && (
-            <div className="w-full h-full p-4 sm:p-6 overflow-y-auto space-y-6">
-              <div className="bg-[#080808] border border-[#2a1a1a] p-4">
-                <h3 className="font-cinzel text-xs uppercase tracking-wider font-semibold text-[#e5e5e5] mb-2 flex items-center gap-2">
-                  <Plus className="w-4 h-4 text-[#8b0000]" /> Inscribe Analytical Note / Chapter Theory
-                </h3>
-                {user ? (
-                  <form onSubmit={handleAddNote} className="space-y-3">
-                    <input
-                      type="text"
-                      value={newChapter}
-                      onChange={(e) => setNewChapter(e.target.value)}
-                      placeholder="Chapter / Section Title (e.g. Chapter 3: The Crypt)"
-                      className="w-full bg-[#050505] border border-[#2a1a1a] px-3 py-2 text-xs text-[#e5e5e5] placeholder-[#4a4a4a] font-mono focus:outline-none focus:border-[#8b0000]"
-                    />
-                    <textarea
-                      rows={3}
-                      value={newContent}
-                      onChange={(e) => setNewContent(e.target.value)}
-                      placeholder="Jot down your critical analysis, symbolic motifs, or theories..."
-                      className="w-full bg-[#050505] border border-[#2a1a1a] p-3 text-xs text-[#e5e5e5] placeholder-[#4a4a4a] font-mono focus:outline-none focus:border-[#8b0000] resize-none"
-                    />
-                    <button
-                      type="submit"
-                      className="px-4 py-2 bg-[#8b0000] hover:bg-[#a00000] border border-[#8b0000] text-white font-mono text-xs uppercase tracking-wider transition flex items-center gap-1.5"
-                    >
-                      <Save className="w-3.5 h-3.5" /> Save Note
-                    </button>
-                  </form>
-                ) : (
-                  <p className="text-xs font-mono text-[#8b0000]">
-                    Please log into your Vault to save persistent margin notes.
-                  </p>
-                )}
-              </div>
-
-              {/* Saved Notes List */}
-              <div className="space-y-3">
-                <h4 className="font-cinzel text-xs uppercase tracking-wider font-semibold text-[#7a7a7a]">
-                  Recorded Notes & Hypotheses ({notes.length})
-                </h4>
-                {notes.length === 0 ? (
-                  <p className="text-xs font-mono text-[#4a4a4a] italic">
-                    No margin notes inscribed yet for this tome.
-                  </p>
-                ) : (
-                  notes.map((n) => (
-                    <div
-                      key={n.id}
-                      className="p-4 bg-[#080808] border border-[#2a1a1a] space-y-1 relative group"
-                    >
-                      <div className="flex items-center justify-between">
-                        <span className="font-cinzel text-xs font-semibold text-[#8b0000]">
-                          {n.chapter}
-                        </span>
-                        <div className="flex items-center gap-2">
-                          <span className="text-[10px] font-mono text-[#4a4a4a]">
-                            {n.createdAt}
-                          </span>
-                          {user && (
-                            <button
-                              onClick={() => handleDeleteNote(n.id)}
-                              className="text-[#7a7a7a] hover:text-[#8b0000] transition"
-                              title="Delete Note"
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
-                            </button>
-                          )}
-                        </div>
-                      </div>
-                      <p className="text-xs text-[#d1d1d1] font-garamond leading-relaxed">
-                        {n.content}
-                      </p>
-                    </div>
-                  ))
-                )}
-              </div>
-            </div>
-          )}
-
-          {/* TAB 3: Excerpt & Overview */}
-          {activeTab === 'excerpt' && (
-            <div className="w-full h-full p-6 overflow-y-auto space-y-6">
-              <div className="p-5 bg-[#080808] border border-[#2a1a1a] space-y-3">
-                <h3 className="font-cinzel text-sm uppercase tracking-wider font-semibold text-[#e5e5e5]">
-                  Analytical Prompt for Readers
-                </h3>
-                <p className="font-garamond italic text-sm text-[#d1d1d1] leading-relaxed bg-[#050505] p-4 border border-[#2a1a1a]">
-                  "{book.analyticalPrompt}"
-                </p>
-              </div>
-
-              <div className="p-5 bg-[#080808] border border-[#2a1a1a] space-y-3">
-                <h3 className="font-cinzel text-sm uppercase tracking-wider font-semibold text-[#e5e5e5]">
-                  Manuscript Opening Excerpt
-                </h3>
-                <p className="font-garamond text-base text-[#d1d1d1] leading-relaxed tracking-wide bg-[#050505] p-5 border border-[#2a1a1a] font-serif whitespace-pre-line">
-                  {book.sampleExcerpt}
-                </p>
-              </div>
-            </div>
-          )}
-
-        </div>
+        )}
       </div>
-    </div>
+    </Modal>
   );
 };

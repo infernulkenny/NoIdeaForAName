@@ -1,15 +1,26 @@
 import React from 'react';
 import { UserAccount } from '../types';
-import { useTheme } from '../themes/ThemeContext';
+import { useTheme, ColorMode } from '../themes/ThemeContext';
+import { AvatarGlyph } from './ui/AvatarGlyph';
 import {
   BookOpen, Skull, Shield, Search, Key, Sparkles, Smartphone, Monitor,
   UserCheck, LogOut, Award, FileText, Compass, Zap, Target, Heart, Gift,
   Swords, Eye, Trophy, Timer, User, Dice1, Bot, Cpu, Code, Menu, X,
-  ChevronDown, Users, Link, Pencil, Sword,
+  ChevronDown, Users, Link, Pencil, Sword, Sun, Moon, Coins, Gamepad,
 } from 'lucide-react';
+
+const BRAND_ICONS: Record<string, React.ElementType> = {
+  gothic: BookOpen,
+  gamer: Gamepad,
+  magician: Sparkles,
+  student: BookOpen,
+  cartoon: Pencil,
+};
 
 interface HeaderProps {
   user: UserAccount | null;
+  mode: ColorMode;
+  toggleMode: () => void;
   onOpenAuth: () => void;
   onLogout: () => void;
   searchQuery: string;
@@ -47,25 +58,27 @@ interface HeaderProps {
 }
 
 const SECONDARY_TOOLS = [
-  { id: 'wheel', label: 'Wheel 🎡', icon: Gift, onOpen: 'onOpenWheel' },
-  { id: 'tarot', label: 'Tarot 🔮', icon: Eye, onOpen: 'onOpenTarot' },
-  { id: 'leaderboard', label: 'Leaderboard 🏆', icon: Trophy, onOpen: 'onOpenLeaderboard' },
-  { id: 'speedrun', label: 'Speed Run ⚡', icon: Timer, onOpen: 'onOpenSpeedRun' },
-  { id: 'number', label: 'Number Game 🎲', icon: Dice1, onOpen: 'onOpenNumberGuess' },
-  { id: 'coding', label: 'AI Coder 💻', icon: Code, onOpen: 'onOpenCodingTutor' },
-  { id: 'quiz', label: 'Vibe Quiz 🧭', icon: Compass, onOpen: 'onOpenQuiz' },
-  { id: 'goals', label: 'Goals 🎯', icon: Target, onOpen: 'onOpenGoals' },
-  { id: 'notes', label: 'Notes 📝', icon: FileText, onOpen: 'onOpenNotes' },
-  { id: 'achievements', label: 'Badges 🏅', icon: Award, onOpen: 'onOpenAchievements' },
-  { id: 'booktrade', label: 'Book Trade 📖', icon: BookOpen, onOpen: 'onOpenBookTrade' },
-  { id: 'alternateending', label: 'Alt. Ending ✍️', icon: Pencil, onOpen: 'onOpenAlternateEnding' },
-  { id: 'overseer', label: 'Overseer 👁️', icon: Shield, onOpen: 'onOpenOverseer' },
-  { id: 'gossip', label: 'Tea & Gossip ☕', icon: Users, onOpen: 'onOpenGossip' },
-  { id: 'bossbattle', label: 'Boss Battle ⚔️', icon: Sword, onOpen: 'onOpenBossBattle' },
+  { id: 'wheel', label: 'Wheel of Fate', icon: Gift, onOpen: 'onOpenWheel' },
+  { id: 'tarot', label: 'Tarot', icon: Eye, onOpen: 'onOpenTarot' },
+  { id: 'leaderboard', label: 'Leaderboard', icon: Trophy, onOpen: 'onOpenLeaderboard' },
+  { id: 'speedrun', label: 'Speed Run', icon: Timer, onOpen: 'onOpenSpeedRun' },
+  { id: 'number', label: 'Number Game', icon: Dice1, onOpen: 'onOpenNumberGuess' },
+  { id: 'coding', label: "AI Coder's Desk", icon: Code, onOpen: 'onOpenCodingTutor' },
+  { id: 'quiz', label: 'Quiz', icon: Compass, onOpen: 'onOpenQuiz' },
+  { id: 'goals', label: 'Reading Goals', icon: Target, onOpen: 'onOpenGoals' },
+  { id: 'notes', label: 'Notes', icon: FileText, onOpen: 'onOpenNotes' },
+  { id: 'achievements', label: 'Badges', icon: Award, onOpen: 'onOpenAchievements' },
+  { id: 'booktrade', label: 'Book Trade', icon: BookOpen, onOpen: 'onOpenBookTrade' },
+  { id: 'alternateending', label: 'Alternate Ending', icon: Pencil, onOpen: 'onOpenAlternateEnding' },
+  { id: 'overseer', label: 'Overseer', icon: Shield, onOpen: 'onOpenOverseer' },
+  { id: 'gossip', label: 'Tea & Gossip', icon: Users, onOpen: 'onOpenGossip' },
+  { id: 'bossbattle', label: 'Boss Battle', icon: Sword, onOpen: 'onOpenBossBattle' },
 ] as const;
 
 export const Header: React.FC<HeaderProps> = ({
   user,
+  mode,
+  toggleMode,
   onOpenAuth,
   onLogout,
   searchQuery,
@@ -103,11 +116,10 @@ export const Header: React.FC<HeaderProps> = ({
 }) => {
   const { theme } = useTheme();
   const discountPercent = user ? Math.round((1 - user.discountRate) * 100) : 0;
-  const [isLightMode, setIsLightMode] = React.useState(false);
   const [toolsOpen, setToolsOpen] = React.useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = React.useState(false);
 
-  const toolHandlers: Record<string, () => void | undefined> = {
+  const toolHandlers: Record<string, (() => void) | undefined> = {
     onOpenWheel: onOpenWheel,
     onOpenTarot: onOpenTarot,
     onOpenLeaderboard: onOpenLeaderboard,
@@ -125,68 +137,33 @@ export const Header: React.FC<HeaderProps> = ({
     onOpenBossBattle: onOpenBossBattle,
   };
 
-  React.useEffect(() => {
-    const root = document.documentElement;
-    if (isLightMode) {
-      root.classList.add('light');
-      root.classList.remove('dark');
-    } else {
-      root.classList.add('dark');
-      root.classList.remove('light');
-    }
-  }, [isLightMode]);
-
-  const getAvatarEmoji = (avatar?: string) => {
-    switch (avatar) {
-      case 'raven': return '🐦‍⬛';
-      case 'gargoyle': return '🗿';
-      case 'phantom': return '👻';
-      case 'alchemist': return '⚗️';
-      case 'vampire': return '🧛';
-      default: return '📜';
-    }
-  };
+  const isVillain = theme.supportsVillainMode && (setIsVillainMode || isVillainMode);
 
   return (
-    <header
-      className={`relative border-b transition-colors duration-300 ${isVillainMode
-        ? 'bg-gradient-to-r from-red-950 via-black to-purple-950 border-red-800 shadow-2xl shadow-red-950/80 text-red-100'
-        : ''}
-        data-[theme='dark']:dark:bg-gray-800`}
-      style={{
-        background: isVillainMode ? undefined : 'var(--bg-header)',
-        borderColor: isVillainMode ? undefined : 'var(--border)',
-        color: isVillainMode ? undefined : 'var(--text-primary)',
-      }}
-    >
-      {/* ════════════════════════════════════════════════════════════
-         ROW 1: BRAND | NAV | USER ACTIONS
-         ═════════════════════════════════════════════════════════ */}
+    <header className="relative border-b border-[var(--border-hairline)] bg-[var(--bg-header)]">
+      {/* ROW 1: BRAND | NAV | USER ACTIONS */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3.5">
         <div className="flex flex-col md:flex-row items-center justify-between gap-4">
 
           {/* Brand */}
           <div className="flex items-center gap-3 cursor-pointer" onClick={() => setActiveTab('library')}>
             <div
-              className={`w-10 h-10 border-2 rotate-45 flex items-center justify-center bg-black shrink-0 ${isVillainMode ? 'border-red-500 villain-glow-red' : 'gothic-glow-crimson'
-                }`}
-              style={{ borderColor: isVillainMode ? undefined : theme.colors.primary }}
+              className="w-10 h-10 border-2 flex items-center justify-center shrink-0 rounded-[var(--radius-sm)] shadow-[var(--shadow-raised)]"
+              style={{ borderColor: 'var(--accent-primary)', background: 'var(--bg-surface)' }}
             >
-              <span
-                className={`font-bold text-lg -rotate-45 font-cinzel ${isVillainMode ? 'text-red-500 animate-pulse' : ''
-                  }`}
-                style={{ color: isVillainMode ? undefined : theme.colors.primary }}
-              >
-                {isVillainMode ? '💀' : theme.logoSymbol}
+              <span style={{ color: 'var(--accent-primary)' }}>
+                {(() => {
+                  const BrandIcon = BRAND_ICONS[theme.id] || BookOpen;
+                  return <BrandIcon className="w-5 h-5" aria-hidden="true" />;
+                })()}
               </span>
             </div>
             <div className="hidden sm:flex flex-col items-start">
-              <h1 className={`font-cinzel text-xl sm:text-2xl tracking-[0.2em] font-light uppercase transition ${isVillainMode ? 'text-red-100 font-bold drop-shadow-[0_0_10px_rgba(220,38,38,0.8)]' : 'text-[#e5e5e5]'
-                }`}>
-                {isVillainMode ? 'The Villainous Athenaeum' : theme.brandTitle}
+              <h1 className="font-display text-title-sm tracking-tight font-semibold text-[var(--text-primary)] leading-none">
+                {theme.brandTitle}
               </h1>
-              <p className="font-garamond italic text-[10px] text-[#7a7a7a] mt-0.5">
-                {isVillainMode ? '⚡ Realm of Dark Overlords' : theme.brandSubtitle}
+              <p className="font-ui text-meta italic text-[var(--text-secondary)] mt-0.5 leading-none">
+                {theme.brandSubtitle}
               </p>
             </div>
           </div>
@@ -201,15 +178,15 @@ export const Header: React.FC<HeaderProps> = ({
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
-                className={`flex items-center gap-2 px-3 py-2 font-mono text-[10px] uppercase tracking-wider transition-all border-b-2 ${activeTab === tab.id
-                  ? 'text-[#8b0000] border-[#8b0000] bg-[#050505]/50'
-                  : 'text-[#7a7a7a] border-transparent hover:text-white'
+                className={`flex items-center gap-2 px-3 py-2 rounded-[var(--radius-sm)] whitespace-nowrap font-ui text-meta font-medium transition-all border border-transparent ${activeTab === tab.id
+                  ? 'bg-[var(--bg-surface)] border-[var(--border-hairline)] text-[var(--text-primary)] shadow-[var(--shadow-raised)]'
+                  : 'text-[var(--text-secondary)] hover:bg-[var(--bg-recessed)] hover:border-[var(--border-hairline)]'
                 }`}
               >
-                <tab.icon className={`w-3.5 h-3.5 ${activeTab === tab.id ? 'text-[#8b0000]' : ''}`} />
+                <tab.icon className="w-4 h-4" aria-hidden="true" />
                 <span>{tab.label}</span>
                 {tab.badge > 0 && (
-                  <span className="ml-1 px-1 py-0.5 bg-[#8b0000] text-white text-[9px] font-mono rounded">
+                  <span className="ml-2 px-2 py-0.5 rounded-[var(--radius-pill)] bg-[var(--accent-primary)] text-[var(--text-on-accent)] text-[var(--text-meta-size)] font-medium">
                     {tab.badge}
                   </span>
                 )}
@@ -217,119 +194,139 @@ export const Header: React.FC<HeaderProps> = ({
             ))}
           </nav>
 
-          {/* Right: User / Coins / Auth */}
+          {/* Right: Mode toggle | Villain | User / Coins / Auth */}
           <div className="flex items-center gap-2">
-            {setIsVillainMode && (theme.supportsVillainMode || isVillainMode) && (
+            {/* Color mode toggle (persistent) */}
+            <button
+              type="button"
+              onClick={toggleMode}
+              className="btn-icon p-0 surface shadow-[var(--shadow-raised)]"
+              title={`Switch to ${mode === 'light' ? 'dark' : 'light'} mode`}
+              aria-label={`Switch to ${mode === 'light' ? 'dark' : 'light'} mode`}
+            >
+              {mode === 'light' ? (
+                <Moon className="w-5 h-5 text-[var(--text-secondary)]" aria-hidden="true" />
+              ) : (
+                <Sun className="w-5 h-5 text-[var(--text-secondary)]" aria-hidden="true" />
+              )}
+            </button>
+
+            {isVillain && setIsVillainMode && (
               <button
+                type="button"
                 onClick={() => setIsVillainMode(!isVillainMode)}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-mono font-bold transition-all uppercase tracking-wider ${isVillainMode
-                  ? 'bg-red-600 text-white border-2 border-red-400 villain-glow-red animate-pulse'
-                  : 'bg-gradient-to-r from-red-950 to-purple-950 border border-red-800 text-red-400 hover:text-red-200 hover:border-red-500 shadow-md'
-                }`}
-                title="Toggle Villain Mode Theme"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-[var(--radius-sm)] text-[var(--text-meta-size)] font-mono font-medium transition-all border border-[var(--status-error)] bg-[var(--status-error-soft)] text-[var(--status-error)]"
+                title="Toggle Villain Mode"
+                aria-pressed={isVillainMode}
               >
-                <Skull className={`w-3.5 h-3.5 ${isVillainMode ? 'text-white animate-spin' : 'text-red-400'}`} />
-                <span className="hidden sm:inline">{isVillainMode ? '💀 VILLAIN ON' : '😈 VILLAIN'}</span>
+                <Skull className="w-3.5 h-3.5" aria-hidden="true" />
+                <span className="hidden sm:inline whitespace-nowrap">{isVillainMode ? 'Villain On' : 'Villain'}</span>
               </button>
             )}
 
             {user ? (
-              <div className="flex items-center gap-2 bg-black/60 border border-[#2a1a1a] px-3 py-1.5 rounded-xl">
+              <div className="flex items-center gap-2 surface shadow-[var(--shadow-raised)] px-3 py-1.5 rounded-[var(--radius-md,14px)]">
                 <button
+                  type="button"
                   onClick={onOpenProfile}
                   className="flex items-center gap-1.5 group/prof hover:opacity-90 transition text-left"
                   title="View & edit Profile"
                 >
-                  <span className="text-base group-hover/prof:scale-110 transition-transform">{getAvatarEmoji(user.avatar)}</span>
+                  <span className="surface-recessed rounded-[var(--radius-pill)] flex items-center justify-center p-0.5">
+                    <AvatarGlyph kind={user.avatar} size={20} decorative className="text-[var(--text-secondary)]" />
+                  </span>
                   <div className="hidden sm:flex flex-col">
-                    <span className="font-mono text-xs font-bold tracking-wider text-[#e5e5e5] group-hover/prof:text-amber-300">{user.username}</span>
+                    <span className="font-ui text-meta font-medium text-[var(--text-primary)] group-hover/prof:text-[var(--accent-primary)] truncate">{user.username}</span>
                     {user.title && (
-                      <span className="text-[9px] font-mono text-amber-300/80 block truncate max-w-[120px]">👑 {user.title}</span>
+                      <span className="font-mono text-[var(--text-meta-size)] text-[var(--text-muted)] block truncate max-w-[140px]">{user.title}</span>
                     )}
                   </div>
                 </button>
                 <button
+                  type="button"
                   onClick={onOpenWheel}
-                  className="flex items-center gap-1 bg-amber-950/70 border border-amber-500/80 text-amber-300 hover:bg-amber-900 px-2 py-1 rounded-lg text-[10px] font-mono font-bold shadow-inner transition animate-pulse"
+                  className="flex items-center gap-1 px-2.5 py-1 rounded-[var(--radius-pill)] text-[var(--text-meta-size)] font-mono font-medium transition-all border border-[var(--accent-primary)] bg-[var(--accent-primary-soft)] text-[var(--accent-primary)]"
                   title="Obsidian Coins Balance"
                 >
-                  <span className="text-xs">🪙</span>
-                  <span>{user.coins ?? 200}</span>
+                  <Coins className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span className="hidden sm:inline whitespace-nowrap numeric">{user.coins ?? 200}</span>
                 </button>
                 {discountPercent > 0 && (
-                  <span className="bg-[#8b0000]/20 border border-[#8b0000] text-[#8b0000] text-[10px] px-2 py-0.5 rounded font-mono font-bold">
-                    {discountPercent}% OFF
+                  <span className="px-2 py-0.5 rounded-[var(--radius-pill)] bg-[var(--accent-secondary-soft)] border border-[var(--accent-secondary-strong)] text-[var(--accent-secondary-strong)] text-[var(--text-meta-size)] font-mono font-medium whitespace-nowrap">
+                    {discountPercent}% off
                   </span>
                 )}
-                {/* XP Level Badge */}
-                <span className="bg-purple-950/40 border border-purple-600/50 text-purple-300 text-[10px] px-2 py-0.5 rounded font-mono font-bold">
-                  LV {user.level ?? 1}
+                <span className="px-2 py-0.5 rounded-[var(--radius-pill)] bg-[var(--bg-recessed)] border border-[var(--border-hairline)] text-[var(--text-meta-size)] font-mono font-medium whitespace-nowrap">
+                  Lv {user.level ?? 1}
                 </span>
-                {/* Reading Streak */}
-                <span className="bg-emerald-950/40 border border-emerald-600/50 text-emerald-300 text-[10px] px-2 py-0.5 rounded font-mono font-bold flex items-center gap-1">
-                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                  🔥 {(user.readingStreak ?? 0)}
+                <span className="flex items-center gap-1 px-2 py-0.5 rounded-[var(--radius-pill)] bg-[var(--bg-recessed)] border border-[var(--border-hairline)] text-[var(--text-meta-size)] font-mono font-medium whitespace-nowrap">
+                  <span className="w-2 h-2 rounded-full bg-[var(--accent-primary)]" /> {user.readingStreak ?? 0}
                 </span>
                 <button
+                  type="button"
                   onClick={onLogout}
-                  className="text-[#7a7a7a] hover:text-[#8b0000] p-1 transition"
+                  className="p-1.5 text-[var(--text-secondary)] hover:text-[var(--status-error)] rounded hover:bg-[var(--bg-recessed)] transition"
                   title="Logout"
+                  aria-label="Logout"
                 >
-                  <LogOut className="w-3.5 h-3.5" />
+                  <LogOut className="w-4 h-4" aria-hidden="true" />
                 </button>
               </div>
             ) : (
               <button
+                type="button"
                 onClick={onOpenAuth}
-                className="flex items-center gap-2 px-4 py-1.5 bg-[#8b0000] hover:bg-[#a00000] text-white font-mono text-xs uppercase tracking-[0.15em] transition shadow"
+                className="flex items-center gap-2 px-4 py-1.5 rounded-[var(--radius-sm)] bg-[var(--accent-primary)] text-[var(--text-on-accent)] font-ui text-meta font-medium whitespace-nowrap transition shadow-[var(--shadow-raised)]"
               >
-                <UserCheck className="w-3.5 h-3.5 text-white" />
-                <span className="hidden sm:inline">Enter Vault</span>
+                <UserCheck className="w-4 h-4" aria-hidden="true" />
+                <span className="hidden sm:inline whitespace-nowrap">Enter Vault</span>
               </button>
             )}
           </div>
         </div>
       </div>
 
-      {/* ═══════════════════════════════════════════════════════════
-         ROW 2: SEARCH + CATEGORY PILLS (Library tab only)
-         ═════════════════════════════════════════════════════════ */}
+      {/* ROW 2: SEARCH + CATEGORY PILLS (Library tab only) — single search surface */}
       {activeTab === 'library' && (
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-2">
-          <div className="flex items-center gap-3">
+          <div className="flex flex-col md:flex-row items-center gap-3">
             <div className="relative flex-grow max-w-md">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[#7a7a7a]" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-muted)]" aria-hidden="true" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search titles, authors, themes…"
-                className="w-full pl-9 pr-4 py-2 rounded-xl border border-[#2a1a1a] bg-[#050505] text-xs text-[#e5e5e5] placeholder-[#4a4a4a] font-mono focus:outline-none focus:border-[#8b0000] focus:ring-1 focus:ring-[#8b0000] transition-all"
+                className="input pl-9 whitespace-nowrap"
               />
             </div>
             {setShowFavoritesOnly && (
               <button
+                type="button"
                 onClick={() => setShowFavoritesOnly(!showFavoritesOnly)}
-                className={`px-3 py-2 rounded-xl text-xs font-mono font-bold uppercase tracking-wider transition-all ${showFavoritesOnly
-                  ? 'bg-rose-950/80 border-rose-500 text-rose-300 shadow-md'
-                  : 'bg-[#080808] border-[#2a1a1a] text-purple-400 hover:border-purple-600'
+                className={`btn-secondary px-3 whitespace-nowrap ${showFavoritesOnly
+                  ? 'bg-[var(--status-error-soft)] border-[var(--status-error)] text-[var(--status-error)]'
+                  : ''
                 }`}
                 title="Show Favorites"
+                aria-pressed={showFavoritesOnly}
               >
-                <Heart className={`w-3.5 h-3.5 ${showFavoritesOnly ? 'fill-rose-400 text-rose-400' : 'text-purple-400'}`} />
+                <Heart className="w-4 h-4" aria-hidden="true" />
+                <span className="hidden sm:inline whitespace-nowrap">{showFavoritesOnly ? 'Showing Favorites' : 'Favorites'}</span>
               </button>
             )}
           </div>
 
-          <div className="mt-2 flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none font-mono text-[10px] tracking-widest uppercase">
-            <span className="flex-shrink-0 text-[#7a7a7a] ml-[1px]">Realm</span>
+          <div className="mt-3 flex items-center gap-2 overflow-x-auto pb-1 font-ui text-meta tracking-wider whitespace-nowrap">
+            <span className="flex-shrink-0 text-[var(--text-muted)] ml-[1px]">Realm</span>
             {categories.map((cat) => (
               <button
                 key={cat}
+                type="button"
                 onClick={() => setSelectedCategory(cat)}
-                className={`flex-shrink-0 px-3 py-1.5 rounded-full whitespace-nowrap border text-xs font-mono tracking-wider transition-all ${selectedCategory === cat
-                  ? `bg-[#8b0000] text-white border-[#8b0000] shadow-lg shadow-[#7b1f2e]/25`
-                  : `bg-white/5 text-[#7a7a7a] border-[#2a1a1a] hover:bg-white/10 hover:border-[#8b0000]/50 hover:text-white`
+                className={`flex-shrink-0 px-3 py-1.5 rounded-[var(--radius-pill)] border border-[var(--border-hairline)] text-xs font-medium whitespace-nowrap transition-all ${selectedCategory === cat
+                  ? 'bg-[var(--bg-surface)] border-[var(--border-hairline)] text-[var(--text-primary)] shadow-[var(--shadow-raised)]'
+                  : 'text-[var(--text-secondary)] hover:bg-[var(--bg-recessed)] hover:border-[var(--border-hairline)]'
                 }`}
               >
                 {cat}
@@ -339,9 +336,7 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
       )}
 
-      {/* ════════════════════════════════════════════════════════════
-         TOOLS DROPDOWN (secondary features)
-         ═════════════════════════════════════════════════════════ */}
+      {/* TOOLS DROPDOWN (secondary features) */}
       {(onOpenCrazyQuizzes || onOpenWheel || onOpenBossBattle || onOpenTarot || onOpenLeaderboard ||
         onOpenSpeedRun || onOpenNumberGuess || onOpenCodingTutor || onOpenQuiz || onOpenGoals ||
         onOpenNotes || onOpenAchievements || onOpenFriends || onOpenBookTrade ||
@@ -349,42 +344,44 @@ export const Header: React.FC<HeaderProps> = ({
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <div className="flex items-center justify-between gap-3 mb-2">
             <button
+              type="button"
               onClick={() => setToolsOpen(!toolsOpen)}
-              className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-[#2a1a1a] bg-black/40 text-xs font-mono font-bold uppercase tracking-wider hover:bg-white/10 transition-all group"
+              className="flex items-center gap-2 px-3 py-1.5 rounded-[var(--radius-sm)] border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-meta-size)] font-medium uppercase tracking-wider transition-all shadow-[var(--shadow-raised)] group"
+              aria-expanded={toolsOpen}
+              aria-controls="scholars-tools"
             >
-              <Menu className={`w-3.5 h-3.5 ${toolsOpen ? 'rotate-180' : ''}`} />
-              <span>Scholar's Tools</span>
-              <ChevronDown className="w-3 h-3 transition-transform" style={{ transform: toolsOpen ? 'rotate(180deg)' : 'rotate(0deg)' }} />
+              <Menu className={`w-4 h-4 ${toolsOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
+              <span className="hidden sm:inline whitespace-nowrap">Scholar's Tools</span>
+              <ChevronDown className="w-3 h-3" aria-hidden="true" />
             </button>
 
             {onOpenFriends && (
               <button
+                type="button"
                 onClick={onOpenFriends}
-                className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-teal-500/60 bg-teal-950/10 text-teal-300 text-xs font-mono font-bold uppercase tracking-wider hover:bg-teal-950/20 hover:border-teal-500 transition-all"
+                className="flex items-center gap-2 px-3 py-1.5 rounded-[var(--radius-sm)] border border-[var(--accent-primary)] bg-[var(--accent-primary-soft)] text-[var(--text-meta-size)] font-medium whitespace-nowrap transition-all"
               >
-                <Users className="w-3.5 h-3.5 text-teal-400" />
-                <span className="hidden sm:inline">Lounge 💬</span>
+                <Users className="w-4 h-4 text-[var(--accent-primary)]" aria-hidden="true" />
+                <span className="hidden sm:inline whitespace-nowrap">Lounge</span>
               </button>
             )}
           </div>
 
           {toolsOpen && (
-            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-2 mb-4">
+            <div id="scholars-tools" className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-2 mb-4" role="menu">
               {SECONDARY_TOOLS.map((tool) => {
                 const handler = toolHandlers[tool.onOpen];
-
                 if (!handler) return null;
-
                 return (
                   <button
                     key={tool.id}
+                    type="button"
                     onClick={() => { handler(); setToolsOpen(false); }}
-                    className={`flex flex-col items-center gap-1 px-2 py-2 rounded-xl border border-[#2a1a1a] bg-white/5 text-[10px] font-mono font-bold uppercase tracking-wider transition-all group ${
-                      tool.id === 'coding' ? 'text-purple-400' : tool.id === 'speedrun' ? 'text-emerald-400' : tool.id === 'number' ? 'text-pink-400' : tool.id === 'leaderboard' ? 'text-amber-400' : tool.id === 'tarot' ? 'text-indigo-400' : tool.id === 'quiz' ? 'text-purple-400' : tool.id === 'goals' ? 'text-emerald-400' : tool.id === 'notes' ? 'text-indigo-400' : tool.id === 'achievements' ? 'text-amber-400' : tool.id === 'gossip' ? 'text-amber-400' : tool.id === 'bossbattle' ? 'text-red-400' : 'text-[#7a7a7a]'
-                    } hover:bg-white/10 hover:border-[#8b0000]/50 hover:text-white`}
+                    className="flex flex-col items-center gap-1.5 px-2 py-2 rounded-[var(--radius-md)] border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-meta-size)] font-medium transition-all shadow-[var(--shadow-raised)] hover:bg-[var(--bg-elevated)] hover:border-[var(--border-hairline)]"
+                    role="menuitem"
                   >
-                    <tool.icon className="w-4 h-4 mb-0.5" />
-                    <span>{tool.label}</span>
+                    <tool.icon className="w-5 h-5 mb-0.5 text-[var(--text-secondary)] group-hover:text-[var(--accent-primary)]" aria-hidden="true" />
+                    <span className="whitespace-nowrap">{tool.label}</span>
                   </button>
                 );
               })}
@@ -393,45 +390,48 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
       )}
 
-      {/* ════════════════════════════════════════════════════════════
-         MOBILE MENU TRIGGER
-         ═════════════════════════════════════════════════════════ */}
-      <div className="md:hidden max-w-7xl mx-auto px-4 py-2 border-t border-[#2a1a1a]">
+      {/* MOBILE MENU TRIGGER */}
+      <div className="md:hidden max-w-7xl mx-auto px-4 py-2 border-t border-[var(--border-hairline)]">
         <button
+          type="button"
           onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-          className="flex items-center justify-between w-full px-4 py-2 rounded-xl border border-[#2a1a1a] bg-black/40 text-[#e5e5e5] font-mono text-xs font-bold uppercase tracking-wider transition-all hover:bg-white/10"
+          className="flex items-center justify-between w-full px-3 py-2 rounded-[var(--radius-md)] border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-primary)] font-medium text-sm transition-all shadow-[var(--shadow-raised)]"
+          aria-expanded={isMobileMenuOpen}
+          aria-controls="mobile-header-menu"
         >
-          <span>More Options</span>
-          <ChevronDown className="w-3.5 h-3.5 transition-transform" style={{ transform: isMobileMenuOpen ? 'rotate(180deg)' : 'rotate(0deg)' }} />
+          <span className="whitespace-nowrap">More Options</span>
+          <ChevronDown className="w-4 h-4 transition-transform" aria-hidden="true" />
         </button>
 
         {isMobileMenuOpen && (
-          <div className="mt-2 space-y-1">
-            <div className="grid grid-cols-2 gap-2">
+          <div id="mobile-header-menu" className="mt-2 space-y-1 surface shadow-[var(--shadow-floating)]" role="menu">
+            <div className="grid grid-cols-2 gap-2 p-3">
               {SECONDARY_TOOLS.map((tool) => {
                 const handler = toolHandlers[tool.onOpen];
-
                 if (!handler) return null;
-
                 return (
                   <button
                     key={tool.id}
+                    type="button"
                     onClick={() => { handler(); setIsMobileMenuOpen(false); }}
-                    className="flex items-center justify-between px-3 py-2 rounded-lg border border-[#2a1a1a] bg-black/40 text-xs font-mono font-bold text-[#e5e5e5] transition-all hover:bg-white/10"
+                    className="flex items-center justify-between px-3 py-2 rounded-[var(--radius-sm)] border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-primary)] font-medium text-sm transition-all"
+                    role="menuitem"
                   >
-                    <span>{tool.label}</span>
-                    <tool.icon className="w-3.5 h-3.5" />
+                    <span className="whitespace-nowrap">{tool.label}</span>
+                    <tool.icon className="w-4 h-4" aria-hidden="true" />
                   </button>
                 );
               })}
             </div>
             {onOpenFriends && (
               <button
+                type="button"
                 onClick={() => { onOpenFriends(); setIsMobileMenuOpen(false); }}
-                className="flex items-center gap-2 px-3 py-2 rounded-lg border border-teal-500/60 bg-teal-950/10 text-teal-300 text-xs font-mono font-bold hover:bg-teal-950/20 transition-all"
+                className="flex items-center gap-2 px-3 py-2 rounded-[var(--radius-sm)] border border-[var(--accent-primary)] bg-[var(--accent-primary-soft)] text-[var(--text-meta-size)] font-medium whitespace-nowrap transition-all"
+                role="menuitem"
               >
-                <Users className="w-3.5 h-3.5 text-teal-400" />
-                <span>Lounge 💬</span>
+                <Users className="w-4 h-4 text-[var(--accent-primary)]" aria-hidden="true" />
+                <span>Lounge</span>
               </button>
             )}
           </div>

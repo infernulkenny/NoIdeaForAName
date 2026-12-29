@@ -1,6 +1,9 @@
 import React, { useState } from 'react';
 import { UserAccount } from '../types';
-import { Skull, KeyRound, UserPlus, LogIn, X, Sparkles } from 'lucide-react';
+import { LogIn, UserPlus, X } from 'lucide-react';
+import { AvatarGlyph } from './ui/AvatarGlyph';
+import { Modal } from './ui/Modal';
+import { InlineNotice } from './ui/InlineNotice';
 
 interface AuthModalProps {
   isOpen: boolean;
@@ -8,22 +11,26 @@ interface AuthModalProps {
   onLoginSuccess: (user: UserAccount) => void;
 }
 
+const AVATAR_KINDS: { id: 'raven' | 'gargoyle' | 'phantom' | 'alchemist' | 'vampire'; label: string }[] = [
+  { id: 'raven', label: 'Raven' },
+  { id: 'gargoyle', label: 'Gargoyle' },
+  { id: 'phantom', label: 'Phantom' },
+  { id: 'alchemist', label: 'Alchemist' },
+  { id: 'vampire', label: 'Vampire' },
+];
+
 export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onLoginSuccess }) => {
   const [mode, setMode] = useState<'login' | 'register'>('login');
-  
-  // Login form states
+
   const [loginUser, setLoginUser] = useState('');
   const [loginPass, setLoginPass] = useState('');
 
-  // Register form states
   const [regUser, setRegUser] = useState('');
   const [regPass, setRegPass] = useState('');
   const [regPassConf, setRegPassConf] = useState('');
   const [regAvatar, setRegAvatar] = useState<'raven' | 'gargoyle' | 'phantom' | 'alchemist' | 'vampire'>('raven');
 
   const [errorMessage, setErrorMessage] = useState('');
-
-  if (!isOpen) return null;
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
@@ -45,7 +52,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onLoginSu
     try {
       const data = JSON.parse(saved);
       if (data.password !== p) {
-        setErrorMessage('Incorrect password for this gothic vault.');
+        setErrorMessage('Incorrect password for this vault.');
         return;
       }
 
@@ -105,159 +112,148 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onLoginSu
     onClose();
   };
 
+  const title = mode === 'login' ? 'Enter the Vault' : 'Initiate Scholar Record';
+  const subtitle = mode === 'login' ? 'Authenticate your credentials' : 'Create your gothic identity';
+
+  if (!isOpen) return null;
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/95 backdrop-blur-md animate-fade-in">
-      <div className="relative w-full max-w-md bg-[#080808] border border-[#2a1a1a] rounded-none p-6 text-[#d1d1d1] shadow-2xl gothic-glow-crimson">
-        {/* Close Button */}
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title={title}
+      subtitle={subtitle}
+      maxW="min(92vw, 28rem)"
+      showClose
+      aria-label={title}
+    >
+      {/* Mode Selector Tabs */}
+      <div className="flex bg-[var(--bg-recessed)] p-1 mb-4 rounded-[var(--radius-sm)] border border-[var(--border-hairline)] shadow-[var(--shadow-pressed)]">
         <button
-          onClick={onClose}
-          className="absolute top-4 right-4 text-[#7a7a7a] hover:text-[#8b0000] p-1 transition"
+          type="button"
+          onClick={() => { setMode('login'); setErrorMessage(''); }}
+          className={`flex-1 py-2 rounded-[var(--radius-sm)] text-[var(--text-meta-size)] font-medium uppercase tracking-wider whitespace-nowrap transition-all ${mode === 'login'
+            ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-[var(--shadow-raised)]'
+            : 'text-[var(--text-secondary)] hover:bg-[var(--bg-recessed)]'
+          }`}
         >
-          <X className="w-5 h-5" />
+          <LogIn className="w-4 h-4 mr-1.5" aria-hidden="true" />
+          Login
         </button>
-
-        {/* Modal Header */}
-        <div className="text-center mb-6">
-          <div className="w-12 h-12 mx-auto bg-black border border-[#8b0000] flex items-center justify-center text-[#8b0000] mb-2">
-            <Skull className="w-6 h-6 text-[#8b0000]" />
-          </div>
-          <h2 className="font-cinzel text-lg uppercase tracking-[0.15em] font-light text-[#e5e5e5]">
-            {mode === 'login' ? 'Enter the Obsidian Vault' : 'Initiate New Scholar Record'}
-          </h2>
-          <p className="font-garamond italic text-xs text-[#7a7a7a] mt-1">
-            {mode === 'login' ? 'Authenticate your credentials' : 'Create your gothic identity'}
-          </p>
-        </div>
-
-        {/* Mode Selector Tabs */}
-        <div className="flex bg-[#050505] p-1 mb-6 border border-[#2a1a1a]">
-          <button
-            onClick={() => { setMode('login'); setErrorMessage(''); }}
-            className={`flex-1 py-1.5 text-xs font-mono uppercase tracking-wider transition ${
-              mode === 'login' ? 'bg-[#8b0000] text-white shadow' : 'text-[#7a7a7a] hover:text-white'
-            }`}
-          >
-            <LogIn className="inline w-3.5 h-3.5 mr-1" /> Login
-          </button>
-          <button
-            onClick={() => { setMode('register'); setErrorMessage(''); }}
-            className={`flex-1 py-1.5 text-xs font-mono uppercase tracking-wider transition ${
-              mode === 'register' ? 'bg-[#8b0000] text-white shadow' : 'text-[#7a7a7a] hover:text-white'
-            }`}
-          >
-            <UserPlus className="inline w-3.5 h-3.5 mr-1" /> Register
-          </button>
-        </div>
-
-        {errorMessage && (
-          <div className="mb-4 p-2.5 bg-[#050505] border border-[#8b0000] text-[#8b0000] text-xs text-center font-mono">
-            {errorMessage}
-          </div>
-        )}
-
-        {/* Form Content */}
-        {mode === 'login' ? (
-          <form onSubmit={handleLogin} className="space-y-4">
-            <div>
-              <label className="block text-xs font-mono text-[#7a7a7a] uppercase tracking-wider mb-1">Scholar Username</label>
-              <input
-                type="text"
-                value={loginUser}
-                onChange={(e) => setLoginUser(e.target.value)}
-                placeholder="Enter username"
-                className="w-full bg-[#050505] border border-[#2a1a1a] rounded-none px-3 py-2 text-xs text-[#e5e5e5] placeholder-[#4a4a4a] focus:outline-none focus:border-[#8b0000] font-mono"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-mono text-[#7a7a7a] uppercase tracking-wider mb-1">Secret Password</label>
-              <input
-                type="password"
-                value={loginPass}
-                onChange={(e) => setLoginPass(e.target.value)}
-                placeholder="••••••••"
-                className="w-full bg-[#050505] border border-[#2a1a1a] rounded-none px-3 py-2 text-xs text-[#e5e5e5] placeholder-[#4a4a4a] focus:outline-none focus:border-[#8b0000] font-mono"
-              />
-            </div>
-
-            <button
-              type="submit"
-              className="w-full py-2.5 bg-[#8b0000] hover:bg-[#a00000] border border-[#8b0000] text-white font-mono text-xs uppercase tracking-wider transition shadow-lg mt-2"
-            >
-              Unlock Vault Access
-            </button>
-          </form>
-        ) : (
-          <form onSubmit={handleRegister} className="space-y-3">
-            <div>
-              <label className="block text-xs font-mono text-[#7a7a7a] uppercase tracking-wider mb-1">New Scholar Username</label>
-              <input
-                type="text"
-                value={regUser}
-                onChange={(e) => setRegUser(e.target.value)}
-                placeholder="Choose username"
-                className="w-full bg-[#050505] border border-[#2a1a1a] rounded-none px-3 py-2 text-xs text-[#e5e5e5] placeholder-[#4a4a4a] focus:outline-none focus:border-[#8b0000] font-mono"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-mono text-[#7a7a7a] uppercase tracking-wider mb-1">Password</label>
-              <input
-                type="password"
-                value={regPass}
-                onChange={(e) => setRegPass(e.target.value)}
-                placeholder="••••••••"
-                className="w-full bg-[#050505] border border-[#2a1a1a] rounded-none px-3 py-2 text-xs text-[#e5e5e5] placeholder-[#4a4a4a] focus:outline-none focus:border-[#8b0000] font-mono"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-mono text-[#7a7a7a] uppercase tracking-wider mb-1">Confirm Password</label>
-              <input
-                type="password"
-                value={regPassConf}
-                onChange={(e) => setRegPassConf(e.target.value)}
-                placeholder="••••••••"
-                className="w-full bg-[#050505] border border-[#2a1a1a] rounded-none px-3 py-2 text-xs text-[#e5e5e5] placeholder-[#4a4a4a] focus:outline-none focus:border-[#8b0000] font-mono"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-mono text-[#7a7a7a] uppercase tracking-wider mb-1">Gothic Persona Avatar</label>
-              <div className="grid grid-cols-5 gap-2">
-                {[
-                  { id: 'raven', icon: '🐦‍⬛', label: 'Raven' },
-                  { id: 'gargoyle', icon: '🗿', label: 'Gargoyle' },
-                  { id: 'phantom', icon: '👻', label: 'Phantom' },
-                  { id: 'alchemist', icon: '🧪', label: 'Alchemist' },
-                  { id: 'vampire', icon: '🧛', label: 'Vampire' },
-                ].map((av) => (
-                  <button
-                    key={av.id}
-                    type="button"
-                    onClick={() => setRegAvatar(av.id as any)}
-                    className={`flex flex-col items-center justify-center p-2 rounded-none border transition ${
-                      regAvatar === av.id
-                        ? 'bg-[#8b0000] border-[#8b0000] text-white shadow-lg'
-                        : 'bg-[#050505] border-[#2a1a1a] text-[#7a7a7a] hover:border-[#8b0000]'
-                    }`}
-                  >
-                    <span className="text-lg">{av.icon}</span>
-                    <span className="text-[10px] font-mono mt-0.5">{av.label}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <button
-              type="submit"
-              className="w-full py-2.5 bg-[#8b0000] hover:bg-[#a00000] border border-[#8b0000] text-white font-mono text-xs uppercase tracking-wider transition shadow-lg mt-2"
-            >
-              Inscribe Record & Register
-            </button>
-          </form>
-        )}
+        <button
+          type="button"
+          onClick={() => { setMode('register'); setErrorMessage(''); }}
+          className={`flex-1 py-2 rounded-[var(--radius-sm)] text-[var(--text-meta-size)] font-medium uppercase tracking-wider whitespace-nowrap transition-all ${mode === 'register'
+            ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-[var(--shadow-raised)]'
+            : 'text-[var(--text-secondary)] hover:bg-[var(--bg-recessed)]'
+          }`}
+        >
+          <UserPlus className="w-4 h-4 mr-1.5" aria-hidden="true" />
+          Register
+        </button>
       </div>
-    </div>
+
+      {errorMessage && (
+        <InlineNotice type="error" message={errorMessage} className="mb-4" />
+      )}
+
+      {/* Form Content */}
+      {mode === 'login' ? (
+        <form onSubmit={handleLogin} className="space-y-3">
+          <div>
+            <label className="block text-[var(--text-meta-size)] font-medium text-[var(--text-secondary)] mb-1.5 whitespace-nowrap">Scholar Username</label>
+            <input
+              type="text"
+              autoCapitalize="none"
+              value={loginUser}
+              onChange={(e) => setLoginUser(e.target.value)}
+              placeholder="Enter username"
+              className="input"
+            />
+          </div>
+
+          <div>
+            <label className="block text-[var(--text-meta-size)] font-medium text-[var(--text-secondary)] mb-1.5 whitespace-nowrap">Secret Password</label>
+            <input
+              type="password"
+              value={loginPass}
+              onChange={(e) => setLoginPass(e.target.value)}
+              placeholder="••••••••"
+              className="input"
+            />
+          </div>
+
+          <button
+            type="submit"
+            className="w-full btn-primary whitespace-nowrap mt-2"
+          >
+            Unlock Vault Access
+          </button>
+        </form>
+      ) : (
+        <form onSubmit={handleRegister} className="space-y-3">
+          <div>
+            <label className="block text-[var(--text-meta-size)] font-medium text-[var(--text-secondary)] mb-1.5 whitespace-nowrap">New Scholar Username</label>
+            <input
+              type="text"
+              autoCapitalize="none"
+              value={regUser}
+              onChange={(e) => setRegUser(e.target.value)}
+              placeholder="Choose username"
+              className="input"
+            />
+          </div>
+
+          <div>
+            <label className="block text-[var(--text-meta-size)] font-medium text-[var(--text-secondary)] mb-1.5 whitespace-nowrap">Password</label>
+            <input
+              type="password"
+              value={regPass}
+              onChange={(e) => setRegPass(e.target.value)}
+              placeholder="••••••••"
+              className="input"
+            />
+          </div>
+
+          <div>
+            <label className="block text-[var(--text-meta-size)] font-medium text-[var(--text-secondary)] mb-1.5 whitespace-nowrap">Confirm Password</label>
+            <input
+              type="password"
+              value={regPassConf}
+              onChange={(e) => setRegPassConf(e.target.value)}
+              placeholder="••••••••"
+              className="input"
+            />
+          </div>
+
+          <div>
+            <label className="block text-[var(--text-meta-size)] font-medium text-[var(--text-secondary)] mb-2 whitespace-nowrap">Gothic Persona Avatar</label>
+            <div className="grid grid-cols-5 gap-2">
+              {AVATAR_KINDS.map((av) => (
+                <button
+                  key={av.id}
+                  type="button"
+                  onClick={() => setRegAvatar(av.id)}
+                  className={`flex flex-col items-center justify-center p-2 rounded-[var(--radius-sm)] border text-[var(--text-meta-size)] font-medium transition-all shadow-[var(--shadow-raised)] ${regAvatar === av.id
+                    ? 'bg-[var(--bg-surface)] border-[var(--border-hairline)] text-[var(--text-primary)]'
+                    : 'text-[var(--text-secondary)] hover:bg-[var(--bg-recessed)] hover:border-[var(--border-hairline)]'
+                  }`}
+                >
+                  <AvatarGlyph kind={av.id} size={16} decorative className="mb-1" />
+                  <span className="whitespace-nowrap">{av.label}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            className="w-full btn-primary whitespace-nowrap mt-2"
+          >
+            Inscribe Record & Register
+          </button>
+        </form>
+      )}
+    </Modal>
   );
 };

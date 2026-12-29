@@ -1,25 +1,20 @@
 import React, { useState } from 'react';
 import { UserAccount } from '../types';
-import { useTheme } from '../themes/ThemeContext';
-import { User, Shield, Trophy, Award, CheckCircle2, X, Edit3, Sparkles, Key, BookOpen, Crown, ExternalLink } from 'lucide-react';
+import { Shield, Trophy, Award, CheckCircle2, X, Edit3, Key, BookOpen, Crown, ExternalLink, PenTool, Star as StarIcon } from 'lucide-react';
+import { AvatarGlyph } from './ui/AvatarGlyph';
+import { Modal } from './ui/Modal';
+import { Numeric } from './ui/Numeric';
+import { CheckDraw } from './ui/CheckDraw';
 
-interface UserProfileModalProps {
-  isOpen: boolean;
-  onClose: () => void;
-  user: UserAccount | null;
-  onSaveProfile: (updatedUser: UserAccount) => void;
-  unlockedCount?: number;
-}
-
-const AVATAR_OPTIONS = [
-  { id: 'raven', emoji: '🐦‍⬛', label: 'Raven Scholar' },
-  { id: 'gargoyle', emoji: '🗿', label: 'Stone Gargoyle' },
-  { id: 'phantom', emoji: '👻', label: 'Spectral Phantom' },
-  { id: 'alchemist', emoji: '🧪', label: 'Dark Alchemist' },
-  { id: 'vampire', emoji: '🧛', label: 'Noble Vampire' },
-  { id: 'dragon', emoji: '🐉', label: 'Dragon Archmage' },
-  { id: 'wizard', emoji: '🧙', label: 'Arcane Wizard' },
-  { id: 'cyberpunk', emoji: '⚔️', label: 'Cyberpunk Knight' },
+const AVATAR_OPTIONS: { id: UserAccount['avatar']; label: string }[] = [
+  { id: 'raven', label: 'Raven Scholar' },
+  { id: 'gargoyle', label: 'Stone Gargoyle' },
+  { id: 'phantom', label: 'Spectral Phantom' },
+  { id: 'alchemist', label: 'Dark Alchemist' },
+  { id: 'vampire', label: 'Noble Vampire' },
+  { id: 'dragon', label: 'Dragon Archmage' },
+  { id: 'wizard', label: 'Arcane Wizard' },
+  { id: 'cyberpunk', label: 'Cyberpunk Knight' },
 ] as const;
 
 const AVAILABLE_TITLES = [
@@ -32,6 +27,14 @@ const AVAILABLE_TITLES = [
   'Keeper of the Athenaeum',
 ];
 
+interface UserProfileModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  user: UserAccount | null;
+  onSaveProfile: (updatedUser: UserAccount) => void;
+  unlockedCount?: number;
+}
+
 export const UserProfileModal: React.FC<UserProfileModalProps> = ({
   isOpen,
   onClose,
@@ -39,8 +42,6 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
   onSaveProfile,
   unlockedCount = 0,
 }) => {
-  const { theme } = useTheme();
-
   const [username, setUsername] = useState(user?.username || '');
   const [avatar, setAvatar] = useState<UserAccount['avatar']>(user?.avatar || 'raven');
   const [activeTitle, setActiveTitle] = useState(user?.title || 'Grand Codex Scholar');
@@ -63,11 +64,9 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
   };
 
   const handleConnectGoogle = () => {
-    // Simulate Google Sign-In connection
     const fakeGoogle = {
       email: `${username.toLowerCase().replace(/\s+/g, '')}.scholar@gmail.com`,
       name: `${username} (Google Verified)`,
-      avatarUrl: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&q=80&w=150',
       connectedAt: new Date().toLocaleDateString(),
     };
     setGoogleAccount(fakeGoogle);
@@ -90,208 +89,173 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-md animate-in fade-in">
-      <div
-        className="relative w-full max-w-xl overflow-hidden rounded-2xl border-2 p-6 shadow-2xl space-y-6"
-        style={{
-          background: `linear-gradient(180deg, ${theme.colors.bgHeader}, ${theme.colors.bgBase})`,
-          borderColor: theme.colors.primary,
-          boxShadow: `0 0 40px ${theme.colors.accentGlow}`,
-          color: theme.colors.textPrimary,
-        }}
-      >
-        {/* Header */}
-        <div className="flex items-center justify-between border-b pb-4" style={{ borderColor: `${theme.colors.primary}40` }}>
-          <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-xl flex items-center justify-center text-2xl border-2 shadow-lg" style={{ background: `${theme.colors.primary}20`, borderColor: theme.colors.primary }}>
-              {AVATAR_OPTIONS.find((a) => a.id === avatar)?.emoji || '📜'}
-            </div>
-            <div>
-              <h3 className="font-cinzel text-xl font-bold tracking-wide flex items-center gap-2" style={{ color: theme.colors.textPrimary }}>
-                Scholar Profile Vault 👤
-              </h3>
-              <p className="text-xs font-mono" style={{ color: theme.colors.textMuted }}>
-                Customize identity, titles, avatar & Google integration
-              </p>
-            </div>
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title="Scholar Profile Vault"
+      subtitle="Customize identity, titles, avatar & Google integration"
+      maxW="min(92vw, 30rem)"
+      showClose
+      aria-label="User profile"
+    >
+      <div className="space-y-5 max-h-[70vh] overflow-y-auto pr-1">
+        {/* Display Name Section */}
+        <div className="space-y-2">
+          <label className="block text-[var(--text-meta-size)] font-medium text-[var(--text-secondary)] uppercase tracking-wider whitespace-nowrap">
+            <Edit3 className="w-3.5 h-3.5 mr-1.5" aria-hidden="true" />
+            Display Username
+          </label>
+          <div className="flex gap-2">
+            <input
+              type="text"
+              autoCapitalize="none"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              className="input whitespace-nowrap"
+              placeholder="Enter new username…"
+            />
+            <button
+              type="button"
+              onClick={handleSave}
+              className="btn-primary whitespace-nowrap"
+            >
+              {isSaved ? 'Saved!' : 'Save Name'}
+              {isSaved && <CheckDraw checked size={14} className="ml-2" />}
+            </button>
           </div>
-          <button onClick={onClose} className="p-2 rounded-lg hover:bg-black/30 text-gray-400 hover:text-white">
-            <X className="w-5 h-5" />
-          </button>
         </div>
 
-        <div className="space-y-5 max-h-[70vh] overflow-y-auto pr-1">
-          {/* Display Name Section */}
-          <div className="space-y-2">
-            <label className="text-xs font-mono font-bold uppercase tracking-wider block" style={{ color: theme.colors.textMuted }}>
-              ✏️ Display Username:
-            </label>
-            <div className="flex gap-2">
-              <input
-                type="text"
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                className="flex-1 px-4 py-2.5 rounded-xl font-mono text-sm bg-black/60 border focus:outline-none focus:ring-2"
-                style={{
-                  borderColor: `${theme.colors.primary}60`,
-                  color: theme.colors.textPrimary,
-                }}
-                placeholder="Enter new username..."
-              />
+        {/* Active Title Selector */}
+        <div className="space-y-2">
+          <label className="block text-[var(--text-meta-size)] font-medium text-[var(--text-secondary)] uppercase tracking-wider whitespace-nowrap">
+            <Award className="w-3.5 h-3.5 mr-1.5" aria-hidden="true" />
+            Active Scholar Title
+          </label>
+          <div className="grid grid-cols-2 gap-2">
+            {AVAILABLE_TITLES.map((t) => (
               <button
-                onClick={handleSave}
-                className="px-4 py-2.5 rounded-xl text-xs font-mono font-bold uppercase tracking-wider transition-all shadow-md"
-                style={{
-                  background: theme.colors.primary,
-                  color: theme.colors.selectionText,
-                }}
+                key={t}
+                type="button"
+                onClick={() => setActiveTitle(t)}
+                className={`px-3 py-2 rounded-[var(--radius-sm)] border text-[var(--text-meta-size)] font-medium whitespace-nowrap truncate transition-all text-left ${activeTitle === t
+                  ? 'bg-[var(--accent-secondary-soft)] border-[var(--accent-secondary-strong)] text-[var(--accent-secondary-strong)] font-semibold'
+                  : 'border-[var(--border-hairline)] text-[var(--text-secondary)] hover:bg-[var(--bg-recessed)] hover:border-[var(--border-hairline)]'
+                }`}
               >
-                {isSaved ? 'Saved! ✓' : 'Save Name'}
+                {activeTitle === t ? <Crown className="w-3 h-3 mr-1.5" aria-hidden="true" /> : <StarIcon className="w-3 h-3 mr-1.5" aria-hidden="true" />}
+                {t}
               </button>
-            </div>
+            ))}
           </div>
+        </div>
 
-          {/* Active Title Selector */}
-          <div className="space-y-2">
-            <label className="text-xs font-mono font-bold uppercase tracking-wider block" style={{ color: theme.colors.textMuted }}>
-              👑 Active Scholar Title:
-            </label>
-            <div className="grid grid-cols-2 gap-2">
-              {AVAILABLE_TITLES.map((t) => (
-                <button
-                  key={t}
-                  onClick={() => setActiveTitle(t)}
-                  className={`px-3 py-2 rounded-xl text-xs font-mono text-left border transition-all truncate ${
-                    activeTitle === t
-                      ? 'border-amber-400 bg-amber-950/40 text-amber-300 font-bold shadow-md'
-                      : 'border-gray-800 bg-black/30 text-gray-400 hover:text-white'
-                  }`}
-                >
-                  {activeTitle === t ? '👑 ' : '✦ '}
-                  {t}
-                </button>
-              ))}
-            </div>
+        {/* Avatar Selector Grid */}
+        <div className="space-y-2">
+          <label className="block text-[var(--text-meta-size)] font-medium text-[var(--text-secondary)] uppercase tracking-wider whitespace-nowrap">
+            <BookOpen className="w-3.5 h-3.5 mr-1.5" aria-hidden="true" />
+            Choose Avatar Persona
+          </label>
+          <div className="grid grid-cols-4 gap-2">
+            {AVATAR_OPTIONS.map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => setAvatar(opt.id)}
+                className={`p-2 rounded-[var(--radius-sm)] border flex flex-col items-center gap-1.5 transition-all shadow-[var(--shadow-raised)] ${avatar === opt.id
+                  ? 'bg-[var(--accent-primary-soft)] border-[var(--accent-primary)] text-[var(--accent-primary)]'
+                  : 'border-[var(--border-hairline)] text-[var(--text-secondary)] hover:bg-[var(--bg-recessed)] hover:border-[var(--border-hairline)]'
+                }`}
+              >
+                <AvatarGlyph kind={opt.id} size={16} decorative />
+                <span className="font-mono text-[var(--text-meta-size)] truncate whitespace-nowrap">{opt.label}</span>
+              </button>
+            ))}
           </div>
+        </div>
 
-          {/* Avatar Selector Grid */}
-          <div className="space-y-2">
-            <label className="text-xs font-mono font-bold uppercase tracking-wider block" style={{ color: theme.colors.textMuted }}>
-              🎭 Choose Avatar Persona:
-            </label>
-            <div className="grid grid-cols-4 gap-2">
-              {AVATAR_OPTIONS.map((opt) => (
-                <button
-                  key={opt.id}
-                  onClick={() => setAvatar(opt.id as any)}
-                  className={`p-3 rounded-xl border flex flex-col items-center gap-1 transition-all ${
-                    avatar === opt.id
-                      ? 'border-2 scale-105 shadow-lg'
-                      : 'border-gray-800 bg-black/30 hover:bg-black/50'
-                  }`}
-                  style={{
-                    borderColor: avatar === opt.id ? theme.colors.primary : undefined,
-                    background: avatar === opt.id ? `${theme.colors.primary}20` : undefined,
-                  }}
-                >
-                  <span className="text-2xl">{opt.emoji}</span>
-                  <span className="text-[10px] font-mono text-center truncate w-full" style={{ color: theme.colors.textMuted }}>
-                    {opt.label}
-                  </span>
-                </button>
-              ))}
+        {/* Google Account Integration Section */}
+        <div className="surface-recessed shadow-[var(--shadow-pressed)] p-4 rounded-[var(--radius-md)] border border-[var(--border-hairline)] space-y-3">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <ExternalLink className="w-4 h-4 text-[var(--text-secondary)]" aria-hidden="true" />
+              <span className="block text-[var(--text-meta-size)] font-medium text-[var(--text-primary)] uppercase tracking-wider whitespace-nowrap">Google Account Sync</span>
             </div>
-          </div>
-
-          {/* Google Account Integration Section */}
-          <div className="p-4 rounded-xl border bg-black/40 space-y-3" style={{ borderColor: `${theme.colors.primary}40` }}>
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <span className="text-lg">🌐</span>
-                <span className="text-xs font-mono font-bold uppercase tracking-wider" style={{ color: theme.colors.textPrimary }}>
-                  Google Account Sync
-                </span>
-              </div>
-              {googleAccount ? (
-                <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-emerald-950 border border-emerald-500 text-emerald-300 flex items-center gap-1">
-                  <CheckCircle2 className="w-3 h-3" /> Connected
-                </span>
-              ) : (
-                <span className="text-[10px] font-mono text-gray-500">Not Synced</span>
-              )}
-            </div>
-
             {googleAccount ? (
-              <div className="flex items-center justify-between bg-black/60 p-3 rounded-xl border border-emerald-500/40">
-                <div className="flex items-center gap-3">
-                  <img
-                    src={googleAccount.avatarUrl}
-                    alt="Google Avatar"
-                    className="w-9 h-9 rounded-full border-2 border-emerald-400"
-                  />
-                  <div>
-                    <p className="text-xs font-bold text-white">{googleAccount.name}</p>
-                    <p className="text-[10px] font-mono text-emerald-400">{googleAccount.email}</p>
-                  </div>
-                </div>
-                <button
-                  onClick={handleDisconnectGoogle}
-                  className="px-3 py-1 rounded-lg bg-red-950/80 border border-red-500 text-red-300 text-[10px] font-mono font-bold hover:bg-red-900"
-                >
-                  Disconnect
-                </button>
-              </div>
+              <span className="px-2 py-0.5 rounded-[var(--radius-pill)] border border-[var(--status-success)] bg-[var(--status-success-soft)] text-[var(--status-success)] text-[var(--text-meta-size)] font-medium whitespace-nowrap flex items-center gap-1.5">
+                <CheckCircle2 className="w-3 h-3" aria-hidden="true" />
+                Connected
+              </span>
             ) : (
-              <button
-                onClick={handleConnectGoogle}
-                className="w-full py-2.5 rounded-xl bg-white text-gray-900 hover:bg-gray-100 font-mono text-xs font-bold flex items-center justify-center gap-2 shadow-lg transition-all"
-              >
-                <svg className="w-4 h-4" viewBox="0 0 24 24">
-                  <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
-                  <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
-                  <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" />
-                  <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" />
-                </svg>
-                <span>Connect Google Account (+250 XP & +150 Coins)</span>
-              </button>
+              <span className="font-mono text-[var(--text-meta-size)] text-[var(--text-muted)]">Not Synced</span>
             )}
           </div>
 
-          {/* Account Stats Grid */}
-          <div className="grid grid-cols-4 gap-2 pt-2 border-t" style={{ borderColor: `${theme.colors.primary}30` }}>
-            <div className="p-3 rounded-xl bg-black/40 border border-gray-800 text-center">
-              <span className="text-[10px] font-mono block text-gray-400 uppercase">XP Level</span>
-              <span className="text-base font-mono font-bold text-purple-400">⚡ {user.xp || 150}</span>
+          {googleAccount ? (
+            <div className="surface-recessed shadow-[var(--shadow-pressed)] p-3 rounded-[var(--radius-sm)] border border-[var(--border-hairline)] flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <img
+                  src={`https://ui-avatars.com/api/?name=${encodeURIComponent(googleAccount.name)}&background=random`}
+                  alt="Google Avatar"
+                  className="w-9 h-9 rounded-full border border-[var(--border-hairline)]"
+                  loading="lazy"
+                />
+                <div>
+                  <p className="font-mono text-sm text-[var(--text-primary)] font-bold">{googleAccount.name}</p>
+                  <p className="font-mono text-[var(--text-meta-size)] text-[var(--text-muted)]">{googleAccount.email}</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={handleDisconnectGoogle}
+                className="px-3 py-1 rounded-[var(--radius-sm)] border border-[var(--status-error)] bg-[var(--status-error-soft)] text-[var(--status-error)] font-mono text-[var(--text-meta-size)] font-medium whitespace-nowrap hover:bg-[var(--status-error)] hover:text-[var(--text-on-status)]"
+              >
+                Disconnect
+              </button>
             </div>
-            <div className="p-3 rounded-xl bg-black/40 border border-gray-800 text-center">
-              <span className="text-[10px] font-mono block text-gray-400 uppercase">Coins</span>
-              <span className="text-base font-mono font-bold text-amber-400">🪙 {user.coins ?? 200}</span>
-            </div>
-            <div className="p-3 rounded-xl bg-black/40 border border-gray-800 text-center">
-              <span className="text-[10px] font-mono block text-gray-400 uppercase">Unlocked</span>
-              <span className="text-base font-mono font-bold text-emerald-400">📚 {unlockedCount}</span>
-            </div>
-            <div className="p-3 rounded-xl bg-black/40 border border-gray-800 text-center">
-              <span className="text-[10px] font-mono block text-gray-400 uppercase">Discount</span>
-              <span className="text-base font-mono font-bold text-rose-400">{Math.round((1 - user.discountRate) * 100)}%</span>
-            </div>
-          </div>
+          ) : (
+            <button
+              type="button"
+              onClick={handleConnectGoogle}
+              className="w-full btn-secondary whitespace-nowrap"
+            >
+              <ExternalLink className="w-4 h-4" aria-hidden="true" />
+              <span className="hidden sm:inline whitespace-nowrap">Connect Google Account</span>
+            </button>
+          )}
         </div>
 
-        {/* Footer Actions */}
-        <div className="flex justify-end gap-3 border-t pt-3" style={{ borderColor: `${theme.colors.primary}30` }}>
-          <button
-            onClick={handleSave}
-            className="w-full py-3 rounded-xl font-mono text-xs font-bold uppercase tracking-widest shadow-xl transition-all"
-            style={{
-              background: theme.colors.primary,
-              color: theme.colors.selectionText,
-            }}
-          >
-            {isSaved ? '✅ Changes Saved to Vault!' : 'Save Profile Changes'}
-          </button>
+        {/* Account Stats Grid */}
+        <div className="grid grid-cols-4 gap-[var(--space-xs)] pt-2 border-t border-[var(--border-hairline)]">
+          <div className="surface-recessed shadow-[var(--shadow-pressed)] p-3 rounded-[var(--radius-sm)] border border-[var(--border-hairline)] text-center">
+            <span className="font-mono text-[var(--text-meta-size)] block text-[var(--text-muted)] uppercase whitespace-nowrap">XP</span>
+            <span className="font-mono numeric text-base font-semibold text-[var(--text-primary)]"><Numeric value={user.xp ?? 150} /></span>
+          </div>
+          <div className="surface-recessed shadow-[var(--shadow-pressed)] p-3 rounded-[var(--radius-sm)] border border-[var(--border-hairline)] text-center">
+            <span className="font-mono text-[var(--text-meta-size)] block text-[var(--text-muted)] uppercase whitespace-nowrap">Coins</span>
+            <span className="font-mono numeric text-base font-semibold text-[var(--accent-primary)]"><Numeric value={user.coins ?? 200} /></span>
+          </div>
+          <div className="surface-recessed shadow-[var(--shadow-pressed)] p-3 rounded-[var(--radius-sm)] border border-[var(--border-hairline)] text-center">
+            <span className="font-mono text-[var(--text-meta-size)] block text-[var(--text-muted)] uppercase whitespace-nowrap">Unlocked</span>
+            <span className="font-mono numeric text-base font-semibold text-[var(--text-secondary)]">{unlockedCount}</span>
+          </div>
+          <div className="surface-recessed shadow-[var(--shadow-pressed)] p-3 rounded-[var(--radius-sm)] border border-[var(--border-hairline)] text-center">
+            <span className="font-mono text-[var(--text-meta-size)] block text-[var(--text-muted)] uppercase whitespace-nowrap">Discount</span>
+            <span className="font-mono numeric text-base font-semibold text-[var(--text-secondary)]">{Math.round((1 - user.discountRate) * 100)}%</span>
+          </div>
         </div>
       </div>
-    </div>
+
+      {/* Footer Actions */}
+      <div className="border-t border-[var(--border-hairline)] pt-4 flex justify-end">
+        <button
+          type="button"
+          onClick={handleSave}
+          className="btn-primary whitespace-nowrap"
+        >
+          {isSaved ? 'Changes Saved to Vault!' : 'Save Profile Changes'}
+          {isSaved && <CheckDraw checked size={14} className="ml-2" />}
+        </button>
+      </div>
+    </Modal>
   );
 };

@@ -33,7 +33,8 @@ import { AlternateEndingModal } from './components/AlternateEndingModal';
 import { OverseerModal } from './components/OverseerModal';
 import { GossipFeedModal } from './components/GossipFeedModal';
 import { AICodingTutor } from './components/AICodingTutor';
-import { BookOpen, Skull, Sparkles, Shield, Key } from 'lucide-react';
+import { Skull } from 'lucide-react';
+import { ToastHost, noticeBus } from './components/ui/ToastHost';
 
 const CATEGORIES = [
   'All Categories',
@@ -50,7 +51,7 @@ const CATEGORIES = [
 ];
 
 export default function App() {
-  const { theme } = useTheme();
+  const { theme, mode, toggleMode } = useTheme();
   const [user, setUser] = useState<UserAccount | null>(null);
   const [issuedBooks, setIssuedBooks] = useState<IssuedBook[]>([]);
   const [notes, setNotes] = useState<BookNote[]>([]);
@@ -59,7 +60,6 @@ export default function App() {
 
   // ─── Calculate Level from XP ─────────────────────────────────────────────
   const calculateLevel = (xp: number) => {
-    // Level 1 = 0 XP, Level 2 = 100 XP, Level 3 = 250 XP, etc. (quadratic growth)
     let level = 1;
     let xpNeeded = 100;
     while (xp >= xpNeeded) {
@@ -72,7 +72,7 @@ export default function App() {
   // ─── Log Reading Minutes ────────────────────────────────────────────────
   const logReadingMinutes = (bookId: string, bookTitle: string, minutes: number) => {
     if (!user) return;
-    const xpEarned = Math.floor(minutes / 2) + 10; // 10 base XP + 1 XP per 2 minutes
+    const xpEarned = Math.floor(minutes / 2) + 10;
     const session: ReadingSession = {
       id: `session-${Date.now()}`,
       bookId,
@@ -82,21 +82,19 @@ export default function App() {
       xpEarned,
     };
 
-    // Update streak
     const today = new Date().toDateString();
     const lastRead = user.lastReadDate ? new Date(user.lastReadDate).toDateString() : null;
     let newStreak = user.readingStreak || 0;
     if (lastRead === today) {
-      // Already counted today, streak stays
     } else if (lastRead) {
       const yesterday = new Date(Date.now() - 86400000).toDateString();
       if (lastRead === yesterday) {
         newStreak += 1;
       } else {
-        newStreak = 1; // streak broken, restart at 1
+        newStreak = 1;
       }
     } else {
-      newStreak = 1; // first time reading
+      newStreak = 1;
     }
 
     const updatedUser: UserAccount = {
@@ -128,7 +126,11 @@ export default function App() {
     setUser(updatedUser);
     localStorage.setItem(`user_${updatedUser.username}`, JSON.stringify(updatedUser));
     syncUserToServer(updatedUser);
-    alert(`🏆 Book Completed!\n"${book.title}"\n+${xpBonus} XP!\nLevel: ${updatedUser.level}`);
+    noticeBus.push({
+      type: 'success',
+      message: `Book Completed — "${book.title}" (+${xpBonus} XP, Level ${updatedUser.level})`,
+      ttl: 6000,
+    });
   };
 
   const [searchQuery, setSearchQuery] = useState('');
@@ -286,7 +288,6 @@ export default function App() {
     setIssuedBooks(updated);
   };
 
-  // ─── Sync user data to server (so overseer can see it) ───────────────────
   const syncUserToServer = async (account: UserAccount) => {
     try {
       await fetch(`/api/users/${encodeURIComponent(account.username)}`, {
@@ -295,7 +296,6 @@ export default function App() {
         body: JSON.stringify(account),
       });
     } catch (e) {
-      // Server may be offline in dev; silently fail, localStorage still works
       console.debug('Server sync skipped:', e);
     }
   };
@@ -312,7 +312,6 @@ export default function App() {
     setUser(accountWithSeen);
     localStorage.setItem('active_gothic_user', account.username);
     loadIssuedBooks(account.username);
-    // Try to load server-side data if available, merge with local
     try {
       const res = await fetch(`/api/users/${encodeURIComponent(account.username)}`);
       if (res.ok) {
@@ -352,7 +351,13 @@ export default function App() {
     }
     const currentCoins = user.coins ?? 200;
     if (currentCoins < amount) {
-      alert(`⚠️ Insufficient Obsidian Coins! You have 🪙 ${currentCoins} coins, but 🪙 ${amount} coins are required.`);
+      noticeBus.push({
+        type: 'error',
+        message: `Insufficient Obsidian Coins — you have ${currentCoins}, need ${amount}. Earn more by reading or completing quests.`,
+        actionLabel: 'Earn Coins',
+        onAction: () => setIsCrazyQuizzesOpen(true),
+        ttl: 7000,
+      });
       return false;
     }
     const updated = {
@@ -370,12 +375,22 @@ export default function App() {
     }
     const currentUnlocked = user.unlockedBookIds || [];
     if (currentUnlocked.includes(book.id)) {
-      alert(`"${book.title}" is already unlocked in your library!`);
+      noticeBus.push({
+        type: 'info',
+        message: `"${book.title}" is already unlocked in your library.`,
+        ttl: 5000,
+      });
       return;
     }
     const currentCoins = user.coins ?? 200;
     if (currentCoins < cost) {
-      alert(`⚠️ Insufficient Obsidian Coins! You have 🪙 ${currentCoins} coins, but unlocking "${book.title}" costs 🪙 ${cost} coins.`);
+      noticeBus.push({
+        type: 'error',
+        message: `Insufficient Obsidian Coins — you have ${currentCoins}, unlocking "${book.title}" costs ${cost}.`,
+        actionLabel: 'Earn Coins',
+        onAction: () => setIsCrazyQuizzesOpen(true),
+        ttl: 7000,
+      });
       return;
     }
 
@@ -386,8 +401,13 @@ export default function App() {
       unlockedBookIds: updatedUnlocked,
     };
     saveUserData(updatedUser);
-    alert(`🎉 Successfully unlocked "${book.title}" for 🪙 ${cost} Obsidian Coins!\nOpening PDF Reader...`);
-    setSelectedPdfBook(book);
+    noticeBus.push({
+      type: 'success',
+      message: `Unlocked "${book.title}" for ${cost} Obsidian Coins — opening Reader.`,
+      actionLabel: 'Open Reader',
+      onAction: () => setSelectedPdfBook(book),
+      ttl: 6000,
+    });
   };
 
   const handlePaymentSuccess = (book: Book, amountPaid: number, method: string) => {
@@ -403,11 +423,10 @@ export default function App() {
     const updatedUser = {
       ...user,
       unlockedBookIds: updatedUnlocked,
-      xp: (user.xp || 0) + 200, // grant +200 XP for real money purchase
+      xp: (user.xp || 0) + 200,
     };
     saveUserData(updatedUser);
 
-    // Automatically issue book to vault
     const due = new Date();
     due.setDate(due.getDate() + 30);
     const newIssue: IssuedBook = {
@@ -421,12 +440,19 @@ export default function App() {
 
     setSelectedPaymentBook(null);
     setSelectedPdfBook(book);
+    noticeBus.push({
+      type: 'success',
+      message: `Checkout complete — "${book.title}" issued to your vault (${method}).`,
+      actionLabel: 'Open Reader',
+      onAction: () => setSelectedPdfBook(book),
+      ttl: 6000,
+    });
   };
 
   const handleUpdateUserStats = (xpGain: number, quizScore?: number, villainResult?: string) => {
     if (!user) return;
     const newXp = (user.xp || 0) + xpGain;
-    const coinBonus = Math.round(xpGain / 2); // Earn coins along with XP
+    const coinBonus = Math.round(xpGain / 2);
     const newCoins = (user.coins ?? 200) + coinBonus;
     const newHigh = Math.max(user.quizHighScore || 0, quizScore || 0);
     const newVillain = villainResult || user.villainResult || '';
@@ -461,12 +487,22 @@ export default function App() {
     }
 
     if (issuedBooks.some((b) => b.title === book.title)) {
-      alert(`The tome "${book.title}" is already in your issued vault.`);
+      noticeBus.push({
+        type: 'info',
+        message: `The tome "${book.title}" is already in your issued vault.`,
+        ttl: 5000,
+      });
       return;
     }
 
     if (book.premium && user.discountRate === 1.0) {
-      alert('This manuscript requires a Premium Vault Token (e.g. 13082012, Lovely69, FREE100, or RAVEN1845). Submit a token to unlock Premium books!');
+      noticeBus.push({
+        type: 'error',
+        message: `This manuscript requires a Premium Vault Token (e.g. 13082012, Lovely69, FREE100, RAVEN1845). Submit a token in the Token Desk to unlock Premium books.`,
+        actionLabel: 'Open Token Desk',
+        onAction: () => setActiveTab('library'),
+        ttl: 8000,
+      });
       return;
     }
 
@@ -483,11 +519,16 @@ export default function App() {
     const updated = [newIssue, ...issuedBooks];
     saveIssuedBooks(user.username, updated);
 
-    // Grant 50 XP
     handleUpdateUserStats(50);
 
     const calculatedPrice = (book.price * user.discountRate).toFixed(2);
-    alert(`✅ Successfully issued "${book.title}" for ₹${calculatedPrice}!\nDue date: ${due.toLocaleDateString()}.\nOpening PDF Reader...`);
+    noticeBus.push({
+      type: 'success',
+      message: `Issued "${book.title}" for ₹${calculatedPrice}. Due ${due.toLocaleDateString()} — opening Reader.`,
+      actionLabel: 'Open Reader',
+      onAction: () => setSelectedPdfBook(book),
+      ttl: 7000,
+    });
 
     setSelectedPdfBook(book);
   };
@@ -505,19 +546,28 @@ export default function App() {
     if (today > due) {
       const diffDays = Math.floor((today.getTime() - due.getTime()) / (1000 * 60 * 60 * 24));
       const penalty = diffDays * 100;
-      penaltyMsg = ` ⚠️ Overdue by ${diffDays} day(s). Penalty accrued: ₹${penalty}.`;
+      penaltyMsg = ` Overdue by ${diffDays} day(s). Penalty accrued: ₹${penalty}.`;
     }
 
     const updated = issuedBooks.filter((b) => b.title !== title);
     saveIssuedBooks(user.username, updated);
 
-    alert(`✅ Returned "${title}".${penaltyMsg}`);
+    noticeBus.push({
+      type: 'success',
+      message: `Returned "${title}".${penaltyMsg}`,
+      ttl: 6000,
+    });
   };
 
   const handleApplyTokenSuccess = (newRate: number, tokenName: string) => {
     if (user) {
       const updatedUser = { ...user, discountRate: newRate, xp: (user.xp || 0) + 100 };
       saveUserData(updatedUser);
+      noticeBus.push({
+        type: 'success',
+        message: `Token "${tokenName}" applied — ${Math.round((1 - newRate) * 100)}% off your vault.`,
+        ttl: 6000,
+      });
     }
   };
 
@@ -561,11 +611,19 @@ export default function App() {
         unlockedBookIds: updatedUnlocked,
         xp: (user.xp || 0) + 300,
       });
-      alert(`🎉 Congratulations! You won and unlocked the Exotic Tome "${bookTitle}" for FREE!`);
+      noticeBus.push({
+        type: 'success',
+        message: `Congratulations! You won and unlocked the Exotic Tome "${bookTitle}" for FREE!`,
+        ttl: 7000,
+      });
     } else {
       handleAddCoins(1000, 'Exotic Wheel duplicate refund');
       handleUpdateUserStats(500);
-      alert(`📚 You already own "${bookTitle}"! Refunded 🪙 1000 Obsidian Coins + 500 XP bonus!`);
+      noticeBus.push({
+        type: 'success',
+        message: `You already own "${bookTitle}"! Refunded 1000 Obsidian Coins + 500 XP bonus!`,
+        ttl: 7000,
+      });
     }
   };
 
@@ -577,7 +635,11 @@ export default function App() {
         discountRate: 0.0,
         xp: (user.xp || 0) + 200,
       });
-      alert(`🎉 Claimed Secret Token "${code}"! Granted 100% FREE VIP Access to all books!`);
+      noticeBus.push({
+        type: 'success',
+        message: `Claimed Secret Token "${code}"! Granted 100% FREE VIP Access to all books!`,
+        ttl: 7000,
+      });
     } else {
       const newRate = Math.min(user.discountRate, discountRate);
       saveUserData({
@@ -585,336 +647,343 @@ export default function App() {
         discountRate: newRate,
         xp: (user.xp || 0) + 150,
       });
-      alert(`⚡ Claimed RNG Discount Code "${code}" (${Math.round((1 - newRate) * 100)}% OFF)! Applied directly to your profile!`);
+      noticeBus.push({
+        type: 'success',
+        message: `Claimed RNG Discount Code "${code}" (${Math.round((1 - newRate) * 100)}% OFF)! Applied to your profile!`,
+        ttl: 7000,
+      });
     }
   };
 
   return (
-    <div
-      className="min-h-screen font-sans antialiased flex flex-col justify-between"
-      style={{
-        background: isVillainMode ? '#080205' : 'var(--bg-base)',
-        color: isVillainMode ? '#fee2e2' : 'var(--text-primary)',
-      }}
-    >
-
-      {/* Container Wrapper for App Frame Mode */}
+    <ToastHost>
       <div
-        className={isMobileFrame ? 'max-w-md mx-auto my-6 border-4 rounded-none overflow-hidden shadow-2xl min-h-[840px] relative' : 'w-full'}
+        className="min-h-screen font-ui antialiased flex flex-col justify-between"
         style={{
-          background: isVillainMode ? '#080205' : 'var(--bg-base)',
-          borderColor: isVillainMode ? '#dc2626' : 'var(--border)',
+          background: isVillainMode ? 'var(--status-error-soft)' : 'var(--bg-canvas)',
+          color: isVillainMode ? 'var(--status-error)' : 'var(--text-primary)',
         }}
       >
-        
-        {/* Header */}
-        <Header
-          user={user}
-          onOpenAuth={() => setIsAuthOpen(true)}
-          onLogout={handleLogout}
-          searchQuery={searchQuery}
-          setSearchQuery={setSearchQuery}
-          selectedCategory={selectedCategory}
-          setSelectedCategory={setSelectedCategory}
-          categories={CATEGORIES}
-          activeTab={activeTab}
-          setActiveTab={setActiveTab}
-          issuedCount={issuedBooks.length}
-          isMobileFrame={isMobileFrame}
-          setIsMobileFrame={setIsMobileFrame}
-          onOpenQuiz={() => setIsQuizOpen(true)}
-          onOpenCrazyQuizzes={() => setIsCrazyQuizzesOpen(true)}
-          onOpenGoals={() => setIsGoalsOpen(true)}
-          onOpenNotes={() => setIsNotesOpen(true)}
-          onOpenAchievements={() => setIsAchievementsOpen(true)}
-          onOpenWheel={() => setIsWheelOpen(true)}
-          onOpenTarot={() => setIsTarotOpen(true)}
-          onOpenLeaderboard={() => setIsLeaderboardOpen(true)}
-          onOpenSpeedRun={() => setIsSpeedRunOpen(true)}
-          onOpenProfile={() => setIsProfileOpen(true)}
-          onOpenFriends={() => setIsFriendsOpen(true)}
-          showFavoritesOnly={showFavoritesOnly}
-          setShowFavoritesOnly={setShowFavoritesOnly}
-          isVillainMode={isVillainMode}
-          setIsVillainMode={setIsVillainMode}
-          onOpenNumberGuess={() => setIsNumberGuessOpen(true)}
-          onOpenCodingTutor={() => setIsCodingTutorOpen(true)}
-          onOpenBookTrade={() => setIsBookTradeOpen(true)}
-          onOpenAlternateEnding={() => setIsAlternateEndingOpen(true)}
-          onOpenOverseer={() => setIsOverseerOpen(true)}
-          onOpenGossip={() => setIsGossipOpen(true)}
-          onOpenBossBattle={() => setIsBossBattleOpen(true)}
-        />
+        {/* Skip link for keyboard users */}
+        <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-[100] surface p-2 text-meta">
+          Skip to main content
+        </a>
 
-        {/* VILLAIN MODE TICKER BANNER */}
-        {isVillainMode && (
-          <div className="bg-gradient-to-r from-red-950 via-red-900 to-purple-950 border-y border-red-600/60 py-2.5 px-4 text-center overflow-hidden villain-glow-red animate-in fade-in">
-            <div className="flex items-center justify-center gap-3 text-xs font-mono font-bold text-red-200 uppercase tracking-widest animate-pulse">
-              <span>💀 VILLAIN MODE ACTIVE:</span>
-              <span className="text-amber-300">USE SECRET TOKENS <code className="bg-black/60 px-2 py-0.5 border border-amber-500 rounded">DRACO_666</code> OR <code className="bg-black/60 px-2 py-0.5 border border-amber-500 rounded">DARKNESS_OVERLORD</code> FOR 100% FREE PRIVILEGES! ⚡</span>
+        {/* Container Wrapper for App Frame Mode */}
+        <div
+          className={isMobileFrame ? 'max-w-md mx-auto my-6 surface overflow-hidden shadow-[var(--shadow-floating)] min-h-[840px] relative border border-[var(--border-hairline)]' : 'w-full'}
+          style={{
+            borderColor: isVillainMode ? 'var(--status-error)' : 'var(--border-hairline)',
+          }}
+        >
+          {/* Header */}
+          <Header
+            user={user}
+            mode={mode}
+            toggleMode={toggleMode}
+            onOpenAuth={() => setIsAuthOpen(true)}
+            onLogout={handleLogout}
+            searchQuery={searchQuery}
+            setSearchQuery={setSearchQuery}
+            selectedCategory={selectedCategory}
+            setSelectedCategory={setSelectedCategory}
+            categories={CATEGORIES}
+            activeTab={activeTab}
+            setActiveTab={setActiveTab}
+            issuedCount={issuedBooks.length}
+            isMobileFrame={isMobileFrame}
+            setIsMobileFrame={setIsMobileFrame}
+            onOpenQuiz={() => setIsQuizOpen(true)}
+            onOpenCrazyQuizzes={() => setIsCrazyQuizzesOpen(true)}
+            onOpenGoals={() => setIsGoalsOpen(true)}
+            onOpenNotes={() => setIsNotesOpen(true)}
+            onOpenAchievements={() => setIsAchievementsOpen(true)}
+            onOpenWheel={() => setIsWheelOpen(true)}
+            onOpenTarot={() => setIsTarotOpen(true)}
+            onOpenLeaderboard={() => setIsLeaderboardOpen(true)}
+            onOpenSpeedRun={() => setIsSpeedRunOpen(true)}
+            onOpenProfile={() => setIsProfileOpen(true)}
+            onOpenFriends={() => setIsFriendsOpen(true)}
+            showFavoritesOnly={showFavoritesOnly}
+            setShowFavoritesOnly={setShowFavoritesOnly}
+            isVillainMode={isVillainMode}
+            setIsVillainMode={setIsVillainMode}
+            onOpenNumberGuess={() => setIsNumberGuessOpen(true)}
+            onOpenCodingTutor={() => setIsCodingTutorOpen(true)}
+            onOpenBookTrade={() => setIsBookTradeOpen(true)}
+            onOpenAlternateEnding={() => setIsAlternateEndingOpen(true)}
+            onOpenOverseer={() => setIsOverseerOpen(true)}
+            onOpenGossip={() => setIsGossipOpen(true)}
+            onOpenBossBattle={() => setIsBossBattleOpen(true)}
+          />
+
+          {/* VILLAIN MODE TICKER BANNER — "Crimson Proscription" (gothic only) */}
+          {isVillainMode && (
+            <div
+              className="border border-[var(--status-error)] bg-[var(--status-error-soft)] py-3 px-4 text-center overflow-hidden"
+              role="status"
+              aria-live="polite"
+            >
+              <div className="flex items-center justify-center gap-2.5 text-meta font-mono text-[var(--status-error)] uppercase tracking-wider">
+                <Skull className="w-4 h-4" aria-hidden="true" />
+                <span>VILLAIN MODE ACTIVE:</span>
+                <span className="text-[var(--accent-secondary-strong)]">Use secret tokens <code className="bg-[var(--bg-recessed)] px-2 py-0.5 border border-[var(--status-error)] rounded">DRACO_666</code> or <code className="bg-[var(--bg-recessed)] px-2 py-0.5 border border-[var(--status-error)] rounded">DARKNESS_OVERLORD</code> for 100% free privileges.</span>
+              </div>
             </div>
-          </div>
-        )}
+          )}
 
-        {/* Main Body View */}
-        {isChatPage ? (
-          <main className="pb-16">
-            <ChatPage
-              user={user}
-              onBackToLibrary={() => {
-                setIsChatPage(false);
-                window.location.hash = '';
-                setActiveTab('library');
-              }}
-            />
-          </main>
-        ) : (
-          <main className="pb-16">
-            {activeTab === 'library' && (
+          {/* Main Body View */}
+          <main id="main-content" className="pb-16">
+            {isChatPage ? (
+              <ChatPage
+                user={user}
+                onBackToLibrary={() => {
+                  setIsChatPage(false);
+                  window.location.hash = '';
+                  setActiveTab('library');
+                }}
+              />
+            ) : (
               <div className="max-w-7xl mx-auto px-4 sm:px-8 py-6 space-y-8">
-                
-                {/* Token Submission Panel */}
-                <TokenDiscountPanel
-                  user={user}
-                  onApplyTokenSuccess={handleApplyTokenSuccess}
-                  onApplyRngDiscountSuccess={handleApplyRngDiscountSuccess}
-                  onOpenAuth={() => setIsAuthOpen(true)}
-                  onDeductCoins={handleDeductCoins}
-                  allBooks={BOOKS_DATA}
-                />
+                {activeTab === 'library' && (
+                  <>
+                    <TokenDiscountPanel
+                      user={user}
+                      onApplyTokenSuccess={handleApplyTokenSuccess}
+                      onApplyRngDiscountSuccess={handleApplyRngDiscountSuccess}
+                      onOpenAuth={() => setIsAuthOpen(true)}
+                      onDeductCoins={handleDeductCoins}
+                      allBooks={BOOKS_DATA}
+                    />
 
-                <PremiumLibrary
-                  books={filteredBooks}
-                  user={user}
-                  issuedBooks={issuedBooks}
-                  favorites={favorites}
-                  searchQuery={searchQuery}
-                  setSearchQuery={setSearchQuery}
-                  selectedCategory={selectedCategory}
-                  setSelectedCategory={setSelectedCategory}
-                  categories={CATEGORIES}
-                  showFavoritesOnly={showFavoritesOnly}
-                  setShowFavoritesOnly={setShowFavoritesOnly}
-                  onToggleFavorite={handleToggleFavorite}
-                  onIssue={handleIssueBook}
-                  onReturn={handleReturnBook}
-                  onReadPdf={(b) => setSelectedPdfBook(b)}
-                  onOpenOracle={(b) => setSelectedOracleBook(b)}
-                  onUnlockWithCoins={handleUnlockWithCoins}
-                  onBuyWithRealMoney={(b) => setSelectedPaymentBook(b)}
-                />
+                    <PremiumLibrary
+                      books={filteredBooks}
+                      user={user}
+                      issuedBooks={issuedBooks}
+                      favorites={favorites}
+                      searchQuery={searchQuery}
+                      setSearchQuery={setSearchQuery}
+                      selectedCategory={selectedCategory}
+                      setSelectedCategory={setSelectedCategory}
+                      categories={CATEGORIES}
+                      showFavoritesOnly={showFavoritesOnly}
+                      setShowFavoritesOnly={setShowFavoritesOnly}
+                      onToggleFavorite={handleToggleFavorite}
+                      onIssue={handleIssueBook}
+                      onReturn={handleReturnBook}
+                      onReadPdf={(b) => setSelectedPdfBook(b)}
+                      onOpenOracle={(b) => setSelectedOracleBook(b)}
+                      onUnlockWithCoins={handleUnlockWithCoins}
+                      onBuyWithRealMoney={(b) => setSelectedPaymentBook(b)}
+                    />
+                  </>
+                )}
+
+                {activeTab === 'vault' && (
+                  <IssuedBooksVault
+                    issuedBooks={issuedBooks}
+                    allBooks={BOOKS_DATA}
+                    user={user}
+                    onReturnBook={handleReturnBook}
+                    onReadPdf={(b) => setSelectedPdfBook(b)}
+                    onOpenAuth={() => setIsAuthOpen(true)}
+                  />
+                )}
+
+                {activeTab === 'ciphers' && (
+                  <CryptogramVault
+                    user={user}
+                    onApplyTokenSuccess={handleApplyTokenSuccess}
+                    onOpenAuth={() => setIsAuthOpen(true)}
+                    onAwardCoins={(amt) => handleAddCoins(amt, 'Cryptogram Cipher Deciphered')}
+                  />
+                )}
               </div>
             )}
+          </main>
+        </div>
 
-          {activeTab === 'vault' && (
-            <IssuedBooksVault
-              issuedBooks={issuedBooks}
-              allBooks={BOOKS_DATA}
-              user={user}
-              onReturnBook={handleReturnBook}
-              onReadPdf={(b) => setSelectedPdfBook(b)}
-              onOpenAuth={() => setIsAuthOpen(true)}
-            />
-          )}
+        {/* Footer */}
+        <footer className="surface border-t border-[var(--border-hairline)] py-6 px-4">
+          <div className="max-w-7xl mx-auto text-center space-y-1.5">
+            <p className="font-display text-title-sm text-[var(--text-secondary)] italic">
+              The Obsidian Athenaeum • Built for Analytical &amp; Creative Minds
+            </p>
+            <p className="font-mono text-meta text-[var(--text-muted)] leading-none">
+              Smart Library App with Rarity Ranks, Real-Money Direct Checkout, PDF Reader, Boss Battles &amp; Wheel of Fate
+            </p>
+          </div>
+        </footer>
 
-          {activeTab === 'ciphers' && (
-            <CryptogramVault
-              user={user}
-              onApplyTokenSuccess={handleApplyTokenSuccess}
-              onOpenAuth={() => setIsAuthOpen(true)}
-              onAwardCoins={(amt) => handleAddCoins(amt, 'Cryptogram Cipher Deciphered')}
-            />
-          )}
-        </main>
-        )}
+        {/* Ambient Gothic Soundboard */}
+        <AmbientSoundscape />
+
+        {/* Modals */}
+        <AuthModal isOpen={isAuthOpen} onClose={() => setIsAuthOpen(false)} onLoginSuccess={handleLoginSuccess} />
+
+        <PdfReaderModal
+          book={selectedPdfBook}
+          user={user}
+          onClose={() => setSelectedPdfBook(null)}
+          onOpenOracle={(b) => {
+            setSelectedPdfBook(null);
+            setSelectedOracleBook(b);
+          }}
+        />
+
+        <OracleModal book={selectedOracleBook} onClose={() => setSelectedOracleBook(null)} />
+
+        <OracleQuizModal
+          isOpen={isQuizOpen}
+          onClose={() => setIsQuizOpen(false)}
+          onSelectBook={(book) => setSelectedPdfBook(book)}
+          user={user}
+        />
+
+        <CrazyQuizzesModal
+          isOpen={isCrazyQuizzesOpen}
+          onClose={() => setIsCrazyQuizzesOpen(false)}
+          user={user}
+          onUpdateUserStats={handleUpdateUserStats}
+        />
+
+        <ReadingGoalsModal
+          isOpen={isGoalsOpen}
+          onClose={() => setIsGoalsOpen(false)}
+          user={user}
+          issuedCount={issuedBooks.length}
+          onUpdateGoals={handleUpdateGoals}
+        />
+
+        <NotesModal
+          isOpen={isNotesOpen}
+          onClose={() => setIsNotesOpen(false)}
+          notes={notes}
+          onAddNote={handleAddNote}
+          onDeleteNote={handleDeleteNote}
+        />
+
+        <AchievementsModal
+          isOpen={isAchievementsOpen}
+          onClose={() => setIsAchievementsOpen(false)}
+          user={user}
+          issuedBooks={issuedBooks}
+          notes={notes}
+        />
+
+        <DarkWheelModal
+          isOpen={isWheelOpen}
+          onClose={() => setIsWheelOpen(false)}
+          user={user}
+          allBooks={BOOKS_DATA}
+          onDeductCoins={handleDeductCoins}
+          onUnlockBookDirect={handleUnlockBookDirect}
+          onApplyRngCodeDirect={handleApplyRngCodeDirect}
+          onClaimReward={(type, val) => {
+            if (type === 'coins') handleAddCoins(Number(val), 'Won on Wheel of Fate');
+            if (type === 'xp') handleUpdateUserStats(Number(val));
+            if (type === 'token')
+              noticeBus.push({
+                type: 'success',
+                message: `Claimed Secret Token "${val}"! Applied to your vault profile!`,
+                ttl: 7000,
+              });
+          }}
+        />
+
+        <TarotModal isOpen={isTarotOpen} onClose={() => setIsTarotOpen(false)} user={user} />
+
+        <PaymentModal
+          book={selectedPaymentBook}
+          user={user}
+          onClose={() => setSelectedPaymentBook(null)}
+          onPaymentSuccess={handlePaymentSuccess}
+        />
+
+        <LeaderboardModal
+          isOpen={isLeaderboardOpen}
+          onClose={() => setIsLeaderboardOpen(false)}
+          currentUser={user?.username || null}
+          currentXp={user?.xp || 0}
+          currentCoins={user?.coins ?? 200}
+          currentQuizScore={user?.quizHighScore || 0}
+        />
+
+        <SpeedRunQuizModal
+          isOpen={isSpeedRunOpen}
+          onClose={() => setIsSpeedRunOpen(false)}
+          onAddCoins={(amt) => handleAddCoins(amt, 'Speed Run Quiz Reward')}
+        />
+
+        <UserProfileModal
+          isOpen={isProfileOpen}
+          onClose={() => setIsProfileOpen(false)}
+          user={user}
+          onSaveProfile={saveUserData}
+          unlockedCount={user?.unlockedBookIds?.length || 0}
+        />
+
+        <NumberGuessGame
+          isOpen={isNumberGuessOpen}
+          onClose={() => setIsNumberGuessOpen(false)}
+          user={user}
+          onAddCoins={handleAddCoins}
+          onUpdateUserStats={(xp) => handleUpdateUserStats(xp)}
+          onOpenAuth={() => setIsAuthOpen(true)}
+        />
+
+        <AICodingTutor isOpen={isCodingTutorOpen} onClose={() => setIsCodingTutorOpen(false)} />
+
+        <FriendsHubModal
+          isOpen={isFriendsOpen}
+          onClose={() => setIsFriendsOpen(false)}
+          user={user}
+          allBooks={BOOKS_DATA}
+          onAddCoins={handleAddCoins}
+          onUpdateUserStats={handleUpdateUserStats}
+          onUnlockBookDirect={handleUnlockBookDirect}
+        />
+
+        <BookTradeModal
+          isOpen={isBookTradeOpen}
+          onClose={() => setIsBookTradeOpen(false)}
+          user={user}
+          allBooks={BOOKS_DATA}
+          onAddCoins={handleAddCoins}
+          onUpdateUserStats={handleUpdateUserStats}
+        />
+
+        <AlternateEndingModal
+          isOpen={isAlternateEndingOpen}
+          onClose={() => setIsAlternateEndingOpen(false)}
+          user={user}
+          allBooks={BOOKS_DATA}
+        />
+
+        <OverseerModal
+          isOpen={isOverseerOpen}
+          onClose={() => setIsOverseerOpen(false)}
+          user={user}
+        />
+
+        <GossipFeedModal
+          isOpen={isGossipOpen}
+          onClose={() => setIsGossipOpen(false)}
+          user={user}
+        />
+
+        <BossBattleModal
+          isOpen={isBossBattleOpen}
+          onClose={() => setIsBossBattleOpen(false)}
+          user={user}
+          allBooks={BOOKS_DATA}
+          onAddCoins={handleAddCoins}
+          onUpdateUserStats={handleUpdateUserStats}
+        />
+
+        {/* Theme Switcher Floating Picker */}
+        <ThemeSwitcher />
       </div>
-
-      {/* Footer */}
-      <footer className="bg-[#030303] border-t border-[#2a1a1a] text-[#7a7a7a] py-6 px-4 text-center font-garamond italic text-xs space-y-1">
-        <p>The Obsidian Athenaeum • Built for Analytical & Creative Minds</p>
-        <p className="font-mono text-[10px] text-[#4a4a4a] uppercase tracking-widest">
-          Smart Library App with Rarity Ranks, Real-Money Direct Checkout, PDF Reader, Boss Battles & Wheel of Fate
-        </p>
-      </footer>
-
-      {/* Ambient Gothic, Minecraft & Phonk Synthesizer Player */}
-      <AmbientSoundscape />
-
-      {/* Modals */}
-      <AuthModal
-        isOpen={isAuthOpen}
-        onClose={() => setIsAuthOpen(false)}
-        onLoginSuccess={handleLoginSuccess}
-      />
-
-      <PdfReaderModal
-        book={selectedPdfBook}
-        user={user}
-        onClose={() => setSelectedPdfBook(null)}
-        onOpenOracle={(b) => {
-          setSelectedPdfBook(null);
-          setSelectedOracleBook(b);
-        }}
-      />
-
-      <OracleModal
-        book={selectedOracleBook}
-        onClose={() => setSelectedOracleBook(null)}
-      />
-
-      <OracleQuizModal
-        isOpen={isQuizOpen}
-        onClose={() => setIsQuizOpen(false)}
-        onSelectBook={(book) => setSelectedPdfBook(book)}
-        user={user}
-      />
-
-      <CrazyQuizzesModal
-        isOpen={isCrazyQuizzesOpen}
-        onClose={() => setIsCrazyQuizzesOpen(false)}
-        user={user}
-        onUpdateUserStats={handleUpdateUserStats}
-      />
-
-      <ReadingGoalsModal
-        isOpen={isGoalsOpen}
-        onClose={() => setIsGoalsOpen(false)}
-        user={user}
-        issuedCount={issuedBooks.length}
-        onUpdateGoals={handleUpdateGoals}
-      />
-
-      <NotesModal
-        isOpen={isNotesOpen}
-        onClose={() => setIsNotesOpen(false)}
-        notes={notes}
-        onAddNote={handleAddNote}
-        onDeleteNote={handleDeleteNote}
-      />
-
-      <AchievementsModal
-        isOpen={isAchievementsOpen}
-        onClose={() => setIsAchievementsOpen(false)}
-        user={user}
-        issuedBooks={issuedBooks}
-        notes={notes}
-      />
-
-      <DarkWheelModal
-        isOpen={isWheelOpen}
-        onClose={() => setIsWheelOpen(false)}
-        user={user}
-        allBooks={BOOKS_DATA}
-        onDeductCoins={handleDeductCoins}
-        onUnlockBookDirect={handleUnlockBookDirect}
-        onApplyRngCodeDirect={handleApplyRngCodeDirect}
-        onClaimReward={(type, val) => {
-          if (type === 'coins') handleAddCoins(Number(val), 'Won on Wheel of Fate');
-          if (type === 'xp') handleUpdateUserStats(Number(val));
-          if (type === 'token') alert(`🎉 Claimed Secret Token "${val}"! Applied to your vault profile!`);
-        }}
-      />
-
-      <TarotModal
-        isOpen={isTarotOpen}
-        onClose={() => setIsTarotOpen(false)}
-        user={user}
-      />
-
-      <PaymentModal
-        book={selectedPaymentBook}
-        user={user}
-        onClose={() => setSelectedPaymentBook(null)}
-        onPaymentSuccess={handlePaymentSuccess}
-      />
-
-      <LeaderboardModal
-        isOpen={isLeaderboardOpen}
-        onClose={() => setIsLeaderboardOpen(false)}
-        currentUser={user?.username || null}
-        currentXp={user?.xp || 0}
-        currentCoins={user?.coins ?? 200}
-        currentQuizScore={user?.quizHighScore || 0}
-      />
-
-      <SpeedRunQuizModal
-        isOpen={isSpeedRunOpen}
-        onClose={() => setIsSpeedRunOpen(false)}
-        onAddCoins={(amt) => handleAddCoins(amt, 'Speed Run Quiz Reward')}
-      />
-
-      <UserProfileModal
-        isOpen={isProfileOpen}
-        onClose={() => setIsProfileOpen(false)}
-        user={user}
-        onSaveProfile={saveUserData}
-        unlockedCount={user?.unlockedBookIds?.length || 0}
-      />
-
-      <NumberGuessGame
-        isOpen={isNumberGuessOpen}
-        onClose={() => setIsNumberGuessOpen(false)}
-        user={user}
-        onAddCoins={(amt) => handleAddCoins(amt, 'Number Guess Game')}
-        onUpdateUserStats={(xp) => handleUpdateUserStats(xp)}
-        onOpenAuth={() => setIsAuthOpen(true)}
-      />
-
-      <AICodingTutor
-        isOpen={isCodingTutorOpen}
-        onClose={() => setIsCodingTutorOpen(false)}
-      />
-
-      <FriendsHubModal
-        isOpen={isFriendsOpen}
-        onClose={() => setIsFriendsOpen(false)}
-        user={user}
-        allBooks={BOOKS_DATA}
-        onAddCoins={handleAddCoins}
-        onUpdateUserStats={handleUpdateUserStats}
-        onUnlockBookDirect={handleUnlockBookDirect}
-      />
-
-      <BookTradeModal
-        isOpen={isBookTradeOpen}
-        onClose={() => setIsBookTradeOpen(false)}
-        user={user}
-        allBooks={BOOKS_DATA}
-        onAddCoins={handleAddCoins}
-        onUpdateUserStats={handleUpdateUserStats}
-      />
-
-      <AlternateEndingModal
-        isOpen={isAlternateEndingOpen}
-        onClose={() => setIsAlternateEndingOpen(false)}
-        user={user}
-        allBooks={BOOKS_DATA}
-      />
-
-      <OverseerModal
-        isOpen={isOverseerOpen}
-        onClose={() => setIsOverseerOpen(false)}
-        user={user}
-      />
-
-      <GossipFeedModal
-        isOpen={isGossipOpen}
-        onClose={() => setIsGossipOpen(false)}
-        user={user}
-      />
-
-      <BossBattleModal
-        isOpen={isBossBattleOpen}
-        onClose={() => setIsBossBattleOpen(false)}
-        user={user}
-        allBooks={BOOKS_DATA}
-        onAddCoins={handleAddCoins}
-        onUpdateUserStats={handleUpdateUserStats}
-      />
-
-      {/* Theme Switcher Floating Picker */}
-      <ThemeSwitcher />
-    </div>
+    </ToastHost>
   );
 }
-

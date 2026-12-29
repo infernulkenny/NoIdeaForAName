@@ -5,6 +5,7 @@ import {
 } from 'lucide-react';
 import { Book, IssuedBook, UserAccount } from '../types';
 import { useTheme } from '../themes/ThemeContext';
+import { Numeric } from './ui/Numeric';
 
 // ─── Daily Oracle Quotes ───────────────────────────────────────────────────
 const ORACLE_QUOTES = [
@@ -21,6 +22,22 @@ const ORACLE_QUOTES = [
 const getDailyQuote = () => {
   const dayIndex = Math.floor(Date.now() / 86400000) % ORACLE_QUOTES.length;
   return ORACLE_QUOTES[dayIndex];
+};
+
+// Rarity → Lucide glyph + token color (visual-only, rarity key unchanged)
+const RARITY_GLYPH: Record<string, React.ElementType> = {
+  Common: BookOpen,
+  Rare: Star,
+  Epic: Star,
+  Mythic: Star,
+  Exotic: Star,
+};
+const RARITY_TOKEN: Record<string, { bg: string; border: string; text: string }> = {
+  Common: { bg: 'var(--bg-recessed)', border: 'var(--border-hairline)', text: 'var(--text-secondary)' },
+  Rare: { bg: 'var(--accent-primary-soft)', border: 'var(--border-hairline)', text: 'var(--accent-primary)' },
+  Epic: { bg: 'var(--accent-secondary-soft)', border: 'var(--border-hairline)', text: 'var(--accent-secondary-strong)' },
+  Mythic: { bg: 'var(--accent-secondary-soft)', border: 'var(--border-hairline)', text: 'var(--accent-secondary-strong)' },
+  Exotic: { bg: 'var(--status-error-soft)', border: 'var(--border-hairline)', text: 'var(--status-error)' },
 };
 
 interface PremiumLibraryProps {
@@ -44,14 +61,6 @@ interface PremiumLibraryProps {
   onBuyWithRealMoney: (b: Book) => void;
 }
 
-const RAREITY_COLORS: Record<string, string> = {
-  Common: '#6b7280',
-  Rare: '#a78bfa',
-  Epic: '#f472b6',
-  Mythic: '#fbbf24',
-  Exotic: '#ef4444',
-};
-
 export const PremiumLibrary: React.FC<PremiumLibraryProps> = ({
   books,
   user,
@@ -72,10 +81,8 @@ export const PremiumLibrary: React.FC<PremiumLibraryProps> = ({
   onUnlockWithCoins,
   onBuyWithRealMoney,
 }) => {
-  const { theme } = useTheme();
   const searchRef = useRef<HTMLInputElement>(null);
-
-  const surface = `rgba(255,255,255,0.03)`;
+  const decodeDoneRef = useRef(false);
 
   // Focus search input when category changes
   useEffect(() => {
@@ -86,252 +93,245 @@ export const PremiumLibrary: React.FC<PremiumLibraryProps> = ({
   const isPremiumLocked = (book: Book) =>
     book.premium && (!user || user.discountRate === 1.0);
 
-  return (
-    <section className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-10">
+  // Text decode (one hero headline, once per session) — 400ms character resolve
+  const [revealIndex, setRevealIndex] = useState(0);
+  const HERO_TEXT = 'The Archives';
+  useEffect(() => {
+    if (decodeDoneRef.current) return;
+    const key = 'obsidian-hero-decoded';
+    if (sessionStorage.getItem(key)) {
+      setRevealIndex(HERO_TEXT.length);
+      decodeDoneRef.current = true;
+      return;
+    }
+    let i = 0;
+    const timer = setInterval(() => {
+      setRevealIndex((prev) => {
+        if (prev >= HERO_TEXT.length) {
+          clearInterval(timer);
+          sessionStorage.setItem(key, '1');
+          decodeDoneRef.current = true;
+          return prev;
+        }
+        return prev + 1;
+      });
+    }, 60);
+    return () => clearInterval(timer);
+  }, []);
 
-      {/* ─── Daily Oracle Quote ─── */}
-      <div className="px-2">
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          className="rounded-2xl border border-purple-500/30 bg-gradient-to-r from-[#1a102e] to-[#0f081a] p-4 md:p-6 shadow-xl shadow-purple-900/30 relative overflow-hidden"
-        >
-          <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-20 pointer-events-none" />
-          <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <Moon className="w-6 h-6 text-purple-400 animate-pulse" />
-              <div>
-                <p className="text-[10px] font-mono text-purple-400/70 uppercase tracking-wider">
-                  Daily Oracle Reading
-                </p>
-                <p className="text-purple-200 font-serif text-lg md:text-xl italic leading-relaxed">
-                  "{getDailyQuote().text}"
-                </p>
-                <p className="text-xs font-mono text-purple-400 mt-1">{getDailyQuote().author}</p>
-              </div>
-            </div>
-            <div className="hidden md:flex items-center gap-2">
-              <Star className="w-4 h-4 text-amber-400 animate-pulse" />
-              <span className="text-xs font-mono text-amber-300">
-                ✨ Return tomorrow for a new prophecy
-              </span>
-            </div>
+  const heroHeadline = HERO_TEXT.slice(0, revealIndex);
+
+  return (
+    <section className="max-w-7xl mx-auto px-4 sm:px-8 py-6 space-y-8">
+
+      {/* ─── Daily Oracle Reading — recessed excerpt folio ─── */}
+      <div className="surface-recessed shadow-[var(--shadow-pressed)] p-4 sm:p-6 md:flex md:items-center md:justify-between gap-4">
+        <div className="flex items-center gap-3">
+          <Moon className="w-5 h-5 text-[var(--accent-primary)]" aria-hidden="true" />
+          <div>
+            <p className="font-ui text-meta text-[var(--text-secondary)] uppercase tracking-wider whitespace-nowrap">Daily Oracle Reading</p>
+            <blockquote className="font-display text-lead text-[var(--text-primary)] italic mt-1 leading-relaxed" hanging-punctuation>
+              "{getDailyQuote().text}"
+            </blockquote>
+            <p className="font-mono text-meta text-[var(--text-muted)] mt-2">{getDailyQuote().author}</p>
           </div>
-        </motion.div>
+        </div>
+        <div className="hidden md:flex flex-col items-end gap-1">
+          <Star className="w-5 h-5 text-[var(--accent-secondary-strong)]" aria-hidden="true" />
+          <p className="font-ui text-meta text-[var(--text-muted)] whitespace-nowrap">Return tomorrow for a new prophecy</p>
+        </div>
       </div>
 
-      {/* ─── Hero Banner ─── */}
-      <div className="relative px-2">
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          className="relative rounded-3xl overflow-hidden border border-[#2a1a1a] bg-black/40 backdrop-blur-md shadow-xl min-h-[160px] flex items-center"
-          style={{
-            background: `linear-gradient(135deg, ${theme.colors.bgHeader}, ${theme.colors.bgBase})`,
-          }}
-        >
-          <div className="absolute -inset-1 bg-gradient-to-r from-transparent via-[#8b0000]/10 to-transparent -z-10 blur-[60px]" />
-          <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-20" />
-          <div className="relative z-10 px-6 sm:px-10 py-8 flex flex-col lg:flex-row lg:items-center gap-6">
+      {/* ─── Hero Masthead — "The Archives" with text-decode motion ─── */}
+      <div className="relative">
+        <div className="surface shadow-[var(--shadow-raised)] rounded-[var(--radius-lg)] overflow-hidden border border-[var(--border-hairline)]">
+          <div className="px-6 sm:px-10 py-8 flex flex-col lg:flex-row lg:items-center gap-6 border-b border-[var(--border-hairline)]">
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-2xl border border-[#8b0000]/40 bg-[#050505] flex items-center justify-center shadow-lg shadow-[#7b1f2e]/20">
-                <BookOpen className="w-6 h-6" style={{ color: theme.colors.primary }} />
-              </div>
+              <span className="surface-recessed p-1.5 rounded-[var(--radius-sm)] flex items-center justify-center">
+                <BookOpen className="w-5 h-5 text-[var(--accent-primary)]" aria-hidden="true" />
+              </span>
               <div>
-                <h2 className="font-cinzel text-xl lg:text-2xl tracking-[0.18em] uppercase font-light text-[#eaddca]">
-                  The Archives
+                <h2 className="font-display text-4xl md:text-5xl tracking-tight font-semibold text-[var(--text-primary)] leading-none">
+                  {heroHeadline}
                 </h2>
-                <p className="font-garamond italic text-xs text-[#8a8278] mt-0.5">
-                  Forbidden tomes &amp; silent scholars
-                </p>
+                <p className="font-ui text-meta text-[var(--text-secondary)] italic mt-1 leading-none">Forbidden tomes &amp; silent scholars</p>
               </div>
             </div>
-
             <div className="flex-1 max-w-md relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#6b6366]" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-muted)]" aria-hidden="true" />
               <input
                 ref={searchRef}
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search titles, authors, or themes…"
-                className="w-full pl-10 pr-4 py-3 rounded-2xl border border-[#2a1a1a] bg-black/60 text-[#eaddca] placeholder-[#5a545c] text-sm font-mono focus:outline-none focus:border-[#8b0000] focus:ring-1 focus:ring-[#8b0000] transition-all"
-                style={{ color: theme.colors.textPrimary }}
+                placeholder="Search titles, authors, themes…"
+                className="input pl-9 whitespace-nowrap"
               />
             </div>
           </div>
-        </motion.div>
-
-        <div className="mt-4 h-1 w-full bg-gradient-to-r from-transparent via-[#8b0000]/30 to-transparent" />
+          <div className="divider-double my-0" />
+        </div>
       </div>
 
-      {/* ─── Category Pills ─── */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
-        <span className="flex-shrink-0 font-mono text-[10px] text-[#7a7a7a] uppercase tracking-widest ml-[1px]">Browse by Realm</span>
-        {categories.map((cat) => (
-          <button
-            key={cat}
-            onClick={() => setSelectedCategory(cat)}
-            className={`flex-shrink-0 px-4 py-1.5 rounded-full whitespace-nowrap border text-xs font-mono tracking-wider uppercase transition-all ${selectedCategory === cat
-              ? `bg-[#8b0000] text-white border-[#8b0000] shadow-lg shadow-[#7b1f2e]/25`
-              : `bg-white/5 text-[#7a7a7a] border-[#2a1a1a] hover:bg-white/10 hover:border-[#8b0000]/50 hover:text-white`
-            }`}
-          >
-            {cat}
-          </button>
-        ))}
-        {showFavoritesOnly && (
-          <button
-            onClick={() => setShowFavoritesOnly(false)}
-            className="flex-shrink-0 px-4 py-1.5 rounded-full bg-rose-950/40 border border-rose-600/50 text-rose-300 text-xs font-mono uppercase tracking-wider hover:bg-rose-950/60 transition flex items-center gap-2"
-          >
-            <Heart className="w-3 h-3 fill-rose-400" />
-            <span>Clear Favorites</span>
-          </button>
-        )}
+      {/* ─── Category Index — pills ─── */}
+      <div className="flex flex-col md:flex-row items-center gap-3">
+        <span className="font-ui text-meta text-[var(--text-muted)] uppercase tracking-wider whitespace-nowrap">Browse by Realm</span>
+        <div className="flex items-center gap-2 overflow-x-auto pb-1">
+          {categories.map((cat) => (
+            <button
+              key={cat}
+              type="button"
+              onClick={() => setSelectedCategory(cat)}
+              className={`flex-shrink-0 px-3 py-1.5 rounded-[var(--radius-pill)] border border-[var(--border-hairline)] text-[var(--text-meta-size)] font-medium whitespace-nowrap transition-all shadow-[var(--shadow-raised)] ${selectedCategory === cat
+                ? 'bg-[var(--bg-surface)] border-[var(--border-hairline)] text-[var(--text-primary)]'
+                : 'text-[var(--text-secondary)] hover:bg-[var(--bg-recessed)] hover:border-[var(--border-hairline)]'
+              }`}
+            >
+              {cat}
+            </button>
+          ))}
+          {showFavoritesOnly && (
+            <button
+              type="button"
+              onClick={() => setShowFavoritesOnly(false)}
+              className="flex-shrink-0 px-3 py-1.5 rounded-[var(--radius-pill)] border border-[var(--status-error)] bg-[var(--status-error-soft)] text-[var(--status-error)] text-[var(--text-meta-size)] font-medium whitespace-nowrap transition-all items-center gap-1.5"
+            >
+              <Heart className="w-4 h-4" aria-hidden="true" />
+              <span className="whitespace-nowrap">Clear Favorites</span>
+            </button>
+          )}
+        </div>
       </div>
 
       {books.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-20 text-center rounded-3xl border-2 border-dashed border-[#2a1a1a] bg-black/20">
-          <BookOpen className="mb-4 w-16 h-16 text-[#2a1a1a]" />
-          <h3 className="font-cinzel text-lg text-[#eaddca] mb-2">The shelves are silent here.</h3>
-          <p className="font-mono text-xs text-[#7a7a7a] max-w-xs mb-6">
+        <div className="surface-recessed shadow-[var(--shadow-pressed)] rounded-[var(--radius-lg)] p-10 text-center border border-[var(--border-hairline)]">
+          <BookOpen className="mb-4 w-12 h-12 text-[var(--text-muted)] mx-auto" aria-hidden="true" />
+          <h3 className="font-display text-title text-[var(--text-primary)] mb-2">The shelves are silent here.</h3>
+          <p className="font-ui text-body text-[var(--text-secondary)] max-w-[var(--measure)] mx-auto mb-6">
             No manuscripts match your search or favorite criteria. Try another realm or clear the favorites filter.
           </p>
           <button
+            type="button"
             onClick={() => setSearchQuery('')}
-            className="px-5 py-2 rounded-xl border border-[#2a1a1a] text-xs font-mono font-bold text-[#eaddca] hover:bg-[#8b0000] hover:text-white transition"
+            className="btn-secondary whitespace-nowrap"
           >
             Reset Search
           </button>
         </div>
       ) : (
         <AnimatePresence>
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-[var(--space-lg)]">
             {books.map((book, idx) => {
               const issued = issuedBooks.find((i) => i.title === book.title);
               const isFav = favorites.includes(book.id);
               const locked = isPremiumLocked(book);
-              const rarityColor = RAREITY_COLORS[book.rarity ?? 'Common'] ?? theme.colors.primary;
+              const rarity = book.rarity ?? 'Common';
+              const glyph = RARITY_GLYPH[rarity] || BookOpen;
+              const token = RARITY_TOKEN[rarity] || RARITY_TOKEN.Common;
               return (
                 <motion.div
                   key={book.id}
                   initial={{ opacity: 0, y: 12 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.5, delay: idx * 0.04 }}
-                  whileHover={{ y: -4 }}
+                  transition={{ duration: 0.4, delay: idx * 0.03 }}
+                  whileHover={{ y: -2 }}
                   className="relative group cursor-pointer"
                 >
-                  <div
-                    className="relative overflow-hidden rounded-2xl border border-[#2a1a1a] bg-black/60 backdrop-blur-sm shadow-lg shadow-black/40 transition-all duration-300 group-hover:border-[#8b0000]/60 group-hover:shadow-[#7b1f2e]/20"
-                    style={{
-                      background: `linear-gradient(145deg, ${surface}, rgba(0,0,0,0.3))`,
-                    }}
-                  >
-                    {/* Cover */}
-                    <div className="relative aspect-[2/3] overflow-hidden bg-[#050505]">
-                      <img
-                        src={book.image}
-                        alt={book.title}
-                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                        loading="lazy"
-                        onError={(e) => {
-                          (e.target as HTMLImageElement).src = 'https://via.placeholder.com/300x450/0a090e/eaddca?text=Tome';
-                        }}
-                      />
-                      <div className="absolute top-3 left-3 z-10 flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[9px] font-mono font-bold uppercase tracking-wider shadow-inner"
-                        style={{
-                          background: `${rarityColor}20`,
-                          border: `1px solid ${rarityColor}60`,
-                          color: rarityColor,
-                        }}
-                      >
-                        <span className="w-1.5 h-1.5 rounded-full bg-current opacity-80" />
-                        {book.rarity}
+                  {/* Cover well — reserved 2:3 aspect ratio, skeleton while loading */}
+                  <div className="relative aspect-[2/3] overflow-hidden rounded-[var(--radius-xs)] border border-[var(--border-hairline)] bg-[var(--bg-recessed)] shadow-[var(--shadow-pressed)]">
+                    <img
+                      src={book.image}
+                      alt={book.title}
+                      className="w-full h-full object-cover"
+                      loading="lazy"
+                      onError={(e) => {
+                        (e.target as HTMLImageElement).src = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="300" height="450"><rect width="100%" height="100%" fill="%23E5DBC7"/><text x="50%" y="50%" font-family="serif" font-size="16" fill="%23594E43" text-anchor="middle">Tome</text></svg>';
+                      }}
+                    />
+                    <div className="absolute top-3 left-3 z-10 flex items-center gap-1.5 px-2 py-0.5 rounded-[var(--radius-pill)] border text-[var(--text-meta-size)] font-medium whitespace-nowrap shadow-[var(--shadow-pressed)]" style={{ backgroundColor: token.bg, borderColor: token.border, color: token.text }}>
+                      <span className="w-1.5 h-1.5 rounded-full bg-current opacity-80" />
+                      <glyph className="w-3 h-3" aria-hidden="true" />
+                      {rarity}
+                    </div>
+                    {book.premium && (
+                      <div className="absolute top-3 right-3 z-10">
+                        <div className="px-2 py-0.5 rounded-[var(--radius-pill)] border text-[var(--text-meta-size)] font-medium whitespace-nowrap shadow-[var(--shadow-pressed)]" style={{ backgroundColor: 'var(--status-error-soft)', borderColor: 'var(--status-error)', color: 'var(--status-error)' }}>
+                          <CreditCard className="w-3 h-3" aria-hidden="true" />
+                          Premium
+                        </div>
                       </div>
-                      {book.premium && (
-                        <div className="absolute top-3 right-3 z-10">
-                          <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[9px] font-mono font-bold uppercase tracking-wider shadow-inner"
-                            style={{ background: '#ef444420', border: '1px solid #ef444460', color: '#fca5a5' }}
-                          >
-                            <span className="w-1.5 h-1.5 rounded-full bg-[#ef4444] opacity-80" />
-                            Premium
-                          </div>
+                    )}
+                    <button
+                      type="button"
+                      onClick={(e) => { e.stopPropagation(); onToggleFavorite(book.id); }}
+                      className="absolute top-3 right-3 z-20 w-9 h-9 rounded-[var(--radius-sm)] flex items-center justify-center transition-all border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]"
+                      aria-label={isFav ? 'Remove from favorites' : 'Add to favorites'}
+                    >
+                      <Heart className="w-4 h-4" aria-hidden="true" />
+                    </button>
+                  </div>
+
+                  {/* Content */}
+                  <div className="p-3">
+                    <div className="flex items-start justify-between gap-2 mb-1">
+                      <h3 className="font-display text-title-sm text-[var(--text-primary)] leading-none line-clamp-2 group-hover:text-[var(--accent-primary)] transition-colors">
+                        {book.title}
+                      </h3>
+                      {locked && (
+                        <div className="w-6 h-6 rounded-[var(--radius-sm)] border border-[var(--status-error)] bg-[var(--status-error-soft)] flex items-center justify-center text-[var(--text-meta-size)]" title="Premium — locked">
+                          <CreditCard className="w-3 h-3" aria-hidden="true" />
                         </div>
                       )}
-                      <button
-                        onClick={(e) => { e.stopPropagation(); onToggleFavorite(book.id); }}
-                        className={`absolute top-3 right-3 z-20 w-8 h-8 rounded-full flex items-center justify-center transition-all ${isFav
-                          ? 'bg-[#8b0000] text-white shadow-lg shadow-[#7b1f2e]/30'
-                          : 'bg-white/10 border border-white/10 text-[#e5e5e5] hover:bg-[#8b0000] hover:text-white'
-                        }`}
-                      >
-                        <Heart className="w-4 h-4" />
-                      </button>
                     </div>
-
-                    {/* Content */}
-                    <div className="p-4">
-                      <div className="flex items-start justify-between gap-2 mb-1">
-                        <h3 className="font-cinzel text-sm font-light leading-tight line-clamp-2 text-[#eaddca] group-hover:text-amber-300 transition-colors">
-                          {book.title}
-                        </h3>
-                        {locked && (
-                          <div className="w-6 h-6 rounded-full bg-[#ef4444]/20 border border-[#ef4444]/40 flex items-center justify-center text-[9px] text-[#fca5a5]">
-                            <CreditCard className="w-3 h-3" />
-                          </div>
-                        )}
+                    <p className="font-mono text-[var(--text-meta-size)] text-[var(--text-muted)] leading-none truncate">{book.author}</p>
+                    <div className="mt-3 flex items-center justify-between">
+                      <div className="flex items-center gap-1.5">
+                        <Shield className="w-3 h-3 text-[var(--text-muted)]" aria-hidden="true" />
+                        <span className="font-mono text-[var(--text-meta-size)] text-[var(--text-muted)]">{book.pageCount} pp.</span>
                       </div>
-                      <p className="font-mono text-[10px] text-[#7a7a7a] leading-tight">
-                        {book.author}
-                      </p>
-                      <div className="mt-3 flex items-center justify-between">
-                        <div className="flex items-center gap-1.5">
-                          <Shield className="w-3 h-3 text-[#7a7a7a]" />
-                          <span className="font-mono text-[10px] text-[#7a7a7a]">{book.pageCount} pp.</span>
-                        </div>
-                        <div className="flex items-center gap-1">
-                          <span className="font-mono text-[10px] font-bold text-amber-300">{book.rating.toFixed(1)}</span>
-                          <span className="w-1 h-1 rounded-full bg-amber-500/40" />
-                          <span className="font-mono text-[10px] text-[#5a545c]">{book.category}</span>
-                        </div>
+                      <div className="flex items-center gap-1.5">
+                        <span className="font-mono numeric text-[var(--text-meta-size)] text-[var(--text-secondary)]">{book.rating.toFixed(1)}</span>
+                        <span className="w-1 h-1 rounded-full bg-[var(--text-muted)]/40" />
+                        <span className="font-mono text-[var(--text-meta-size)] text-[var(--text-muted)] truncate max-w-[80px]">{book.category}</span>
                       </div>
-                    </div>
-
-                    {/* Action footer */}
-                    <div className="px-4 pb-4 border-t border-white/5 flex items-center justify-between gap-2">
-                      <button
-                        onClick={() => onReadPdf(book)}
-                        disabled={!user || (locked && !issued)}
-                        className={`flex-1 py-2.5 rounded-xl border border-[#2a1a1a] text-xs font-mono font-bold disabled:opacity-40 disabled:cursor-not-allowed transition-all ${!user || (locked && !issued)
-                          ? 'bg-white/5 text-[#5a545c]'
-                          : 'bg-[#8b0000] text-white hover:bg-[#a00000] shadow-lg shadow-[#7b1f2e]/20'
-                        }`}
-                      >
-                        {issued ? 'Return' : user && locked ? 'Unlock' : 'Read'}
-                      </button>
-                      <button
-                        onClick={() => onOpenOracle(book)}
-                        className="w-9 h-9 rounded-xl border border-[#2a1a1a] bg-white/5 text-[#7a7a7a] hover:bg-white/10 hover:text-white transition flex items-center justify-center"
-                        title="Ask the Oracle"
-                      >
-                        <MoreHorizontal className="w-3.5 h-3.5" />
-                      </button>
                     </div>
                   </div>
 
+                  {/* Action footer */}
+                  <div className="px-3 pb-3 border-t border-[var(--border-hairline)] flex items-center justify-between gap-2">
+                    <button
+                      type="button"
+                      onClick={() => onReadPdf(book)}
+                      disabled={!user || (locked && !issued)}
+                      className={`flex-1 btn whitespace-nowrap ${!user || (locked && !issued)
+                        ? 'btn-secondary text-[var(--text-muted)]'
+                        : 'btn-primary'
+                      }`}
+                    >
+                      {issued ? 'Return' : user && locked ? 'Unlock' : 'Read'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onOpenOracle(book)}
+                      className="btn-icon p-0 surface shadow-[var(--shadow-raised)] text-[var(--text-secondary)] hover:text-[var(--accent-primary)]"
+                      title="Ask the Oracle"
+                      aria-label="Ask the Oracle"
+                    >
+                      <MoreHorizontal className="w-4 h-4" aria-hidden="true" />
+                    </button>
+                  </div>
+
                   {book.premium && user && user.discountRate === 1.0 && !issued && (
-                    <div className="mt-2 px-4 py-3 rounded-2xl border border-[#ef4444]/30 bg-[#ef4444]/10 flex items-center gap-3 animate-in fade-in zoom-in duration-300">
-                      <CreditCard className="w-4 h-4 text-[#fca5a5]" />
-                      <div className="flex-1">
-                        <p className="text-[10px] font-mono text-[#fca5a5] uppercase tracking-wider">Premium Tome</p>
-                        <p className="text-xs text-[#eaddca]">Unlock with Obsidian Coins or real purchase</p>
+                    <div className="mt-3 p-3 rounded-[var(--radius-md)] border border-[var(--status-error)] bg-[var(--status-error-soft)]">
+                      <div className="flex items-center gap-2 mb-1">
+                        <CreditCard className="w-3 h-3 text-[var(--status-error)]" aria-hidden="true" />
+                        <p className="font-mono text-[var(--text-meta-size)] text-[var(--status-error)] uppercase tracking-wider whitespace-nowrap">Premium Tome</p>
                       </div>
+                      <p className="font-ui text-meta text-[var(--text-secondary)]">Unlock with Obsidian Coins or real purchase</p>
                       <button
+                        type="button"
                         onClick={() => onBuyWithRealMoney(book)}
-                        className="px-3 py-1.5 rounded-lg border border-[#ef4444]/50 text-[10px] font-mono font-bold text-[#fca5a5] hover:bg-[#ef4444]/20 transition"
+                        className="mt-2 btn-secondary whitespace-nowrap"
                       >
                         Buy
                       </button>

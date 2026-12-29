@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { UserAccount } from '../types';
 import { useTheme } from '../themes/ThemeContext';
+import { Modal } from './ui/Modal';
+import { AvatarGlyph } from './ui/AvatarGlyph';
 import { Send, X, Heart, MessageCircle, Share2, BookOpen, AlertTriangle, Users } from 'lucide-react';
 
 async function apiFetch(path: string, opts?: RequestInit) {
@@ -32,8 +34,9 @@ export const GossipFeedModal: React.FC<GossipFeedModalProps> = ({
   const [newImage, setNewImage] = useState('');
   const [creating, setCreating] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
+  const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
 
-  const borderClr = `${theme.colors.primary}40`;
+  const borderClr = 'var(--border-hairline)';
 
   useEffect(() => {
     if (isOpen) {
@@ -46,7 +49,7 @@ export const GossipFeedModal: React.FC<GossipFeedModalProps> = ({
       const data = await apiFetch('/api/gossip/feed');
       setPosts(data.posts || []);
     } catch (err: any) {
-      setMsg(`⚠️ ${err.message}`);
+      setMsg(`${err.message}`);
     }
   };
 
@@ -58,7 +61,7 @@ export const GossipFeedModal: React.FC<GossipFeedModalProps> = ({
         method: 'POST',
         body: JSON.stringify({
           author: user.username,
-          authorAvatar: getAvatarEmoji(user.avatar),
+          authorAvatar: user.avatar,
           content: newContent.trim(),
           image: newImage.trim() || undefined,
         }),
@@ -66,10 +69,10 @@ export const GossipFeedModal: React.FC<GossipFeedModalProps> = ({
       setNewContent('');
       setNewImage('');
       setCreating(false);
-      setMsg('✨ Tea spilled! Your post is live.');
+      setMsg('Your post is live.');
       await loadFeed();
     } catch (err: any) {
-      setMsg(`⚠️ ${err.message}`);
+      setMsg(`${err.message}`);
       setCreating(false);
     }
     setTimeout(() => setMsg(null), 4000);
@@ -108,13 +111,16 @@ export const GossipFeedModal: React.FC<GossipFeedModalProps> = ({
       setCommentingOn(null);
       await loadFeed();
     } catch (err: any) {
-      setMsg(`⚠️ ${err.message}`);
+      setMsg(`${err.message}`);
     }
   };
 
   const handleDeletePost = async (postId: string) => {
     if (!user) return;
-    if (!window.confirm('Delete this gossip?')) return;
+    setConfirmDelete(postId);
+  };
+
+  const handleConfirmDeletePost = async (postId: string) => {
     try {
       await apiFetch(`/api/gossip/post/${postId}`, {
         method: 'DELETE',
@@ -122,16 +128,10 @@ export const GossipFeedModal: React.FC<GossipFeedModalProps> = ({
       } as any);
       await loadFeed();
     } catch (err: any) {
-      setMsg(`⚠️ ${err.message}`);
+      setMsg(`${err.message}`);
     }
-  };
-
-  const getAvatarEmoji = (avatar?: string) => {
-    const map: Record<string, string> = {
-      gargoyle: '🗿', phantom: '👻', dragon: '🐉', raven: '🐦‍⬛',
-      alchemist: '⚗️', vampire: '🧛', wizard: '🧙', cyberpunk: '🤖',
-    };
-    return avatar ? (map[avatar] || '📜') : '📜';
+    setConfirmDelete(null);
+    setTimeout(() => setMsg(null), 4000);
   };
 
   if (!isOpen) return null;
@@ -140,53 +140,32 @@ export const GossipFeedModal: React.FC<GossipFeedModalProps> = ({
   const isOverseer = user?.username === OVERSEER_USERNAME;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-3 backdrop-blur-md">
-      <div
-        className="relative w-full max-w-md lg:max-w-lg rounded-2xl border-2 shadow-2xl overflow-hidden flex flex-col"
-        style={{
-          background: `linear-gradient(180deg, ${theme.colors.bgHeader}, ${theme.colors.bgBase})`,
-          borderColor: theme.colors.primary,
-          boxShadow: `0 0 40px ${theme.colors.accentGlow}`,
-          color: theme.colors.textPrimary,
-          maxHeight: '92vh',
-        }}
-      >
-        {/* Header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b" style={{ borderColor: borderClr }}>
-          <div className="flex items-center gap-3">
-            <div className="p-2 rounded-xl border" style={{ background: `${theme.colors.primary}20`, borderColor: theme.colors.primary }}>
-              <BookOpen className="w-5 h-5" style={{ color: theme.colors.primary }} />
-            </div>
-            <div>
-              <h3 className="font-cinzel text-lg font-bold" style={{ color: theme.colors.textPrimary }}>
-                Tea & Gossip ☕
-              </h3>
-              <p className="text-xs font-mono" style={{ color: theme.colors.textMuted }}>
-                Share the latest scoop with scholars
-              </p>
-            </div>
-          </div>
-          <button onClick={onClose} className="p-2 rounded-lg hover:bg-black/30 text-gray-400 hover:text-white transition-colors">
-            <X className="w-5 h-5" />
-          </button>
-        </div>
-
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title="Tea & Gossip"
+      subtitle="Share the latest scoop with scholars"
+      maxW="min(94vw, 42rem)"
+      showClose
+      aria-label="Gossip feed"
+    >
+      <div className="flex flex-col h-full min-w-0">
         {/* Scrollable Content */}
-        <div className="flex-1 overflow-y-auto p-4 space-y-4">
+        <div className="flex-1 overflow-y-auto p-4 space-y-4 min-w-0">
 
           {/* Create Post */}
-          <div className="p-4 rounded-xl border bg-black/30 space-y-3" style={{ borderColor: borderClr }}>
+          <div className="surface shadow-[var(--shadow-raised)] rounded-[var(--radius-md)] border border-[var(--border-hairline)] p-4 space-y-3">
             <div className="flex items-start gap-3">
-              <div className="w-8 h-8 rounded-full border border-[#8b0000]/30 flex items-center justify-center bg-[#8b0000]/20 text-xl">
-                {getAvatarEmoji(user?.avatar)}
+              <div className="w-8 h-8 rounded-[var(--radius-pill)] border border-[var(--accent-primary)] flex items-center justify-center bg-[var(--accent-primary-soft)] text-[var(--text-on-accent)]">
+                <AvatarGlyph kind={user?.avatar} size={16} decorative />
               </div>
-              <div className="flex-1">
+              <div className="flex-1 min-w-0">
                 <input
                   type="text"
                   value={newContent}
                   onChange={(e) => setNewContent(e.target.value)}
                   placeholder="Spill the tea… what's the gossip?"
-                  className="w-full px-3 py-2.5 rounded-xl bg-black border border-gray-700 text-sm font-mono text-white placeholder-[#4a4a4a] focus:outline-none focus:border-[#8b0000]"
+                  className="w-full px-3 py-2.5 rounded-[var(--radius-md)] bg-[var(--bg-surface)] border border-[var(--border-hairline)] text-sm font-mono text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:border-[var(--accent-primary)]"
                 />
                 <div className="flex items-center gap-2 mt-2">
                   <input
@@ -194,15 +173,16 @@ export const GossipFeedModal: React.FC<GossipFeedModalProps> = ({
                     value={newImage}
                     onChange={(e) => setNewImage(e.target.value)}
                     placeholder="Image URL (optional)"
-                    className="flex-1 px-2 py-1.5 rounded-lg bg-black border border-gray-700 text-[10px] font-mono placeholder-[#4a4a4a] focus:outline-none focus:border-[#8b0000]"
+                    className="flex-1 px-2 py-1.5 rounded-[var(--radius-sm)] bg-[var(--bg-surface)] border border-[var(--border-hairline)] text-[var(--text-meta-size)] font-mono placeholder-[var(--text-muted)] focus:outline-none focus:border-[var(--accent-primary)]"
                   />
                   <button
+                    type="button"
                     onClick={handleCreatePost}
                     disabled={creating || !newContent.trim()}
-                    className="px-4 py-1.5 rounded-lg text-xs font-mono font-bold transition-all disabled:opacity-40 shadow"
-                    style={{ background: `linear-gradient(to right, #8b0000, #a00000)`, color: 'white' }}
+                    className="px-4 py-1.5 rounded-[var(--radius-sm)] text-[var(--text-meta-size)] font-mono font-bold transition disabled:opacity-60 disabled:cursor-not-allowed shadow-[var(--shadow-raised)] whitespace-nowrap"
+                    style={{ background: 'linear-gradient(to right, var(--accent-primary), var(--accent-secondary))', color: 'var(--text-on-accent)' }}
                   >
-                    {creating ? 'Posting…' : 'Post ☕'}
+                    {creating ? 'Posting…' : 'Post'}
                   </button>
                 </div>
               </div>
@@ -210,46 +190,72 @@ export const GossipFeedModal: React.FC<GossipFeedModalProps> = ({
           </div>
 
           {msg && (
-            <div className="p-2.5 rounded-xl bg-emerald-950/80 border border-emerald-500 text-xs font-mono text-emerald-200 text-center">
+            <div className="surface-recessed shadow-[var(--shadow-pressed)] rounded-[var(--radius-md)] border border-[var(--border-hairline)] p-3 text-[var(--text-meta-size)] font-mono text-[var(--text-muted)]">
               {msg}
             </div>
           )}
 
           {/* Feed */}
-          <div className="space-y-3">
+          <div className="space-y-3 min-w-0">
             {posts.length === 0 ? (
-              <div className="p-8 text-center text-xs font-mono text-gray-500 bg-black/30 rounded-xl border border-gray-800">
-                <Users className="w-8 h-8 text-[#2a1a1a] mx-auto mb-2" />
-                <p>No tea spilled yet. Be the first!</p>
+              <div className="surface-recessed shadow-[var(--shadow-pressed)] rounded-[var(--radius-md)] border border-[var(--border-hairline)] p-8 text-center">
+                <Users className="w-8 h-8 mx-auto mb-2 text-[var(--text-muted)]" aria-hidden="true" />
+                <p className="text-[var(--text-meta-size)] font-mono text-[var(--text-muted)]">No tea spilled yet. Be the first!</p>
               </div>
             ) : (
               posts.map((post: any) => (
-                <div key={post.id} className="p-3 rounded-xl border bg-black/40 border-[#2a1a1a] hover:bg-black/60 transition-all group">
+                <div
+                  key={post.id}
+                  className="surface shadow-[var(--shadow-raised)] rounded-[var(--radius-md)] border border-[var(--border-hairline)] p-3 hover:bg-[var(--bg-recessed)] transition group min-w-0"
+                >
                   <div className="flex items-start gap-2 mb-2">
-                    <div className="w-7 h-7 rounded-full border border-[#8b0000]/30 flex items-center justify-center bg-[#8b0000]/20 text-sm">
-                      {post.authorAvatar || '📜'}
+                    <div className="w-7 h-7 rounded-[var(--radius-pill)] border border-[var(--accent-primary)] flex items-center justify-center bg-[var(--accent-primary-soft)]">
+                      <AvatarGlyph kind={post.authorAvatar} size={14} decorative />
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-1.5">
-                        <p className="text-sm font-bold text-[#e5e5e5] truncate">{post.author}</p>
+                        <p className="text-sm font-bold text-[var(--text-primary)] truncate">{post.author}</p>
                         {(post.author === user?.username || isOverseer) && (
-                          <button
-                            onClick={() => handleDeletePost(post.id)}
-                            className="p-1 text-[10px] text-red-500/60 hover:text-red-400 hover:bg-red-950/20 rounded transition"
-                            title="Delete post"
-                          >
-                            <AlertTriangle className="w-3 h-3" />
-                          </button>
+                          <>
+                            {confirmDelete === post.id ? (
+                              <div className="flex gap-1">
+                                <button
+                                  type="button"
+                                  onClick={() => { handleConfirmDeletePost(post.id); setConfirmDelete(null); }}
+                                  className="p-1 rounded-[var(--radius-sm)] border border-[var(--status-error)] bg-[var(--status-error-soft)] text-[var(--status-error)] text-[var(--text-meta-size)] hover:bg-[var(--status-error)] hover:text-[var(--text-on-status)] transition whitespace-nowrap"
+                                  title="Delete post"
+                                >
+                                  <AlertTriangle className="w-3 h-3" aria-hidden="true" />
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => setConfirmDelete(null)}
+                                  className="p-1 rounded-[var(--radius-sm)] border border-[var(--border-hairline)] bg-[var(--bg-recessed)] text-[var(--text-secondary)] text-[var(--text-meta-size)] hover:bg-[var(--accent-primary-soft)] hover:text-[var(--accent-primary)] transition whitespace-nowrap"
+                                >
+                                  <X className="w-3 h-3" aria-hidden="true" />
+                                </button>
+                              </div>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => setConfirmDelete(post.id)}
+                                className="p-1 rounded-[var(--radius-sm)] border border-[var(--border-hairline)] bg-[var(--bg-recessed)] text-[var(--status-error)] text-[var(--text-meta-size)] hover:bg-[var(--status-error-soft)] hover:text-[var(--status-error)] transition whitespace-nowrap"
+                                title="Delete post"
+                              >
+                                <AlertTriangle className="w-3 h-3" aria-hidden="true" />
+                              </button>
+                            )}
+                          </>
                         )}
                       </div>
-                      <p className="text-[10px] font-mono text-[#7a7a7a] mt-0.5">
+                      <p className="text-[var(--text-meta-size)] font-mono text-[var(--text-muted)] mt-0.5">
                         {new Date(post.createdAt).toLocaleString()}
                       </p>
                     </div>
                   </div>
 
                   <div className="mb-2">
-                    <p className="text-sm font-mono text-[#d1d1d1] leading-relaxed whitespace-pre-wrap break-words">
+                    <p className="text-sm font-mono text-[var(--text-primary)] leading-relaxed whitespace-pre-wrap break-words">
                       {post.content}
                     </p>
                   </div>
@@ -259,38 +265,44 @@ export const GossipFeedModal: React.FC<GossipFeedModalProps> = ({
                       <img
                         src={post.image}
                         alt="Gossip image"
-                        className="w-full h-48 object-cover rounded-lg border border-[#2a1a1a] bg-black"
+                        className="w-full h-48 object-cover rounded-[var(--radius-md)] border border-[var(--border-hairline)] bg-[var(--bg-surface)]"
                         onError={(e) => { (e.target as HTMLImageElement).src = 'https://via.placeholder.com/400x300/0a090e/eaddca?text=Image'; }}
+                        loading="lazy"
                       />
                     </div>
                   )}
 
                   {/* Actions */}
-                  <div className="flex items-center gap-4 pt-2 border-t border-[#2a1a1a]/50">
+                  <div className="flex items-center gap-4 pt-2 border-t border-[var(--border-hairline)]">
                     <button
+                      type="button"
                       onClick={() => handleLike(post.id, post.likes || [])}
-                      className={`flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition-all ${
-                        (post.likes || []).includes(user?.username || '')
-                          ? 'bg-amber-950/20 border border-amber-700/50 text-amber-400'
-                          : 'border-transparent text-[#7a7a7a] hover:text-white hover:bg-white/10'
+                      className={`flex items-center gap-1.5 px-3 py-1.5 rounded-[var(--radius-sm)] text-[var(--text-meta-size)] font-mono font-bold transition ${(post.likes || []).includes(user?.username || '')
+                        ? 'bg-[var(--accent-secondary-soft)] border-[var(--accent-secondary)] text-[var(--accent-secondary)]'
+                        : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--accent-secondary)] hover:bg-[var(--bg-recessed)]'
                       }`}
                     >
-                      <Heart className={`w-3.5 h-3.5 ${(post.likes || []).includes(user?.username || '') ? 'fill-amber-400' : 'text-[#7a7a7a]'}`} />
+                      <Heart
+                        className={`w-3.5 h-3.5 ${(post.likes || []).includes(user?.username || '') ? 'text-[var(--accent-secondary)]' : 'text-[var(--text-secondary)]'}`}
+                        aria-hidden="true"
+                      />
                       <span>{(post.likes || []).length}</span>
                     </button>
 
                     <button
+                      type="button"
                       onClick={() => setCommentingOn(commentingOn === post.id ? null : post.id)}
-                      className="flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-mono font-bold text-[#7a7a7a] hover:text-white hover:bg-white/10 transition-all"
+                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-[var(--radius-sm)] text-[var(--text-meta-size)] font-mono font-bold text-[var(--text-secondary)] hover:text-[var(--accent-secondary)] hover:bg-[var(--bg-recessed)] transition"
                     >
-                      <MessageCircle className="w-3.5 h-3.5" />
+                      <MessageCircle className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>{(post.comments || []).length}</span>
                     </button>
 
                     <button
-                      className="flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-mono font-bold text-[#7a7a7a] hover:text-white hover:bg-white/10 transition-all"
+                      type="button"
+                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-[var(--radius-sm)] text-[var(--text-meta-size)] font-mono font-bold text-[var(--text-secondary)] hover:text-[var(--accent-secondary)] hover:bg-[var(--bg-recessed)] transition"
                     >
-                      <Share2 className="w-3.5 h-3.5" />
+                      <Share2 className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>Share</span>
                     </button>
                   </div>
@@ -303,13 +315,14 @@ export const GossipFeedModal: React.FC<GossipFeedModalProps> = ({
                         value={commentText}
                         onChange={(e) => setCommentText(e.target.value)}
                         placeholder="Add a comment…"
-                        className="flex-1 px-3 py-2 rounded-xl bg-black border border-gray-700 text-xs font-mono text-white placeholder-[#4a4a4a] focus:outline-none focus:border-[#8b0000]"
+                        className="flex-1 px-3 py-2 rounded-[var(--radius-md)] bg-[var(--bg-surface)] border border-[var(--border-hairline)] text-[var(--text-meta-size)] font-mono text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:border-[var(--accent-primary)]"
                       />
                       <button
+                        type="button"
                         onClick={() => handleAddComment(post.id)}
                         disabled={!commentText.trim()}
-                        className="px-4 py-2 rounded-xl text-xs font-mono font-bold transition-all disabled:opacity-40 shadow"
-                        style={{ background: `linear-gradient(to right, #8b0000, #a00000)`, color: 'white' }}
+                        className="px-4 py-2 rounded-[var(--radius-md)] text-[var(--text-meta-size)] font-mono font-bold transition disabled:opacity-60 disabled:cursor-not-allowed shadow-[var(--shadow-raised)] whitespace-nowrap"
+                        style={{ background: 'linear-gradient(to right, var(--accent-primary), var(--accent-secondary))', color: 'var(--text-on-accent)' }}
                       >
                         Comment
                       </button>
@@ -320,9 +333,9 @@ export const GossipFeedModal: React.FC<GossipFeedModalProps> = ({
                   {(post.comments || []).length > 0 && (
                     <div className="mt-2 space-y-1">
                       {(post.comments || []).map((comment: any) => (
-                        <div key={comment.id} className="flex items-start gap-2 px-3 py-1 rounded-lg bg-white/5">
-                          <span className="text-[10px] font-mono text-purple-400">{comment.author}:</span>
-                          <p className="text-[11px] font-mono text-[#d1d1d1] leading-tight">{comment.content}</p>
+                        <div key={comment.id} className="flex items-start gap-2 px-3 py-1 rounded-[var(--radius-sm)] bg-[var(--bg-recessed)]">
+                          <span className="text-[var(--text-meta-size)] font-mono text-[var(--accent-secondary)]">{comment.author}:</span>
+                          <p className="text-[var(--text-meta-size)] font-mono text-[var(--text-primary)] leading-tight">{comment.content}</p>
                         </div>
                       ))}
                     </div>
@@ -333,6 +346,6 @@ export const GossipFeedModal: React.FC<GossipFeedModalProps> = ({
           </div>
         </div>
       </div>
-    </div>
+    </Modal>
   );
 };

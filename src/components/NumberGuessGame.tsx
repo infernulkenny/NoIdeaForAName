@@ -1,7 +1,9 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { UserAccount } from '../types';
 import { useTheme } from '../themes/ThemeContext';
-import { X, Zap, Target, Trophy, ArrowUp, ArrowDown, RotateCcw, Sparkles, Gift, HelpCircle } from 'lucide-react';
+import { X, Zap, Target, Trophy, ArrowUp, ArrowDown, RotateCcw, Sparkles, Gift, HelpCircle, Star, Flame, Skull, Compass } from 'lucide-react';
+import { Modal } from './ui/Modal';
+import { Numeric } from './ui/Numeric';
 
 interface NumberGuessGameProps {
   isOpen: boolean;
@@ -16,7 +18,7 @@ type Difficulty = 'easy' | 'medium' | 'hard' | 'insane';
 
 interface DifficultyConfig {
   label: string;
-  emoji: string;
+  glyph: React.ElementType;
   range: number;
   maxGuesses: number;
   coinReward: number;
@@ -28,43 +30,43 @@ interface DifficultyConfig {
 const DIFFICULTIES: Record<Difficulty, DifficultyConfig> = {
   easy: {
     label: 'Apprentice',
-    emoji: '🟢',
+    glyph: Target,
     range: 25,
     maxGuesses: 8,
     coinReward: 50,
     xpReward: 25,
     bonusPerGuessLeft: 10,
-    color: '#22c55e',
+    color: 'border-[var(--status-success)] text-[var(--status-success)] bg-[var(--status-success-soft)]',
   },
   medium: {
     label: 'Scholar',
-    emoji: '🟡',
+    glyph: Compass,
     range: 50,
     maxGuesses: 7,
     coinReward: 150,
     xpReward: 75,
     bonusPerGuessLeft: 25,
-    color: '#eab308',
+    color: 'border-[var(--accent-secondary-strong)] text-[var(--accent-secondary-strong)] bg-[var(--accent-secondary-soft)]',
   },
   hard: {
     label: 'Master',
-    emoji: '🔴',
+    glyph: Flame,
     range: 100,
     maxGuesses: 6,
     coinReward: 350,
     xpReward: 200,
     bonusPerGuessLeft: 50,
-    color: '#ef4444',
+    color: 'border-[var(--status-error)] text-[var(--status-error)] bg-[var(--status-error-soft)]',
   },
   insane: {
     label: 'Archmage',
-    emoji: '💀',
+    glyph: Skull,
     range: 200,
     maxGuesses: 8,
     coinReward: 1000,
     xpReward: 500,
     bonusPerGuessLeft: 100,
-    color: '#a855f7',
+    color: 'border-[var(--text-secondary)] text-[var(--text-secondary)] bg-[var(--bg-recessed)]',
   },
 };
 
@@ -180,12 +182,12 @@ export const NumberGuessGame: React.FC<NumberGuessGameProps> = ({
     const diff = Math.abs(lastGuess.value - targetNumber);
     const pct = (diff / config.range) * 100;
 
-    if (pct <= 3) return '🔥 SCORCHING HOT!';
-    if (pct <= 8) return '🌡️ Very warm...';
-    if (pct <= 15) return '☀️ Getting warmer';
-    if (pct <= 30) return '🌤️ Lukewarm';
-    if (pct <= 50) return '❄️ Cold';
-    return '🧊 Freezing cold!';
+    if (pct <= 3) return 'SCORCHING HOT!';
+    if (pct <= 8) return 'Very warm...';
+    if (pct <= 15) return 'Getting warmer';
+    if (pct <= 30) return 'Lukewarm';
+    if (pct <= 50) return 'Cold';
+    return 'Freezing cold!';
   };
 
   const resetToMenu = () => {
@@ -199,311 +201,168 @@ export const NumberGuessGame: React.FC<NumberGuessGameProps> = ({
 
   if (!isOpen) return null;
 
+  const config = difficulty ? DIFFICULTIES[difficulty] : null;
+
   return (
-    <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/80 backdrop-blur-md p-4" onClick={onClose}>
-      <div
-        className="relative w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-xl border-2 shadow-2xl"
-        style={{
-          background: `linear-gradient(135deg, ${theme.colors.bgCard}, ${theme.colors.bgBase})`,
-          borderColor: theme.colors.primary,
-          boxShadow: `0 0 40px ${theme.colors.accentGlow}, 0 0 80px ${theme.colors.accentGlow}`,
-        }}
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* Header */}
-        <div
-          className="flex items-center justify-between px-6 py-4 border-b"
-          style={{ borderColor: theme.colors.border }}
-        >
-          <div className="flex items-center gap-3">
-            <div
-              className="w-10 h-10 rounded-lg flex items-center justify-center text-xl"
-              style={{ background: `${theme.colors.primary}30` }}
-            >
-              🎯
-            </div>
-            <div>
-              <h2 className="font-cinzel text-lg font-bold tracking-wider uppercase" style={{ color: theme.colors.textPrimary }}>
-                The Number Oracle
-              </h2>
-              <p className="text-[10px] font-mono uppercase tracking-widest" style={{ color: theme.colors.textMuted }}>
-                Guess the Hidden Number • Earn Rewards
-              </p>
-            </div>
-          </div>
-          <button onClick={onClose} className="p-2 rounded-lg hover:bg-white/10 transition" title="Close">
-            <X className="w-5 h-5" style={{ color: theme.colors.textMuted }} />
-          </button>
-        </div>
-
-        {/* Stats Bar */}
-        <div className="flex items-center justify-center gap-4 px-6 py-3 border-b text-[11px] font-mono" style={{ borderColor: theme.colors.border, color: theme.colors.textMuted }}>
-          <span>🔥 Streak: <span className="font-bold text-amber-400">{streak}</span></span>
-          <span>🏆 Best: <span className="font-bold text-amber-400">{bestStreak}</span></span>
-          <span>⭐ Wins: <span className="font-bold text-emerald-400">{totalWins}</span></span>
-          {user && <span>🪙 <span className="font-bold text-amber-300">{user.coins ?? 200}</span></span>}
-        </div>
-
-        <div className="px-6 py-5 space-y-5">
-
-          {/* ===== MENU STATE ===== */}
-          {gameState === 'menu' && (
-            <div className="space-y-4">
-              <div className="text-center space-y-2">
-                <p className="text-6xl animate-bounce">🎲</p>
-                <h3 className="font-cinzel text-lg uppercase tracking-wider" style={{ color: theme.colors.textPrimary }}>
-                  Choose Your Challenge
-                </h3>
-                <p className="text-xs font-mono" style={{ color: theme.colors.textMuted }}>
-                  Guess the secret number. Fewer guesses = bigger rewards!
-                </p>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                {(Object.keys(DIFFICULTIES) as Difficulty[]).map((diff) => {
-                  const cfg = DIFFICULTIES[diff];
-                  return (
-                    <button
-                      key={diff}
-                      onClick={() => startGame(diff)}
-                      className="group relative flex flex-col items-center gap-2 p-4 rounded-xl border-2 transition-all duration-300 hover:scale-105 hover:shadow-xl"
-                      style={{
-                        borderColor: `${cfg.color}50`,
-                        background: `linear-gradient(135deg, ${cfg.color}10, transparent)`,
-                      }}
-                    >
-                      <span className="text-2xl group-hover:scale-125 transition-transform">{cfg.emoji}</span>
-                      <span className="font-cinzel text-sm font-bold uppercase tracking-wider" style={{ color: cfg.color }}>
-                        {cfg.label}
-                      </span>
-                      <div className="text-[10px] font-mono space-y-0.5" style={{ color: theme.colors.textMuted }}>
-                        <p>Range: 1-{cfg.range}</p>
-                        <p>Guesses: {cfg.maxGuesses}</p>
-                        <p className="text-amber-400">🪙 {cfg.coinReward}+ coins</p>
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-
-              {streak >= 3 && (
-                <div className="text-center p-3 rounded-lg border border-amber-500/40 bg-amber-950/30">
-                  <p className="text-xs font-mono text-amber-300">
-                    🔥 {streak}-streak bonus active! +50% coin reward on next win!
-                  </p>
-                </div>
-              )}
-            </div>
-          )}
-
-          {/* ===== PLAYING STATE ===== */}
-          {gameState === 'playing' && difficulty && (
-            <div className="space-y-4">
-              {/* Difficulty Badge & Range */}
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <span className="text-lg">{DIFFICULTIES[difficulty].emoji}</span>
-                  <span className="font-cinzel text-sm font-bold uppercase tracking-wider" style={{ color: DIFFICULTIES[difficulty].color }}>
-                    {DIFFICULTIES[difficulty].label}
-                  </span>
-                </div>
-                <span className="text-xs font-mono px-3 py-1 rounded-full border" style={{ borderColor: theme.colors.border, color: theme.colors.textMuted }}>
-                  Range: 1 – {DIFFICULTIES[difficulty].range}
-                </span>
-              </div>
-
-              {/* Guesses Left Bar */}
-              <div className="space-y-1.5">
-                <div className="flex justify-between text-[10px] font-mono uppercase tracking-wider" style={{ color: theme.colors.textMuted }}>
-                  <span>Guesses Remaining</span>
-                  <span className="font-bold" style={{ color: guessesLeft <= 2 ? '#ef4444' : theme.colors.textPrimary }}>
-                    {guessesLeft} / {DIFFICULTIES[difficulty].maxGuesses}
-                  </span>
-                </div>
-                <div className="w-full h-2.5 rounded-full overflow-hidden" style={{ background: `${theme.colors.border}` }}>
-                  <div
-                    className="h-full rounded-full transition-all duration-500"
-                    style={{
-                      width: `${(guessesLeft / DIFFICULTIES[difficulty].maxGuesses) * 100}%`,
-                      background: guessesLeft <= 2
-                        ? 'linear-gradient(90deg, #ef4444, #f97316)'
-                        : `linear-gradient(90deg, ${DIFFICULTIES[difficulty].color}, ${theme.colors.primary})`,
-                    }}
-                  />
-                </div>
-              </div>
-
-              {/* Temperature hint */}
-              {guessHistory.length > 0 && (
-                <div className="text-center text-sm font-bold animate-pulse" style={{ color: theme.colors.textPrimary }}>
-                  {getProximityHint()}
-                </div>
-              )}
-
-              {/* Input */}
-              <div className="flex gap-2">
-                <input
-                  type="number"
-                  value={guess}
-                  onChange={(e) => setGuess(e.target.value)}
-                  onKeyDown={(e) => e.key === 'Enter' && handleGuess()}
-                  placeholder={`Enter a number (1-${DIFFICULTIES[difficulty].range})`}
-                  className={`flex-1 px-4 py-3 rounded-lg border-2 text-center text-lg font-mono font-bold focus:outline-none transition-all ${shakeInput ? 'animate-shake' : ''}`}
-                  style={{
-                    background: theme.colors.bgBase,
-                    borderColor: shakeInput ? '#ef4444' : theme.colors.border,
-                    color: theme.colors.textPrimary,
-                  }}
-                  min={1}
-                  max={DIFFICULTIES[difficulty].range}
-                  autoFocus
-                />
-                <button
-                  onClick={handleGuess}
-                  className="px-5 py-3 rounded-lg font-mono font-bold text-sm uppercase tracking-wider transition-all hover:scale-105 active:scale-95"
-                  style={{
-                    background: DIFFICULTIES[difficulty].color,
-                    color: '#fff',
-                  }}
-                >
-                  Guess!
-                </button>
-              </div>
-
-              {/* Hint Button */}
-              <button
-                onClick={() => setShowHint(!showHint)}
-                className="flex items-center gap-1.5 mx-auto text-[10px] font-mono uppercase tracking-wider px-3 py-1 rounded border transition hover:bg-white/5"
-                style={{ borderColor: theme.colors.border, color: theme.colors.textMuted }}
-              >
-                <HelpCircle className="w-3 h-3" />
-                {showHint ? 'Hide Hint' : 'Show Hint (-cost: free!)'}
-              </button>
-              {showHint && (
-                <div className="text-center text-xs font-mono p-2 rounded border border-indigo-500/40 bg-indigo-950/30" style={{ color: '#a5b4fc' }}>
-                  💡 Try binary search! Start with the middle of the range, then halve it each time.
-                </div>
-              )}
-
-              {/* Guess History */}
-              {guessHistory.length > 0 && (
-                <div className="space-y-1.5">
-                  <p className="text-[10px] font-mono uppercase tracking-wider" style={{ color: theme.colors.textMuted }}>Guess History</p>
-                  <div className="flex flex-wrap gap-2">
-                    {guessHistory.map((g, i) => (
-                      <div
-                        key={i}
-                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-mono font-bold"
-                        style={{
-                          borderColor: g.hint === 'high' ? '#ef444460' : g.hint === 'low' ? '#3b82f660' : '#22c55e60',
-                          background: g.hint === 'high' ? '#ef444415' : g.hint === 'low' ? '#3b82f615' : '#22c55e15',
-                          color: g.hint === 'high' ? '#fca5a5' : g.hint === 'low' ? '#93c5fd' : '#86efac',
-                        }}
-                      >
-                        <span>{g.value}</span>
-                        {g.hint === 'high' ? <ArrowDown className="w-3 h-3" /> : g.hint === 'low' ? <ArrowUp className="w-3 h-3" /> : <Sparkles className="w-3 h-3" />}
-                        <span className="text-[9px]">{g.hint === 'high' ? 'Lower!' : g.hint === 'low' ? 'Higher!' : '✓'}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
-
-          {/* ===== WON STATE ===== */}
-          {gameState === 'won' && difficulty && (
-            <div className={`text-center space-y-4 ${celebrateWin ? 'animate-in fade-in zoom-in' : ''}`}>
-              <div className="text-6xl animate-bounce">🎉</div>
-              <h3 className="font-cinzel text-2xl font-bold uppercase tracking-wider" style={{ color: '#22c55e' }}>
-                You Got It!
-              </h3>
-              <p className="text-sm font-mono" style={{ color: theme.colors.textSecondary }}>
-                The number was <span className="text-2xl font-bold text-amber-400">{targetNumber}</span>
-              </p>
-              <p className="text-xs font-mono" style={{ color: theme.colors.textMuted }}>
-                Guessed in {DIFFICULTIES[difficulty].maxGuesses - guessesLeft} attempt(s)!
-              </p>
-
-              {earnedReward && (
-                <div className="p-4 rounded-xl border-2 border-amber-500/50 bg-amber-950/30 space-y-2">
-                  <p className="font-cinzel text-sm font-bold uppercase tracking-wider text-amber-300">
-                    <Gift className="w-4 h-4 inline mr-1" /> Rewards Claimed!
-                  </p>
-                  <div className="flex items-center justify-center gap-6 text-sm font-mono font-bold">
-                    <span className="text-amber-400">🪙 +{earnedReward.coins} Coins</span>
-                    <span className="text-emerald-400">⚡ +{earnedReward.xp} XP</span>
-                  </div>
-                  {streak >= 3 && (
-                    <p className="text-[10px] text-amber-300/70 font-mono">Includes 🔥 streak bonus!</p>
-                  )}
-                </div>
-              )}
-
-              <div className="flex gap-3 justify-center pt-2">
-                <button
-                  onClick={() => startGame(difficulty)}
-                  className="flex items-center gap-2 px-5 py-2.5 rounded-lg font-mono text-xs font-bold uppercase tracking-wider transition hover:scale-105"
-                  style={{ background: DIFFICULTIES[difficulty].color, color: '#fff' }}
-                >
-                  <RotateCcw className="w-3.5 h-3.5" /> Play Again
-                </button>
-                <button
-                  onClick={resetToMenu}
-                  className="flex items-center gap-2 px-5 py-2.5 rounded-lg font-mono text-xs font-bold uppercase tracking-wider border transition hover:scale-105 hover:bg-white/5"
-                  style={{ borderColor: theme.colors.border, color: theme.colors.textMuted }}
-                >
-                  Change Difficulty
-                </button>
-              </div>
-            </div>
-          )}
-
-          {/* ===== LOST STATE ===== */}
-          {gameState === 'lost' && difficulty && (
-            <div className="text-center space-y-4 animate-in fade-in">
-              <div className="text-6xl">💀</div>
-              <h3 className="font-cinzel text-2xl font-bold uppercase tracking-wider" style={{ color: '#ef4444' }}>
-                Game Over
-              </h3>
-              <p className="text-sm font-mono" style={{ color: theme.colors.textSecondary }}>
-                The number was <span className="text-2xl font-bold text-amber-400">{targetNumber}</span>
-              </p>
-              <p className="text-xs font-mono" style={{ color: theme.colors.textMuted }}>
-                Your streak was reset to 0. Try again!
-              </p>
-
-              <div className="flex gap-3 justify-center pt-2">
-                <button
-                  onClick={() => startGame(difficulty)}
-                  className="flex items-center gap-2 px-5 py-2.5 rounded-lg font-mono text-xs font-bold uppercase tracking-wider transition hover:scale-105"
-                  style={{ background: DIFFICULTIES[difficulty].color, color: '#fff' }}
-                >
-                  <RotateCcw className="w-3.5 h-3.5" /> Retry
-                </button>
-                <button
-                  onClick={resetToMenu}
-                  className="flex items-center gap-2 px-5 py-2.5 rounded-lg font-mono text-xs font-bold uppercase tracking-wider border transition hover:scale-105 hover:bg-white/5"
-                  style={{ borderColor: theme.colors.border, color: theme.colors.textMuted }}
-                >
-                  Back to Menu
-                </button>
-              </div>
-            </div>
-          )}
-        </div>
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title="The Number Oracle"
+      subtitle="Guess the hidden number • Earn rewards"
+      maxW="min(92vw, 30rem)"
+      showClose
+      aria-label="Number guess game"
+    >
+      {/* Stats Bar */}
+      <div className="flex items-center justify-center gap-4 px-4 py-3 border-b border-[var(--border-hairline)] text-[var(--text-meta-size)] font-mono text-[var(--text-secondary)]">
+        <span>Streak: <span className="font-bold text-[var(--accent-secondary-strong)]">{streak}</span></span>
+        <span>Best: <span className="font-bold text-[var(--accent-secondary-strong)]">{bestStreak}</span></span>
+        <span>Wins: <span className="font-bold text-[var(--status-success)]">{totalWins}</span></span>
+        {user && <span>Balance: <Numeric value={user.coins ?? 200} /></span>}
       </div>
 
-      <style>{`
-        @keyframes shake {
-          0%, 100% { transform: translateX(0); }
-          10%, 30%, 50%, 70%, 90% { transform: translateX(-4px); }
-          20%, 40%, 60%, 80% { transform: translateX(4px); }
-        }
-        .animate-shake {
-          animation: shake 0.4s ease-in-out;
-        }
-      `}</style>
-    </div>
+      <div className="px-4 py-5 space-y-5">
+        {/* ===== MENU STATE ===== */}
+        {gameState === 'menu' && (
+          <div className="space-y-4">
+            <div className="text-center space-y-2">
+              <Target className="w-12 h-12 text-[var(--accent-primary)] animate-bounce mx-auto" aria-hidden="true" />
+              <h3 className="font-display text-title text-[var(--text-primary)] uppercase tracking-wider leading-none">
+                Choose Your Challenge
+              </h3>
+              <p className="font-mono text-[var(--text-meta-size)] text-[var(--text-secondary)]">
+                Guess the secret number. Fewer guesses = bigger rewards!
+              </p>
+            </div>
+
+            <div className="grid grid-cols-2 gap-[var(--space-sm)]">
+              {(Object.keys(DIFFICULTIES) as Difficulty[]).map((diff) => {
+                const cfg = DIFFICULTIES[diff];
+                const Glyph = cfg.glyph;
+                return (
+                  <button
+                    key={diff}
+                    type="button"
+                    onClick={() => startGame(diff)}
+                    className={`group relative flex flex-col items-center gap-2 p-3 rounded-[var(--radius-md)] border-2 transition-all duration-300 hover:scale-105 hover:shadow-[var(--shadow-floating)] border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-primary)]`}
+                  >
+                    <Glyph className="w-8 h-8 group-hover:scale-125 transition-transform" aria-hidden="true" />
+                    <span className="font-display text-title-sm font-bold uppercase tracking-wider whitespace-nowrap">{cfg.label}</span>
+                    <div className="text-[var(--text-meta-size)] font-mono space-y-0.5" style={{ color: 'var(--text-secondary)' }}>
+                      <span>Range: 1&ndash;{cfg.range}</span>
+                      <span>Guesses: {cfg.maxGuesses}</span>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* ===== PLAYING STATE ===== */}
+        {gameState === 'playing' && config && (
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <span className="font-mono text-[var(--text-meta-size)] text-[var(--text-secondary)]">Guesses Left:</span>
+                <span className="font-mono numeric text-base font-semibold text-[var(--text-primary)]">{guessesLeft}</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="font-mono text-[var(--text-meta-size)] text-[var(--text-secondary)]">Range:</span>
+                <span className="font-mono numeric text-base font-semibold text-[var(--text-primary)]">1&ndash;{config.range}</span>
+              </div>
+            </div>
+
+            <div className="flex flex-col items-center gap-3">
+              <input
+                type="text"
+                value={guess}
+                onChange={(e) => setGuess(e.target.value.replace(/\D/g, ''))}
+                placeholder="Enter a number"
+                className="input w-24 text-center text-[var(--text-primary)]"
+                maxLength={String(config.range).length}
+              />
+              <button
+                type="button"
+                onClick={handleGuess}
+                className="btn-primary whitespace-nowrap"
+                disabled={!guess}
+              >
+                Guess
+              </button>
+            </div>
+
+            {showHint && (
+              <p className="font-mono text-[var(--text-meta-size)] text-[var(--text-secondary)] italic text-center">
+                {getProximityHint()}
+              </p>
+            )}
+
+            <div className="grid grid-cols-2 gap-[var(--space-sm)]">
+              {guessHistory.map((entry, i) => (
+                <div
+                  key={i}
+                  className={`flex items-center gap-2 p-2 rounded-[var(--radius-sm)] border text-[var(--text-meta-size)] font-mono ${entry.hint === 'correct'
+                    ? 'border-[var(--status-success)] bg-[var(--status-success-soft)] text-[var(--status-success)]'
+                    : entry.hint === 'high'
+                      ? 'border-[var(--text-secondary)] bg-[var(--bg-recessed)] text-[var(--text-secondary)]'
+                      : 'border-[var(--text-secondary)] bg-[var(--bg-recessed)] text-[var(--text-secondary)]'
+                  }`}
+                >
+                  <span>{entry.value}</span>
+                  <span>{entry.hint === 'correct' ? 'Correct!' : entry.hint === 'high' ? 'Too high' : 'Too low'}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* ===== WON STATE ===== */}
+        {gameState === 'won' && earnedReward && (
+          <div className="text-center space-y-5 surface-recessed shadow-[var(--shadow-pressed)] p-6 rounded-[var(--radius-md)] border border-[var(--border-hairline)]">
+            <Sparkles className="w-10 h-10 text-[var(--accent-secondary-strong)] mx-auto animate-bounce" aria-hidden="true" />
+            <h3 className="font-display text-title text-[var(--text-primary)] leading-none">You Won!</h3>
+            <p className="font-ui text-[var(--text-meta-size)] text-[var(--text-secondary)]">
+              You guessed the number {targetNumber} correctly!
+            </p>
+            <div className="flex items-center justify-center gap-4">
+              <div className="surface bg-[var(--bg-surface)] rounded-[var(--radius-sm)] p-3 border border-[var(--border-hairline)] text-center">
+                <span className="font-mono numeric text-xl font-semibold text-[var(--accent-primary)] block">{earnedReward.coins}</span>
+                <span className="font-mono text-[var(--text-meta-size)] text-[var(--text-secondary)] uppercase tracking-wider whitespace-nowrap">coins</span>
+              </div>
+              <div className="surface bg-[var(--bg-surface)] rounded-[var(--radius-sm)] p-3 border border-[var(--border-hairline)] text-center">
+                <span className="font-mono numeric text-xl font-semibold text-[var(--accent-secondary-strong)] block">{earnedReward.xp}</span>
+                <span className="font-mono text-[var(--text-meta-size)] text-[var(--text-secondary)] uppercase tracking-wider whitespace-nowrap">xp</span>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={resetToMenu}
+              className="btn-secondary whitespace-nowrap"
+            >
+              Play Again
+            </button>
+          </div>
+        )}
+
+        {/* ===== LOST STATE ===== */}
+        {gameState === 'lost' && (
+          <div className="text-center space-y-5 surface-recessed shadow-[var(--shadow-pressed)] p-6 rounded-[var(--radius-md)] border border-[var(--border-hairline)]">
+            <Skull className="w-10 h-10 text-[var(--status-error)] mx-auto" aria-hidden="true" />
+            <h3 className="font-display text-title text-[var(--status-error)] leading-none">Out of Guesses!</h3>
+            <p className="font-ui text-[var(--text-meta-size)] text-[var(--text-secondary)]">
+              The number was <span className="font-mono numeric font-semibold">{targetNumber}</span>.
+            </p>
+            <button
+              type="button"
+              onClick={resetToMenu}
+              className="btn-secondary whitespace-nowrap"
+            >
+              Try Again
+            </button>
+          </div>
+        )}
+      </div>
+    </Modal>
   );
 };

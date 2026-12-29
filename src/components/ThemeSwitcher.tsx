@@ -1,15 +1,24 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useTheme } from '../themes/ThemeContext';
 import { THEME_CONFIGS, THEME_ORDER, ThemeId } from '../themes/themeConfig';
-import { Palette, X } from 'lucide-react';
+import { Palette, X, Sun, Moon } from 'lucide-react';
+import { AvatarGlyph } from './ui/AvatarGlyph';
+import { Modal } from './ui/Modal';
+
+const BRAND_ICONS: Record<string, React.ElementType> = {
+  gothic: AvatarGlyph,
+  gamer: AvatarGlyph,
+  magician: AvatarGlyph,
+  student: AvatarGlyph,
+  cartoon: AvatarGlyph,
+};
 
 export const ThemeSwitcher: React.FC = () => {
-  const { themeId, theme, setTheme } = useTheme();
+  const { themeId, theme, setTheme, mode, toggleMode } = useTheme();
   const [isOpen, setIsOpen] = useState(false);
   const [isTransitioning, setIsTransitioning] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
 
-  // Close when clicking outside
   useEffect(() => {
     const handler = (e: MouseEvent) => {
       if (panelRef.current && !panelRef.current.contains(e.target as Node)) {
@@ -20,7 +29,6 @@ export const ThemeSwitcher: React.FC = () => {
     return () => document.removeEventListener('mousedown', handler);
   }, [isOpen]);
 
-  // Close on Escape
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setIsOpen(false);
@@ -41,7 +49,7 @@ export const ThemeSwitcher: React.FC = () => {
       setTimeout(() => {
         setIsTransitioning(false);
         setIsOpen(false);
-      }, 400);
+      }, 240);
     }, 150);
   };
 
@@ -61,155 +69,111 @@ export const ThemeSwitcher: React.FC = () => {
     return `+${bonuses.join(', ')}`;
   };
 
+  const getBrandGlyph = (id: ThemeId) => {
+    switch (id) {
+      case 'gothic': return 'raven';
+      case 'gamer': return 'dragon';
+      case 'magician': return 'wizard';
+      case 'student': return 'alchemist';
+      case 'cartoon': return 'phantom';
+      default: return 'raven';
+    }
+  };
+
   return (
     <>
-      {/* Transition Overlay */}
+      {/* Transition overlay — subtle scrim flash, no hack class */}
       {isTransitioning && (
         <div
-          className="fixed inset-0 z-[9999] pointer-events-none animate-theme-flash"
+          className="fixed inset-0 z-[55] pointer-events-none bg-[var(--scrim)]"
+          style={{ opacity: 0.35, transition: 'opacity 240ms var(--ease-out)' }}
+          aria-hidden="true"
         />
       )}
 
-      {/* Floating Button */}
-      <div ref={panelRef} className="fixed bottom-6 right-6 z-[100]">
+      {/* Floating button — docked bottom-right, raised surface */}
+      <div ref={panelRef} className="fixed bottom-6 right-6 z-[40]">
         <button
+          type="button"
           onClick={() => setIsOpen(!isOpen)}
-          className="group relative w-14 h-14 rounded-full flex items-center justify-center shadow-2xl transition-all duration-300 hover:scale-110 active:scale-95"
-          style={{
-            background: 'var(--card)',
-            border: '2px solid var(--accent)',
-            boxShadow: 'var(--neumorphism-shadow)',
-          }}
-          title="Switch Theme"
+          className="btn-icon surface shadow-[var(--shadow-raised)]"
+          title="Switch Theme Realm"
+          aria-label="Switch Theme Realm"
+          aria-expanded={isOpen}
+          aria-controls="theme-picker-panel"
         >
-          <Palette
-            className="w-6 h-6 transition-transform duration-300 group-hover:rotate-45"
-            style={{ color: 'var(--accent)' }}
-          />
+          <Palette className="w-5 h-5 text-[var(--accent-primary)]" aria-hidden="true" />
           <span
-            className="absolute -top-1 -right-1 w-6 h-6 rounded-full text-xs flex items-center justify-center"
-            style={{ background: 'var(--accent)', color: 'var(--selection-text)' }}
-          >
-            {theme.icon}
-          </span>
+            className="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-[var(--accent-primary)] border-2 border-[var(--bg-elevated)]"
+            aria-hidden="true"
+          />
         </button>
 
-        {/* Theme Picker Panel */}
+        {/* Theme Picker Panel — floating surface, not glass */}
         {isOpen && (
-          <div
-            className="absolute bottom-18 right-0 w-80 overflow-hidden shadow-2xl"
-            style={{
-              background: 'var(--card)',
-              border: '2px solid var(--border)',
-              borderRadius: themeId === 'cartoon' ? '0px' : '16px',
-              boxShadow: 'var(--neumorphism-shadow)',
-            }}
+          <Modal
+            isOpen={true}
+            onClose={() => setIsOpen(false)}
+            title="Theme Realms"
+            subtitle="All features included • bonus content per realm"
+            maxW="min(92vw, 34rem)"
+            showClose={false}
           >
-            {/* Panel Header */}
-            <div
-              className="px-4 py-3 flex items-center justify-between"
-              style={{
-                borderBottom: '1px solid var(--border)',
-                background: 'var(--accent-third)',
-              }}
-            >
-              <div>
-                <p className="text-sm font-bold uppercase tracking-[0.15em]" style={{ color: 'var(--text-primary)' }}>
-                  ✦ Choose Your Realm
-                </p>
-                <p className="text-[10px] mt-0.5" style={{ color: 'var(--text-muted)' }}>
-                  All features included • Bonus content per theme
-                </p>
-              </div>
-              <button
-                onClick={() => setIsOpen(false)}
-                className="p-1 rounded-full transition-colors"
-                style={{ color: 'var(--text-muted)' }}
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            {/* Theme Options */}
-            <div className="p-2 space-y-1 max-h-[400px] overflow-y-auto">
+            <div className="space-y-3">
               {THEME_ORDER.map((id) => {
                 const t = THEME_CONFIGS[id];
                 const isActive = id === themeId;
+                const glyphKind = getBrandGlyph(id);
                 return (
                   <button
                     key={id}
+                    type="button"
                     onClick={() => handleSelectTheme(id)}
-                    className="w-full flex items-center gap-3 px-3 py-3 transition-all duration-200 group/item"
-                    style={{
-                      background: isActive ? 'var(--accent-second)' : 'transparent',
-                      border: isActive ? '1px solid var(--accent)' : '1px solid transparent',
-                      borderRadius: themeId === 'cartoon' ? '0px' : '10px',
-                    }}
-                    onMouseEnter={(e) => {
-                      if (!isActive) (e.currentTarget as HTMLElement).style.background = `${t.colors.primary}10`;
-                    }}
-                    onMouseLeave={(e) => {
-                      if (!isActive) (e.currentTarget as HTMLElement).style.background = 'transparent';
-                    }}
+                    className="flex items-center gap-3 px-3.5 py-3 rounded-[var(--radius-md)] border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-primary)] font-medium text-base transition-all shadow-[var(--shadow-raised)] hover:bg-[var(--bg-elevated)] hover:border-[var(--border-hairline)] group"
                   >
-                    {/* Theme Color Preview */}
-                    <div
-                      className="w-11 h-11 flex items-center justify-center text-xl shrink-0 transition-transform duration-200 group-hover/item:scale-110"
-                      style={{
-                        background: 'linear-gradient(135deg, var(--bg-base), var(--accent-third))',
-                        border: `2px solid var(--accent)`,
-                        borderRadius: id === 'cartoon' ? '0px' : '10px',
-                        boxShadow: isActive ? 'var(--neumorphism-shadow-inset)' : 'none',
-                      }}
-                    >
-                      {t.icon}
-                    </div>
-
-                    {/* Theme Info */}
-                    <div className="flex-1 text-left min-w-0">
-                      <div className="flex items-center gap-2">
-                        <span className="text-sm font-bold" style={{ color: isActive ? 'var(--accent)' : 'var(--text-primary)' }}>
+                    <span className="surface-recessed p-1.5 rounded-[var(--radius-sm)] flex-shrink-0 shrink-0 text-center">
+                      <AvatarGlyph kind={glyphKind} size={20} decorative className="text-[var(--text-secondary)] group-hover:text-[var(--accent-primary)]" />
+                    </span>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center justify-between">
+                        <span className={isActive ? 'text-[var(--accent-primary)] font-semibold' : 'text-[var(--text-secondary)]'}>
                           {t.name}
                         </span>
                         {isActive && (
-                          <span
-                            className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5"
-                            style={{
-                              background: `${t.colors.primary}30`,
-                              color: t.colors.primary,
-                              borderRadius: themeId === 'cartoon' ? '0px' : '4px',
-                            }}
-                          >
+                          <span className="px-2 py-0.5 rounded-[var(--radius-pill)] border border-[var(--accent-primary)] text-[var(--text-meta-size)] font-medium text-[var(--accent-primary)] whitespace-nowrap">
                             Active
                           </span>
                         )}
                       </div>
-                      <p className="text-[11px] mt-0.5" style={{ color: 'var(--text-muted)' }}>
-                        {t.subtitle}
-                      </p>
-                      <p className="text-[9px] mt-1 font-mono truncate" style={{ color: t.colors.primary }}>
+                      <p className="text-meta text-[var(--text-secondary)] mt-0.5 leading-none">{t.subtitle}</p>
+                      <p className="text-[var(--text-meta-size)] font-mono text-[var(--text-muted)] mt-1 truncate whitespace-nowrap">
                         {getBonusLabel(id)}
                       </p>
-                    </div>
-
-                    {/* Color swatches */}
-                    <div className="flex flex-col gap-1 shrink-0">
-                      <span className="w-3 h-3 rounded-full" style={{ background: t.colors.primary }} />
-                      <span className="w-3 h-3 rounded-full" style={{ background: t.colors.accent }} />
-                      <span className="w-3 h-3 rounded-full" style={{ background: t.colors.bgBase, border: `1px solid ${t.colors.border}` }} />
                     </div>
                   </button>
                 );
               })}
+              <div className="mt-3 pt-3 border-t border-[var(--border-hairline)]">
+                <button
+                  type="button"
+                  onClick={toggleMode}
+                  className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-[var(--radius-sm)] border border-[var(--border-hairline)] bg-[var(--bg-recessed)] text-[var(--text-primary)] font-medium text-base transition-all"
+                >
+                  {mode === 'light' ? (
+                    <>
+                      <Moon className="w-4 h-4" aria-hidden="true" />
+                      <span className="whitespace-nowrap">Switch to Dark Mode</span>
+                    </>
+                  ) : (
+                    <>
+                      <Sun className="w-4 h-4" aria-hidden="true" />
+                      <span className="whitespace-nowrap">Switch to Light Mode</span>
+                    </>
+                  )}
+                </button>
+              </div>
             </div>
-
-            {/* Panel Footer */}
-            <div className="px-4 py-2 text-center" style={{ borderTop: '2px solid var(--border)' }}>
-              <p className="text-[10px]" style={{ color: 'var(--text-muted)' }}>
-                🔒 All existing features always available
-              </p>
-            </div>
-          </div>
+          </Modal>
         )}
       </div>
     </>

@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { useTheme } from '../themes/ThemeContext';
-import { X, Trophy, Medal, Crown, Star, TrendingUp, Zap, Gift, Swords, Sparkles, Activity } from 'lucide-react';
+import { Numeric } from './ui/Numeric';
+import { Modal } from './ui/Modal';
+import { X, Trophy, Medal, Crown, Star, TrendingUp, Zap, Gift, Sword, Sparkles, Activity, Wand2, Ghost, Bird, Shield, Skull, Compass, Flame, CreditCard } from 'lucide-react';
 
 interface LeaderboardModalProps {
   isOpen: boolean;
@@ -20,21 +22,21 @@ interface NPCData {
   baseCoins: number;
   coinMult: number;
   baseQuiz: number;
-  avatar: string;
+  glyph: React.ElementType;
   rivalStatus: string;
 }
 
 const NPC_BASE_CONFIG: NPCData[] = [
-  { name: 'DragonSlayer99', baseXp: 12500, xpMult: 1.15, baseCoins: 3800, coinMult: 1.10, baseQuiz: 95, avatar: '🐉', rivalStatus: '🔥 Chief Rival' },
-  { name: 'PixelWitch', baseXp: 11200, xpMult: 1.05, baseCoins: 3200, coinMult: 1.05, baseQuiz: 88, avatar: '🧙‍♀️', rivalStatus: '⚡ Arcane Challenger' },
-  { name: 'ShadowBlade', baseXp: 9800, xpMult: 0.95, baseCoins: 2900, coinMult: 0.98, baseQuiz: 82, avatar: '⚔️', rivalStatus: '🗡️ Shadow Competitor' },
-  { name: 'NeonPhantom', baseXp: 8500, xpMult: 0.88, baseCoins: 2600, coinMult: 0.92, baseQuiz: 78, avatar: '👻', rivalStatus: '👻 Phantom Rival' },
-  { name: 'CyberRaven', baseXp: 7200, xpMult: 0.80, baseCoins: 2100, coinMult: 0.85, baseQuiz: 72, avatar: '🐦‍⬛', rivalStatus: '📜 Scholar Ally' },
-  { name: 'ArcaneKnight', baseXp: 5500, xpMult: 0.70, baseCoins: 1800, coinMult: 0.75, baseQuiz: 65, avatar: '🛡️', rivalStatus: '🛡️ Guardian' },
-  { name: 'GlitchMaster', baseXp: 4200, xpMult: 0.60, baseCoins: 1500, coinMult: 0.65, baseQuiz: 58, avatar: '💀', rivalStatus: '💻 Glitch Competitor' },
-  { name: 'StarForge', baseXp: 3000, xpMult: 0.50, baseCoins: 1200, coinMult: 0.55, baseQuiz: 50, avatar: '⭐', rivalStatus: '🌟 Rising Star' },
-  { name: 'VoidWalker', baseXp: 1800, xpMult: 0.38, baseCoins: 900, coinMult: 0.42, baseQuiz: 42, avatar: '🌀', rivalStatus: '🌀 Void Apprentice' },
-  { name: 'NewbieHero', baseXp: 500, xpMult: 0.20, baseCoins: 300, coinMult: 0.25, baseQuiz: 20, avatar: '🌱', rivalStatus: '🌱 Novice Scholar' },
+  { name: 'DragonSlayer99', baseXp: 12500, xpMult: 1.15, baseCoins: 3800, coinMult: 1.10, baseQuiz: 95, glyph: Sword, rivalStatus: 'Chief Rival' },
+  { name: 'PixelWitch', baseXp: 11200, xpMult: 1.05, baseCoins: 3200, coinMult: 1.05, baseQuiz: 88, glyph: Wand2, rivalStatus: 'Arcane Challenger' },
+  { name: 'ShadowBlade', baseXp: 9800, xpMult: 0.95, baseCoins: 2900, coinMult: 0.98, baseQuiz: 82, glyph: Sword, rivalStatus: 'Shadow Competitor' },
+  { name: 'NeonPhantom', baseXp: 8500, xpMult: 0.88, baseCoins: 2600, coinMult: 0.92, baseQuiz: 78, glyph: Ghost, rivalStatus: 'Phantom Rival' },
+  { name: 'CyberRaven', baseXp: 7200, xpMult: 0.80, baseCoins: 2100, coinMult: 0.85, baseQuiz: 72, glyph: Bird, rivalStatus: 'Scholar Ally' },
+  { name: 'ArcaneKnight', baseXp: 5500, xpMult: 0.70, baseCoins: 1800, coinMult: 0.75, baseQuiz: 65, glyph: Shield, rivalStatus: 'Guardian' },
+  { name: 'GlitchMaster', baseXp: 4200, xpMult: 0.60, baseCoins: 1500, coinMult: 0.65, baseQuiz: 58, glyph: Skull, rivalStatus: 'Glitch Competitor' },
+  { name: 'StarForge', baseXp: 3000, xpMult: 0.50, baseCoins: 1200, coinMult: 0.55, baseQuiz: 50, glyph: Star, rivalStatus: 'Rising Star' },
+  { name: 'VoidWalker', baseXp: 1800, xpMult: 0.38, baseCoins: 900, coinMult: 0.42, baseQuiz: 42, glyph: Compass, rivalStatus: 'Void Apprentice' },
+  { name: 'NewbieHero', baseXp: 500, xpMult: 0.20, baseCoins: 300, coinMult: 0.25, baseQuiz: 20, glyph: Flame, rivalStatus: 'Novice Scholar' },
 ];
 
 export const LeaderboardModal: React.FC<LeaderboardModalProps> = ({
@@ -49,14 +51,12 @@ export const LeaderboardModal: React.FC<LeaderboardModalProps> = ({
 }) => {
   const { theme } = useTheme();
   const [sortBy, setSortBy] = useState<'xp' | 'coins' | 'quizScore'>('xp');
-  const [tickerMsg, setTickerMsg] = useState<string>('⚡ Dynamic Leaderboard: Rivals adapt & scale in real-time as your points grow!');
+  const [tickerMsg, setTickerMsg] = useState<string>('Dynamic Leaderboard: Rivals adapt & scale in real-time as your points grow!');
   const [liveBonusMap, setLiveBonusMap] = useState<Record<string, { xp: number; coins: number }>>({});
 
-  // Dynamic reaction when user XP or Coins change!
   useEffect(() => {
     if (!isOpen) return;
-    
-    // Calculate bonus scaling whenever currentXp changes
+
     const newBonusMap: Record<string, { xp: number; coins: number }> = {};
     NPC_BASE_CONFIG.forEach((npc) => {
       const dynamicXpGain = Math.round(currentXp * npc.xpMult * 0.4);
@@ -69,10 +69,9 @@ export const LeaderboardModal: React.FC<LeaderboardModalProps> = ({
     setLiveBonusMap(newBonusMap);
 
     const topRival = NPC_BASE_CONFIG[0].name;
-    setTickerMsg(`⚡ Dynamic Alert: ${topRival} & rivals just scaled their points in response to your current ${currentXp} XP!`);
+    setTickerMsg(`Dynamic Alert: ${topRival} & rivals just scaled their points in response to your current ${currentXp} XP!`);
   }, [currentXp, currentCoins, isOpen]);
 
-  // Periodic random live dynamic tick
   useEffect(() => {
     if (!isOpen) return;
     const interval = setInterval(() => {
@@ -93,10 +92,10 @@ export const LeaderboardModal: React.FC<LeaderboardModalProps> = ({
       });
 
       const events = [
-        `⚡ ${targetNpc.name} completed a Gothic Quiz (+${addedXp} XP)!`,
-        `🪙 ${targetNpc.name} spun the Wheel of Fate (+${addedCoins} Coins)!`,
-        `⚔️ ${targetNpc.name} defeated a Boss in the Arena (+${addedXp} XP)!`,
-        `📚 ${targetNpc.name} read a rare manuscript (+${addedCoins} Coins)!`,
+        `${targetNpc.name} completed a Gothic Quiz (+${addedXp} XP)!`,
+        `${targetNpc.name} spun the Wheel of Fate (+${addedCoins} Coins)!`,
+        `${targetNpc.name} defeated a Boss in the Arena (+${addedXp} XP)!`,
+        `${targetNpc.name} read a rare manuscript (+${addedCoins} Coins)!`,
       ];
       setTickerMsg(events[Math.floor(Math.random() * events.length)]);
     }, 3500);
@@ -106,7 +105,6 @@ export const LeaderboardModal: React.FC<LeaderboardModalProps> = ({
 
   if (!isOpen) return null;
 
-  // Build full leaderboard list with dynamic scores
   const allEntries = NPC_BASE_CONFIG.map((npc) => {
     const bonus = liveBonusMap[npc.name] || { xp: 0, coins: 0 };
     const scaledXp = Math.round(npc.baseXp + Math.round(currentXp * npc.xpMult) + bonus.xp);
@@ -118,7 +116,7 @@ export const LeaderboardModal: React.FC<LeaderboardModalProps> = ({
       xp: scaledXp,
       coins: scaledCoins,
       quizScore: scaledQuiz,
-      avatar: npc.avatar,
+      glyph: npc.glyph,
       rivalStatus: npc.rivalStatus,
       isCurrentUser: false,
     };
@@ -130,16 +128,14 @@ export const LeaderboardModal: React.FC<LeaderboardModalProps> = ({
       xp: currentXp,
       coins: currentCoins,
       quizScore: currentQuizScore,
-      avatar: '🎮',
-      rivalStatus: '👑 You (Athenaeum Champion)',
+      glyph: Zap,
+      rivalStatus: 'You (Athenaeum Champion)',
       isCurrentUser: true,
     });
   }
 
-  // Sort by selected tab
   allEntries.sort((a, b) => b[sortBy] - a[sortBy]);
 
-  // Compute ranks
   const rankedEntries = allEntries.map((e, index) => ({
     ...e,
     rank: index + 1,
@@ -148,116 +144,91 @@ export const LeaderboardModal: React.FC<LeaderboardModalProps> = ({
   const userRank = rankedEntries.find((e) => e.isCurrentUser)?.rank || 1;
 
   const getRankIcon = (rank: number) => {
-    if (rank === 1) return <Crown className="w-5 h-5 text-amber-400 animate-bounce" />;
-    if (rank === 2) return <Medal className="w-5 h-5 text-gray-300" />;
-    if (rank === 3) return <Medal className="w-5 h-5 text-amber-600" />;
-    return <span className="text-xs font-mono w-5 text-center font-bold" style={{ color: theme.colors.textMuted }}>#{rank}</span>;
+    if (rank === 1) return <Crown className="w-5 h-5 text-[var(--accent-secondary-strong)] animate-bounce" />;
+    if (rank === 2) return <Medal className="w-5 h-5 text-[var(--text-secondary)]" />;
+    if (rank === 3) return <Medal className="w-5 h-5 text-[var(--accent-secondary-strong)]" />;
+    return <span className="text-[var(--text-meta-size)] font-mono w-5 text-center font-bold" style={{ color: theme.colors.textMuted }}>{`#${rank}`}</span>;
   };
 
-  const sortOptions: { key: 'xp' | 'coins' | 'quizScore'; label: string; icon: string }[] = [
-    { key: 'xp', label: 'XP Points', icon: '⚡' },
-    { key: 'coins', label: 'Coins', icon: '🪙' },
-    { key: 'quizScore', label: 'Quiz Rating', icon: '🧠' },
+  const sortOptions: { key: 'xp' | 'coins' | 'quizScore'; label: string; icon: React.ElementType }[] = [
+    { key: 'xp', label: 'XP Points', icon: Zap },
+    { key: 'coins', label: 'Coins', icon: CreditCard },
+    { key: 'quizScore', label: 'Quiz Rating', icon: Star },
   ];
 
   return (
-    <div className="fixed inset-0 z-[80] flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-in fade-in">
-      <div
-        className="w-full max-w-xl overflow-hidden rounded-2xl border-2 shadow-2xl flex flex-col max-h-[90vh]"
-        style={{
-          background: `linear-gradient(180deg, ${theme.colors.bgHeader}, ${theme.colors.bgCard})`,
-          borderColor: theme.colors.primary,
-          boxShadow: `0 0 60px ${theme.colors.accentGlow}`,
-        }}
-      >
-        {/* Header */}
-        <div className="px-5 py-4 flex items-center justify-between border-b" style={{ borderColor: `${theme.colors.primary}30`, background: `${theme.colors.primary}15` }}>
-          <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-xl border flex items-center justify-center" style={{ background: `${theme.colors.primary}20`, borderColor: theme.colors.primary }}>
-              <Trophy className="w-6 h-6" style={{ color: theme.colors.accent }} />
-            </div>
-            <div>
-              <h2 className="text-lg font-bold font-cinzel flex items-center gap-2" style={{ color: theme.colors.textPrimary }}>
-                Dynamic Competitive Leaderboard 🏆
-              </h2>
-              <p className="text-xs font-mono" style={{ color: theme.colors.textMuted }}>
-                Rivals scale in real-time as your points grow! • Your Rank: <span className="text-amber-300 font-bold">#{userRank}</span>
-              </p>
-            </div>
-          </div>
-          <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-black/30" style={{ color: theme.colors.textMuted }}>
-            <X className="w-5 h-5" />
-          </button>
-        </div>
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title="Dynamic Competitive Leaderboard"
+      subtitle="Rivals scale in real-time as your points grow"
+      maxW="min(92vw, 34rem)"
+      showClose
+      aria-label="Leaderboard"
+    >
+      <div className="px-4 py-2 surface-recessed shadow-[var(--shadow-pressed)] flex items-center gap-2 border border-[var(--border-hairline)] text-[var(--text-meta-size)] font-mono">
+        <Activity className="w-4 h-4 text-[var(--accent-primary)] shrink-0 animate-pulse" />
+        <p className="truncate text-[var(--text-secondary)] font-bold">{tickerMsg}</p>
+      </div>
 
-        {/* Live Activity Ticker */}
-        <div className="px-4 py-2 bg-black/60 border-b flex items-center gap-2.5 text-xs font-mono" style={{ borderColor: `${theme.colors.primary}25` }}>
-          <Activity className="w-4 h-4 text-emerald-400 shrink-0 animate-pulse" />
-          <p className="truncate text-emerald-300 font-bold">{tickerMsg}</p>
-        </div>
-
-        {/* Sort Tabs */}
-        <div className="flex px-4 pt-3 gap-2">
-          {sortOptions.map((opt) => (
+      <div className="flex px-4 pt-3 gap-2">
+        {sortOptions.map((opt) => {
+          const Icon = opt.icon;
+          return (
             <button
               key={opt.key}
+              type="button"
               onClick={() => setSortBy(opt.key)}
-              className="flex-1 py-2 text-xs font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-1.5"
-              style={{
-                background: sortBy === opt.key ? `${theme.colors.primary}25` : 'transparent',
-                border: `1px solid ${sortBy === opt.key ? theme.colors.primary : theme.colors.border}`,
-                color: sortBy === opt.key ? theme.colors.primary : theme.colors.textMuted,
-                borderRadius: '8px',
-              }}
+              className={`flex-1 py-2 text-[var(--text-meta-size)] font-bold uppercase tracking-wider whitespace-nowrap transition-all flex items-center justify-center gap-1.5 shadow-[var(--shadow-raised)] ${sortBy === opt.key
+                ? 'bg-[var(--accent-primary-soft)] border-[var(--accent-primary)] text-[var(--accent-primary)]'
+                : 'text-[var(--text-secondary)] border-[var(--border-hairline)] hover:bg-[var(--bg-recessed)]'
+              }`}
             >
-              <span>{opt.icon}</span>
+              <Icon className="w-3 h-3" aria-hidden="true" />
               <span>{opt.label}</span>
             </button>
-          ))}
-        </div>
+          );
+        })}
+      </div>
 
-        {/* Leaderboard List */}
-        <div className="p-4 space-y-2 overflow-y-auto flex-1">
-          {rankedEntries.map((entry) => (
-            <div
-              key={entry.name}
-              className="flex items-center justify-between p-3 rounded-xl border transition-all hover:scale-[1.01]"
-              style={{
-                background: entry.isCurrentUser
-                  ? `linear-gradient(90deg, ${theme.colors.primary}30, rgba(0,0,0,0.4))`
-                  : 'rgba(0,0,0,0.4)',
-                borderColor: entry.isCurrentUser ? theme.colors.primary : `${theme.colors.primary}30`,
-                boxShadow: entry.isCurrentUser ? `0 0 15px ${theme.colors.accentGlow}` : undefined,
-              }}
-            >
-              {/* Rank & Avatar */}
-              <div className="flex items-center gap-3 min-w-0">
-                <div className="w-7 flex justify-center shrink-0">{getRankIcon(entry.rank)}</div>
-                <span className="text-2xl shrink-0">{entry.avatar}</span>
+      <div className="p-4 space-y-2 overflow-y-auto flex-1">
+        {rankedEntries.map((entry) => {
+          const Glyph = entry.glyph;
+          return (
+            <div key={entry.name} className={`surface shadow-[var(--shadow-raised)] rounded-[var(--radius-md)] border p-3 transition-all flex items-center justify-between ${entry.isCurrentUser
+              ? 'border-[var(--accent-primary)] shadow-[var(--shadow-floating)]'
+              : 'border-[var(--border-hairline)]'
+            }`}>
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="w-6 shrink-0 flex justify-center">{getRankIcon(entry.rank)}</div>
+                <Glyph className="w-5 h-5 shrink-0" aria-hidden="true" />
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <p className="text-xs font-bold truncate" style={{ color: entry.isCurrentUser ? theme.colors.primary : theme.colors.textPrimary }}>
+                    <p className="font-mono text-sm font-bold truncate text-[var(--text-primary)]">
                       {entry.name} {entry.isCurrentUser && '(You)'}
                     </p>
-                    <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-amber-950/70 border border-amber-500/50 text-amber-300 shrink-0">
+                    <span className="text-[var(--text-meta-size)] font-mono px-2 py-0.5 rounded-[var(--radius-pill)] border whitespace-nowrap shrink-0" style={{
+                      backgroundColor: 'var(--accent-secondary-soft)',
+                      borderColor: 'var(--accent-secondary-strong)',
+                      color: 'var(--accent-secondary-strong)',
+                    }}>
                       {entry.rivalStatus}
                     </span>
                   </div>
-                  <p className="text-[10px] font-mono text-gray-400">
-                    ⚡ {entry.xp.toLocaleString()} XP • 🪙 {entry.coins.toLocaleString()} Coins
+                  <p className="font-mono text-[var(--text-meta-size)] text-[var(--text-secondary)]">
+                    {entry.xp.toLocaleString()} XP | {entry.coins.toLocaleString()} Coins
                   </p>
                 </div>
               </div>
 
-              {/* Actions & Score */}
               <div className="flex items-center gap-2">
                 <div className="text-right font-mono">
-                  <p className="text-sm font-bold" style={{ color: theme.colors.accent }}>
-                    {sortBy === 'xp' && `⚡${entry.xp.toLocaleString()}`}
-                    {sortBy === 'coins' && `🪙${entry.coins.toLocaleString()}`}
-                    {sortBy === 'quizScore' && `🧠${entry.quizScore} Pts`}
+                  <p className="text-sm font-bold text-[var(--text-primary)]">
+                    {sortBy === 'xp' && `XP ${entry.xp.toLocaleString()}`}
+                    {sortBy === 'coins' && `Coins ${entry.coins.toLocaleString()}`}
+                    {sortBy === 'quizScore' && `Quiz ${entry.quizScore} Pts`}
                   </p>
-                  <span className="text-[9px] text-emerald-400 flex items-center justify-end gap-0.5">
+                  <span className="text-[var(--text-meta-size)] text-emerald-400 flex items-center justify-end gap-0.5">
                     <TrendingUp className="w-3 h-3" />
                     <span>Scaled Live</span>
                   </span>
@@ -267,45 +238,44 @@ export const LeaderboardModal: React.FC<LeaderboardModalProps> = ({
                   <div className="flex items-center gap-1">
                     {onOpenStoreForFriend && (
                       <button
+                        type="button"
                         onClick={() => onOpenStoreForFriend(entry.name)}
-                        className="p-1.5 rounded-lg bg-emerald-950/80 border border-emerald-500/80 text-emerald-300 hover:bg-emerald-900 transition"
+                        className="p-1.5 rounded-[var(--radius-sm)] border border-[var(--status-success)] bg-[var(--status-success-soft)] text-[var(--status-success)] text-[var(--text-meta-size)] font-medium whitespace-nowrap hover:bg-[var(--status-success)] hover:text-[var(--text-on-status)] transition"
                         title={`Gift items to ${entry.name}`}
                       >
-                        <Gift className="w-3.5 h-3.5" />
+                        <Gift className="w-3 h-3" aria-hidden="true" />
                       </button>
                     )}
                     {onOpenSpeedRun && (
                       <button
+                        type="button"
                         onClick={onOpenSpeedRun}
-                        className="p-1.5 rounded-lg bg-purple-950/80 border border-purple-500/80 text-purple-300 hover:bg-purple-900 transition"
+                        className="p-1.5 rounded-[var(--radius-sm)] border border-[var(--accent-secondary-strong)] bg-[var(--accent-secondary-soft)] text-[var(--accent-secondary-strong)] text-[var(--text-meta-size)] font-medium whitespace-nowrap hover:bg-[var(--accent-secondary-strong)] hover:text-[var(--text-on-status)] transition"
                         title={`Challenge ${entry.name} in Speed Quiz`}
                       >
-                        <Swords className="w-3.5 h-3.5" />
+                        <Sword className="w-3 h-3" aria-hidden="true" />
                       </button>
                     )}
                   </div>
                 )}
               </div>
             </div>
-          ))}
+          )})}
         </div>
 
-        {/* Footer */}
-        <div className="p-3 border-t bg-black/40 flex items-center justify-between text-xs font-mono" style={{ borderColor: `${theme.colors.primary}30` }}>
-          <p className="text-[10px] text-gray-400">
-            🏆 Win quizzes, spin wheels & gift friends to boost your position!
-          </p>
+        <div className="border-t border-[var(--border-hairline)] p-3 flex items-center justify-between text-[var(--text-meta-size)] font-mono text-[var(--text-secondary)]">
+          <p className="text-[var(--text-meta-size)] whitespace-nowrap">Win quizzes, spin wheels & gift friends to boost your position!</p>
           {onOpenSpeedRun && (
             <button
+              type="button"
               onClick={onOpenSpeedRun}
-              className="px-3 py-1 rounded bg-amber-600 hover:bg-amber-500 text-white font-bold text-[11px] flex items-center gap-1 shadow"
+              className="px-3 py-1 rounded-[var(--radius-sm)] border border-[var(--accent-secondary-strong)] bg-[var(--accent-secondary-soft)] text-[var(--accent-secondary-strong)] text-[var(--text-meta-size)] font-bold whitespace-nowrap hover:bg-[var(--accent-secondary-strong)] hover:text-[var(--text-on-status)] transition"
             >
-              <Zap className="w-3 h-3" />
-              <span>Challenge Rivals Now</span>
+              <Zap className="w-3 h-3" aria-hidden="true" />
+              <span className="hidden sm:inline whitespace-nowrap">Challenge Rivals Now</span>
             </button>
           )}
         </div>
-      </div>
-    </div>
+    </Modal>
   );
 };
