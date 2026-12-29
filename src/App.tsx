@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { BOOKS_DATA } from './data/books';
 import { Book, IssuedBook, UserAccount, BookNote, ReadingSession } from './types';
 import { useTheme } from './themes/ThemeContext';
@@ -140,6 +140,7 @@ export default function App() {
   const [selectedCategory, setSelectedCategory] = useState('All Categories');
   const [showFavoritesOnly, setShowFavoritesOnly] = useState(false);
   const [activeTab, setActiveTab] = useState<'library' | 'vault' | 'ciphers'>('library');
+  const [lastReadBook, setLastReadBook] = useState<Book | null>(null);
 
   // Modal States
   const [isAuthOpen, setIsAuthOpen] = useState(false);
@@ -604,6 +605,17 @@ export default function App() {
     return matchesSearch && matchesCategory && matchesFavorites;
   });
 
+  const handleScrollToCatalog = useCallback(() => {
+    setActiveTab('library');
+  }, [setActiveTab]);
+
+  const handleContinueReading = useCallback((book: Book | null) => {
+    const target = lastReadBook || book || (BOOKS_DATA.length > 0 ? BOOKS_DATA[0] : null);
+    if (target) {
+      setSelectedPdfBook(target);
+    }
+  }, [lastReadBook]);
+
   const handleUnlockBookDirect = (bookId: string, bookTitle: string) => {
     if (!user) return;
     const currentUnlocked = user.unlockedBookIds || [];
@@ -760,6 +772,9 @@ export default function App() {
                     onOpenFriends={() => setIsFriendsOpen(true)}
                     onOpenOverseer={() => setIsOverseerOpen(true)}
                     onOpenAuth={() => setIsAuthOpen(true)}
+                    onScrollToCatalog={handleScrollToCatalog}
+                    onContinueReading={handleContinueReading}
+                    featuredBook={BOOKS_DATA.length > 0 ? BOOKS_DATA[0] : null}
                   />
                 )}
 
@@ -792,10 +807,11 @@ export default function App() {
                         onToggleFavorite={handleToggleFavorite}
                         onIssue={handleIssueBook}
                         onReturn={handleReturnBook}
-                        onReadPdf={(b) => setSelectedPdfBook(b)}
+                        onReadPdf={(b) => { setLastReadBook(b); setSelectedPdfBook(b); }}
                         onOpenOracle={(b) => setSelectedOracleBook(b)}
                         onUnlockWithCoins={handleUnlockWithCoins}
                         onBuyWithRealMoney={(b) => setSelectedPaymentBook(b)}
+                        onScrollToCatalog={handleScrollToCatalog}
                       />
                     ) : mode === 'light' && window.innerWidth >= 1024 ? (
                       <LightGoldenRatioLayout
@@ -813,10 +829,11 @@ export default function App() {
                         onToggleFavorite={handleToggleFavorite}
                         onIssue={handleIssueBook}
                         onReturn={handleReturnBook}
-                        onReadPdf={(b) => setSelectedPdfBook(b)}
+                        onReadPdf={(b) => { setLastReadBook(b); setSelectedPdfBook(b); }}
                         onOpenOracle={(b) => setSelectedOracleBook(b)}
                         onUnlockWithCoins={handleUnlockWithCoins}
                         onBuyWithRealMoney={(b) => setSelectedPaymentBook(b)}
+                        onScrollToCatalog={handleScrollToCatalog}
                       />
                     ) : (
                       <MobileBentoUI
@@ -834,7 +851,7 @@ export default function App() {
                         onToggleFavorite={handleToggleFavorite}
                         onIssue={handleIssueBook}
                         onReturn={handleReturnBook}
-                        onReadPdf={(b) => setSelectedPdfBook(b)}
+                        onReadPdf={(b) => { setLastReadBook(b); setSelectedPdfBook(b); }}
                         onOpenOracle={(b) => setSelectedOracleBook(b)}
                         onUnlockWithCoins={handleUnlockWithCoins}
                         onBuyWithRealMoney={(b) => setSelectedPaymentBook(b)}

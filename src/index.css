@@ -1,38 +1,41 @@
-/* ============================================================
-   Hallmark stamp — The Obsidian Athenaeum
-   genre: atmospheric · theme: Obsidian Athenaeum (by request)
-   hero: folio masthead "The Archives" · nav: raised sticky pill · footer: folio rule
-   imagery: typographic covers, warm parchment, midnight ink · signature: brass hairline + recessed reading wells
-   axes: warm/parchment + midnight-ink/serif + spatial-UI · posture: committed · contrast: pass · fold: pass · v1.0.0
+﻿/* ============================================================
+   Hallmark stamp â€” The Obsidian Athenaeum
+   genre: atmospheric Â· theme: Obsidian Athenaeum (by request)
+   hero: folio masthead "The Archives" Â· nav: raised sticky pill Â· footer: folio rule
+   imagery: typographic covers, warm parchment, midnight ink Â· signature: brass hairline + recessed reading wells
+   axes: warm/parchment + midnight-ink/serif + spatial-UI Â· posture: committed Â· contrast: pass Â· fold: pass Â· v1.0.0
    ============================================================ */
 
-/* ── Tailwind (imported utility engine) ──────────────────────────*/
+/* â”€â”€ Tailwind (imported utility engine) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€*/
 @import "tailwindcss";
 
-/* ── Token system — Light (vellum/parchment) & Dark (midnight-ink) ──────*/
+/* â”€â”€ Token system â€” Light (vellum/parchment) & Dark (midnight-ink) â”€â”€â”€â”€â”€â”€*/
 :root,
 [data-mode='light'] {
   color-scheme: light;
 
-  /* Required core — verbatim per brief (golden-ratio library palette) */
-  --bg-canvas: #F2ECDF;
+  /* Required core â€” verbatim per brief (golden-ratio library palette) */
+  --bg-canvas: #F4F2ED;
   --bg-surface: #FBF8F1;
   --bg-recessed: #E7DECB;
+  --bg-card: #FFFFFF;
+  --bg-card-elevated: #EBE8E0;
+  --bg-input: #FFFFFF;
   --line: #D6CBB4;
   --control-border: #867862;
-  --text-primary: #241D17;
-  --text-secondary: #5E5245;
+  --text-primary: #141318;
+  --text-secondary: #474552;
   --leather: #4A3426;
-  --accent-primary: #2F5E40;
+  --accent-primary: #543FD6;
   --on-accent: #FBF8F1;
   --accent-secondary: #8E322A;
   --brass: #A87F3D;
   --status-error: #9E2622;
-  --border-hairline: #D6CBB4;
+  --border-hairline: #DDD9CE;
   --shadow-raised: 0 4px 12px rgba(45, 34, 22, 0.12);
   --shadow-pressed: inset 0 2px 6px rgba(45, 34, 22, 0.10);
 
-  /* ── Dark-Mode Bento Grid tokens (additive; dark mode overrides below) ──*/
+  /* â”€â”€ Dark-Mode Bento Grid tokens (additive; dark mode overrides below) â”€â”€*/
   --bento-canvas: #080608;
   --bento-card: #121015;
   --bento-border: 1px solid rgba(255, 255, 255, 0.08);
@@ -50,12 +53,12 @@
   --bento-editorial-ink: #141218;
   --bento-cover-ratio: 2 / 3;
 
-  /* Supporting — library palette */
-  --bg-elevated: #FBF8F1;
+  /* Supporting â€” library palette */
+  --bg-elevated: #EBE8E0;
   --bg-header: rgba(242, 236, 223, 0.94);
-  --text-muted: #5E5245;
+  --text-muted: #63606E;
   --text-on-accent: #FBF8F1;
-  --accent-primary-hover: #2A5238;
+  --accent-primary-hover: #473BC0;
   --accent-primary-soft: rgba(47, 94, 64, 0.12);
   --accent-secondary-strong: #6E2620;
   --accent-secondary-soft: rgba(142, 50, 42, 0.14);
@@ -63,7 +66,7 @@
   --status-success-soft: rgba(47, 94, 64, 0.14);
   --status-error-soft: rgba(158, 38, 34, 0.12);
   --text-on-status: #FBF8F1;
-  --border-strong: #867862;
+  --border-strong: #C8C4B8;
   --focus-ring: var(--accent-primary);
   --scrim: rgba(36, 29, 23, 0.55);
   --shadow-floating: 0 8px 24px rgba(45, 34, 22, 0.14);
@@ -107,17 +110,26 @@
   --bg-base: var(--bg-canvas);
   --card: var(--bg-surface);
   --border: var(--border-hairline);
-  --border-subtle: var(--border-hairline);
+  --border-subtle: #DDD9CE;
   --accent: var(--accent-primary);
   --accent-second: var(--accent-secondary);
   --error: var(--status-error);
   --text-muted-legacy: var(--text-muted);
+
+  /* Light-mode bento overrides â€” crisp cards on light canvas */
+  --bento-card: #FFFFFF;
+  --bento-elevated: #EBE8E0;
+  --bento-recessed: #F5F4F0;
+  --bento-text-primary: #141318;
+  --bento-text-secondary: #474552;
+  --bento-border: 1px solid #DDD9CE;
+  --bento-recessed-border: 1px solid #DDD9CE;
 }
 
 [data-mode='dark'] {
   color-scheme: dark;
 
-  /* Required core — verbatim per brief (golden-ratio library palette) */
+  /* Required core â€” verbatim per brief (golden-ratio library palette) */
   --bg-canvas: #171310;
   --bg-surface: #221C17;
   --bg-recessed: #100D0B;
@@ -135,11 +147,11 @@
   --shadow-raised: 0 8px 20px rgba(8, 5, 3, 0.6);
   --shadow-pressed: inset 0 2px 6px rgba(8, 5, 3, 0.45);
 
-  /* Supporting — library palette */
+  /* Supporting â€” library palette */
   --bg-elevated: #221C17;
   --bg-header: rgba(23, 19, 16, 0.94);
 
-  /* ── Dark-Mode Bento Grid tokens (dark overrides) ──*/
+  /* â”€â”€ Dark-Mode Bento Grid tokens (dark overrides) â”€â”€*/
   --bento-canvas: #080608;
   --bento-card: #121015;
   --bento-border: 1px solid rgba(255, 255, 255, 0.08);
@@ -209,14 +221,14 @@
   --bg-base: var(--bg-canvas);
   --card: var(--bg-surface);
   --border: var(--border-hairline);
-  --border-subtle: var(--border-hairline);
+  --border-subtle: #DDD9CE;
   --accent: var(--accent-primary);
   --accent-second: var(--accent-secondary);
   --error: var(--status-error);
   --text-muted-legacy: var(--text-muted);
 }
 
-/* ── Tailwind inline theme (maps tokens to utilities) ─────────────*/
+/* â”€â”€ Tailwind inline theme (maps tokens to utilities) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€*/
 @theme inline {
   --color-bg-canvas: var(--bg-canvas);
   --color-bg-surface: var(--bg-surface);
@@ -246,7 +258,7 @@
   --color-focus-ring: var(--focus-ring);
   --color-scrim: var(--scrim);
 
-  /* ── Dark-Mode Bento Grid tokens ──*/
+  /* â”€â”€ Dark-Mode Bento Grid tokens â”€â”€*/
   --color-bento-canvas: var(--bento-canvas);
   --color-bento-card: var(--bento-card);
   --color-bento-elevated: var(--bento-elevated);
@@ -274,11 +286,11 @@
   --radius-pill: var(--radius-pill);
 
   /* NOTE: Do not register named spacing tokens (--spacing-sm, --spacing-md,
-     --spacing-xl, …) inside @theme — Tailwind v4 then resolves max-w-md /
+     --spacing-xl, â€¦) inside @theme â€” Tailwind v4 then resolves max-w-md /
      max-w-xl to those spacing values, collapsing max-width containers.
      The raw --space-* custom properties in :root remain for arbitrary values. */
 
-  /* Container scale for max-w-{xs…7xl} utilities. */
+  /* Container scale for max-w-{xsâ€¦7xl} utilities. */
   --container-xs: 20rem;
   --container-sm: 24rem;
   --container-md: 28rem;
@@ -300,7 +312,7 @@
   --text-display: var(--text-display-size);
 }
 
-/* ── Base ─────────────────────────────────────────────────────────*/
+/* â”€â”€ Base â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€*/
 *,
 *::before,
 *::after {
@@ -341,7 +353,7 @@ a:hover {
   color: var(--accent-secondary-strong);
 }
 
-/* ── Typography scale ─────────────────────────────────────────────*/
+/* â”€â”€ Typography scale â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€*/
 :root {
   --text-meta-size: 0.875rem;   /* 14px minimum */
   --text-body-size: 1rem;        /* 16px body */
@@ -377,7 +389,7 @@ h1, h2, h3, h4, h5, h6 {
   font-feature-settings: "zero" 1, "tnum" 1;
 }
 
-/* ── Buttons (neumorphic, never wrap) ─────────────────────────────*/
+/* â”€â”€ Buttons (neumorphic, never wrap) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€*/
 .btn {
   display: inline-flex;
   align-items: center;
@@ -468,7 +480,7 @@ h1, h2, h3, h4, h5, h6 {
   }
 }
 
-/* ── Inputs & selects (recessed wells) ─────────────────────────────*/
+/* â”€â”€ Inputs & selects (recessed wells) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€*/
 .input,
 select,
 textarea {
@@ -507,7 +519,7 @@ select {
   background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23F4EFE6'%3e%3cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3e%3c/svg%3e");
 }
 
-/* ── Surfaces ──────────────────────────────────────────────────────*/
+/* â”€â”€ Surfaces â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€*/
 .surface {
   background: var(--bg-surface);
   border: 1px solid var(--border-hairline);
@@ -529,7 +541,7 @@ select {
   box-shadow: var(--shadow-floating);
 }
 
-/* ── Divider (folio hairline) ────────────────────────────────────── */
+/* â”€â”€ Divider (folio hairline) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .divider {
   height: 1px;
   background: var(--border-hairline);
@@ -554,7 +566,7 @@ select {
 .divider-double::before { top: 0; }
 .divider-double::after { bottom: 0; }
 
-/* ── Scrollbar ─────────────────────────────────────────────────────*/
+/* â”€â”€ Scrollbar â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€*/
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
@@ -572,13 +584,13 @@ select {
   background: var(--scrollbar-thumb-hover);
 }
 
-/* ── Focus-visible global ─────────────────────────────────────────*/
+/* â”€â”€ Focus-visible global â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€*/
 :focus-visible {
   outline: 2px solid var(--focus-ring);
   outline-offset: 3px;
 }
 
-/* ── Reduced motion ────────────────────────────────────────────────*/
+/* â”€â”€ Reduced motion â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€*/
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -597,7 +609,7 @@ select {
   color: var(--bento-text-primary);
 }
 
-/* Bento card surface � primary card with inner border + rounded corners */
+/* Bento card surface — primary card with inner border + rounded corners */
 .bento-card {
   position: relative;
   background: var(--bento-card);
@@ -627,7 +639,7 @@ select {
   border-radius: var(--bento-card-radius);
 }
 
-/* Cover well � 2:3 book cover ratio with overflow-hidden for scale hover */
+/* Cover well — 2:3 book cover ratio with overflow-hidden for scale hover */
 .bento-cover {
   position: relative;
   aspect-ratio: var(--bento-cover-ratio);
@@ -673,7 +685,7 @@ select {
   background: radial-gradient(450px 300px at 50% 80%, var(--bento-glow-terracotta), transparent 60%);
 }
 
-/* Editorial callout tile � high-contrast warm canary */
+/* Editorial callout tile — high-contrast warm canary */
 .bento-editorial {
   background: var(--bento-editorial-bg);
   color: var(--bento-editorial-ink);
@@ -742,3 +754,5 @@ select {
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
+
+

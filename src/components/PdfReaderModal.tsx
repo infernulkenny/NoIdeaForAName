@@ -23,6 +23,7 @@ export const PdfReaderModal: React.FC<PdfReaderModalProps> = ({
   const [isDarkModeFilter, setIsDarkModeFilter] = useState(true);
   const [fontSizePx, setFontSizePx] = useState(16);
   const [showAa, setShowAa] = useState(false);
+  const [bookmarked, setBookmarked] = useState(false);
 
   // Notes State
   const [notes, setNotes] = useState<BookNote[]>([]);
@@ -376,7 +377,7 @@ export const PdfReaderModal: React.FC<PdfReaderModalProps> = ({
         <div className="flex items-center justify-between gap-3 max-w-[var(--measure)] mx-auto">
           <button
             type="button"
-            onClick={() => {}}
+            onClick={() => setBookmarked((prev) => !prev)}
             className="flex-1 flex items-center justify-center gap-[var(--space-3xs)] px-4 py-[var(--space-2xs)] rounded-[var(--radius-md)] border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors shadow-[var(--shadow-raised)] whitespace-nowrap"
             title="Bookmark"
             aria-label="Bookmark"
@@ -396,7 +397,19 @@ export const PdfReaderModal: React.FC<PdfReaderModalProps> = ({
           </button>
           <button
             type="button"
-            onClick={() => {}}
+            onClick={() => {
+              if (!book) return;
+              if (typeof navigator !== 'undefined' && navigator.share) {
+                navigator.share({
+                  title: book.title,
+                  text: `I'm reading "${book.title}" by ${book.author} in The Obsidian Athenaeum.`,
+                  url: window.location.origin,
+                });
+              } else {
+                // Fallback: copy page URL to clipboard
+                navigator.clipboard?.writeText(window.location.origin);
+              }
+            }}
             className="flex-1 flex items-center justify-center gap-[var(--space-3xs)] px-4 py-[var(--space-2xs)] rounded-[var(--radius-md)] border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors shadow-[var(--shadow-raised)] whitespace-nowrap"
             title="Share"
             aria-label="Share"
