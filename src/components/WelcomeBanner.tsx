@@ -86,8 +86,8 @@ export const WelcomeBanner: React.FC<WelcomeBannerProps> = ({
           <div className="flex items-start justify-between mb-5">
             <div>
               <div className="flex items-center gap-2 mb-1">
-                <span className="text-2xl">📚</span>
-                <h2 className="text-xl font-bold text-white">
+                <BookOpen className="w-6 h-6 text-[var(--text-primary)] shrink-0" aria-hidden="true" />
+                <h2 className="font-display text-[var(--text-title-sm-size)] font-semibold text-[var(--text-primary)] leading-none">
                   Welcome to The Obsidian Athenaeum!
                 </h2>
               </div>

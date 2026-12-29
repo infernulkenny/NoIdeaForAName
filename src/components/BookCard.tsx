@@ -1,21 +1,7 @@
 import React from 'react';
 import { Book, IssuedBook, UserAccount } from '../types';
 import { BookOpen, Download, CheckCircle2, AlertTriangle, Lock, ShieldCheck, FileText, Heart, CreditCard, Star as StarIcon, Coins } from 'lucide-react';
-
-interface BookCardProps {
-  book: Book;
-  issuedBook?: IssuedBook;
-  user: UserAccount | null;
-  isFavorite?: boolean;
-  isUnlocked?: boolean;
-  onToggleFavorite?: (bookId: string) => void;
-  onIssue: (book: Book) => void;
-  onReturn: (bookTitle: string) => void;
-  onReadPdf: (book: Book) => void;
-  onOpenOracle: (book: Book) => void;
-  onUnlockWithCoins?: (book: Book, cost: number) => void;
-  onBuyWithRealMoney?: (book: Book) => void;
-}
+import { AvatarGlyph } from './ui/AvatarGlyph';
 
 // Rarity -> Lucide glyph + token color (visual-only, rarity key unchanged)
 const RARITY_GLYPH: Record<string, React.ElementType> = {
@@ -32,6 +18,21 @@ const RARITY_TOKEN: Record<string, { bg: string; border: string; text: string }>
   Mythic: { bg: 'var(--accent-secondary-soft)', border: 'var(--border-hairline)', text: 'var(--accent-secondary-strong)' },
   Exotic: { bg: 'var(--status-error-soft)', border: 'var(--border-hairline)', text: 'var(--status-error)' },
 };
+
+interface BookCardProps {
+  book: Book;
+  issuedBook?: IssuedBook;
+  user: UserAccount | null;
+  isFavorite?: boolean;
+  isUnlocked?: boolean;
+  onToggleFavorite?: (bookId: string) => void;
+  onIssue: (book: Book) => void;
+  onReturn: (bookTitle: string) => void;
+  onReadPdf: (book: Book) => void;
+  onOpenOracle: (book: Book) => void;
+  onUnlockWithCoins?: (book: Book, cost: number) => void;
+  onBuyWithRealMoney?: (book: Book) => void;
+}
 
 export const BookCard: React.FC<BookCardProps> = ({
   book,
@@ -88,33 +89,39 @@ export const BookCard: React.FC<BookCardProps> = ({
   };
 
   return (
-    <div className="surface shadow-[var(--shadow-raised)] flex flex-col justify-between h-full border border-[var(--border-hairline)] rounded-[var(--radius-md)] group">
-      {/* Cover Image & Badges */}
-      <div className="relative aspect-[2/3] w-full overflow-hidden rounded-t-[var(--radius-md)] border-b border-[var(--border-hairline)] bg-[var(--bg-recessed)] shadow-[var(--shadow-pressed)]">
+    <article className="flex flex-col h-full min-w-0 group">
+      {/* Cover well — 2:3, thin cream mat, spine crease, cover radius 3px */}
+      <div className="relative aspect-[2/3] w-full overflow-hidden rounded-[var(--radius-xs)] border border-[var(--border-hairline)] bg-[var(--bg-surface)] shadow-[var(--shadow-raised)]">
         <img
           src={book.image}
           alt={book.title}
-          className="w-full h-full object-cover"
+          className="w-full h-full object-cover block"
           loading="lazy"
           onError={(e) => {
-            (e.target as HTMLImageElement).src = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="300" height="450"><rect width="100%" height="100%" fill="%23E5DBC7"/><text x="50%" y="50%" font-family="serif" font-size="16" fill="%23594E43" text-anchor="middle">Tome</text></svg>';
+            (e.target as HTMLImageElement).src =
+              'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="300" height="450"><rect width="100%" height="100%" fill="%23E7DECB"/><text x="50%" y="50%" font-family="serif" font-size="16" fill="%235E5245" text-anchor="middle">Tome</text></svg>';
           }}
         />
-        <div className="absolute top-3 left-3 z-10 flex flex-col gap-1">
-          <span className="px-2 py-0.5 rounded-[var(--radius-pill)] border text-[var(--text-meta-size)] font-medium whitespace-nowrap shadow-[var(--shadow-pressed)]" style={{ backgroundColor: token.bg, borderColor: token.border, color: token.text }}>
+        {/* 8px spine crease */}
+        <div className="absolute inset-0 w-[8px] left-0 bg-[var(--leather)]/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" aria-hidden="true" />
+        <div className="absolute top-[var(--space-3xs)] left-[var(--space-3xs)] z-10 flex flex-col gap-[var(--space-3xs)]">
+          <span
+            className="px-[var(--space-3xs)] py-[0.125rem] rounded-[var(--radius-sm)] border text-[var(--text-meta-size)] font-medium whitespace-nowrap shadow-[var(--shadow-pressed)]"
+            style={{ backgroundColor: token.bg, borderColor: token.border, color: token.text }}
+          >
             <Glyph className="w-3 h-3" aria-hidden="true" />
             {rarity}
           </span>
-          <span className="px-2 py-0.5 rounded-[var(--radius-pill)] border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-meta-size)] font-medium whitespace-nowrap">
+          <span className="px-[var(--space-3xs)] py-[0.125rem] rounded-[var(--radius-sm)] border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-meta-size)] font-medium whitespace-nowrap">
             {book.category}
           </span>
           {hasRngDiscount && (
-            <span className="px-2 py-0.5 rounded-[var(--radius-pill)] border border-[var(--accent-secondary-strong)] bg-[var(--accent-secondary-soft)] text-[var(--text-meta-size)] font-medium whitespace-nowrap">
-              RNG Discount Active
+            <span className="px-[var(--space-3xs)] py-[0.125rem] rounded-[var(--radius-sm)] border border-[var(--accent-secondary-strong)] bg-[var(--accent-secondary-soft)] text-[var(--text-meta-size)] font-medium whitespace-nowrap">
+              RNG Discount
             </span>
           )}
           {book.premium && (
-            <span className={`px-2 py-0.5 rounded-[var(--radius-pill)] border text-[var(--text-meta-size)] font-medium whitespace-nowrap ${hasUserUnlocked
+            <span className={`px-[var(--space-3xs)] py-[0.125rem] rounded-[var(--radius-sm)] border text-[var(--text-meta-size)] font-medium whitespace-nowrap ${hasUserUnlocked
               ? 'bg-[var(--status-success-soft)] border-[var(--status-success)] text-[var(--status-success)]'
               : 'bg-[var(--status-error-soft)] border-[var(--status-error)] text-[var(--status-error)]'
             }`}>
@@ -123,8 +130,8 @@ export const BookCard: React.FC<BookCardProps> = ({
           )}
         </div>
 
-        {/* Top Right Badges: Favorite + Rating */}
-        <div className="absolute top-3 right-3 flex items-center gap-1.5 z-10">
+        {/* Top right: favorite + rating */}
+        <div className="absolute top-[var(--space-3xs)] right-[var(--space-3xs)] z-10 flex items-center gap-[var(--space-3xs)]">
           {onToggleFavorite && (
             <button
               type="button"
@@ -132,47 +139,42 @@ export const BookCard: React.FC<BookCardProps> = ({
                 e.stopPropagation();
                 onToggleFavorite(book.id);
               }}
-              className="btn-icon p-0 surface text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+              className="p-[var(--space-3xs)] rounded-[var(--radius-sm)] bg-[var(--bg-surface)] border border-[var(--border-hairline)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
               title={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
               aria-label={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
             >
-              <Heart className="w-4 h-4" aria-hidden="true" />
+              <Heart className="w-4 h-4 shrink-0" aria-hidden="true" />
             </button>
           )}
-          <div className="px-2 py-0.5 rounded-[var(--radius-pill)] border border-[var(--border-hairline)] bg-[var(--bg-recessed)] text-[var(--text-meta-size)] font-medium whitespace-nowrap flex items-center gap-1">
-            <span className="w-1 h-1 rounded-full bg-[var(--accent-secondary-strong)]" />
+          <div className="px-[var(--space-3xs)] py-[0.125rem] rounded-[var(--radius-sm)] border border-[var(--border-hairline)] bg-[var(--bg-recessed)] text-[var(--text-meta-size)] font-medium whitespace-nowrap flex items-center gap-[var(--space-3xs)]">
+            <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent-secondary-strong)]" />
             {book.rating.toFixed(1)}
           </div>
         </div>
 
-        {/* Read PDF Quick Overlay Button */}
+        {/* Read PDF quick button */}
         <button
           type="button"
           onClick={() => onReadPdf(book)}
-          className="absolute bottom-3 right-3 z-10 btn btn-secondary whitespace-nowrap px-2.5 py-1 min-h-0"
+          className="absolute bottom-[var(--space-3xs)] right-[var(--space-3xs)] z-10 p-[var(--space-3xs)] rounded-[var(--radius-sm)] border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
+          aria-label="Read PDF"
         >
-          <FileText className="w-3.5 h-3.5" aria-hidden="true" />
-          <span className="hidden sm:inline whitespace-nowrap">Read PDF</span>
+          <FileText className="w-4 h-4 shrink-0" aria-hidden="true" />
         </button>
       </div>
 
-      {/* Content Section */}
-      <div className="p-4 space-y-2 min-w-0">
-        <h3 className="font-display text-title-sm text-[var(--text-primary)] leading-tight line-clamp-2 group-hover:text-[var(--accent-primary)] transition-colors">
+      {/* Content — no box around the text, serif title + author */}
+      <div className="p-[var(--space-2xs)] space-y-[var(--space-3xs)] min-w-0">
+        <h3 className="font-display text-[var(--text-title-sm-size)] text-[var(--text-primary)] leading-tight line-clamp-2">
           {book.title}
         </h3>
-        <p className="font-ui text-meta text-[var(--text-secondary)] italic leading-none line-clamp-1">
+        <p className="font-ui text-[var(--text-meta-size)] text-[var(--text-secondary)] italic leading-none line-clamp-1">
           by {book.author}
         </p>
 
-        <p className="text-[var(--text-meta-size)] text-[var(--text-secondary)]/80 line-clamp-2 leading-relaxed">
-          {book.description ?? ''}
-        </p>
-
-        {/* Price & Penalty Information */}
-        <div className="pt-2 border-t border-[var(--border-hairline)] flex items-center justify-between">
-          <div className="flex items-baseline gap-1.5">
-            <span className="font-mono numeric text-base font-semibold text-[var(--accent-primary)]">
+        <div className="pt-[var(--space-3xs)] border-t border-[var(--border-hairline)] flex items-center justify-between">
+          <div className="flex items-baseline gap-[var(--space-3xs)]">
+            <span className="font-mono numeric text-[var(--text-body-size)] font-semibold text-[var(--accent-primary)]">
               ₹{calculatedPrice}
             </span>
             {effectiveDiscountRate < 1.0 && (
@@ -186,44 +188,41 @@ export const BookCard: React.FC<BookCardProps> = ({
           </span>
         </div>
 
-        {/* Issued Status / Overdue Banner */}
+        {/* Issued status / overdue */}
         {isIssued && (
-          <div className="mt-2 p-2 rounded-[var(--radius-sm)] border text-[var(--text-meta-size)] font-medium shadow-[var(--shadow-pressed)]" style={{
+          <div className="p-[var(--space-3xs)] rounded-[var(--radius-sm)] border text-[var(--text-meta-size)] font-medium shadow-[var(--shadow-pressed)]" style={{
             backgroundColor: isOverdue ? 'var(--status-error-soft)' : 'var(--bg-recessed)',
             borderColor: isOverdue ? 'var(--status-error)' : 'var(--border-hairline)',
             color: isOverdue ? 'var(--status-error)' : 'var(--text-secondary)',
           }}>
             <div className="flex items-center justify-between">
-              <span>Due: {new Date(issuedBook.dueDate).toLocaleDateString()}</span>
-              {isOverdue && (
-                <span className="font-semibold">Penalty: ₹{penalty}</span>
-              )}
+              <span>Due: {new Date(issuedBook!.dueDate).toLocaleDateString()}</span>
+              {isOverdue && <span className="font-semibold">Penalty: ₹{penalty}</span>}
             </div>
           </div>
         )}
       </div>
 
-      {/* Action Buttons */}
-      <div className="p-4 pt-0 space-y-2">
-        {/* Primary Action: Return / Real Money Buy / Coins Unlock */}
+      {/* Action buttons — never wrap */}
+      <div className="p-[var(--space-2xs)] pt-0 space-y-[var(--space-3xs)]">
         {isIssued ? (
           <button
             type="button"
             onClick={() => onReturn(book.title)}
             className="w-full btn btn-primary whitespace-nowrap"
           >
-            <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
+            <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
             <span className="hidden sm:inline whitespace-nowrap">Return Book</span>
           </button>
         ) : isPremiumLocked ? (
-          <div className="space-y-1.5">
+          <div className="space-y-[var(--space-3xs)]">
             <button
               type="button"
               onClick={() => onBuyWithRealMoney && onBuyWithRealMoney(book)}
               className="w-full btn btn-secondary whitespace-nowrap"
               title={`Buy ${book.title} directly (₹${calculatedPrice})`}
             >
-              <CreditCard className="w-4 h-4" aria-hidden="true" />
+              <CreditCard className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span className="hidden sm:inline whitespace-nowrap">Buy for ₹{calculatedPrice}</span>
             </button>
             <button
@@ -232,55 +231,53 @@ export const BookCard: React.FC<BookCardProps> = ({
               className="w-full btn btn-secondary whitespace-nowrap"
               title={`Unlock permanent access for ${coinCost} Obsidian Coins`}
             >
-              <Coins className="w-4 h-4" aria-hidden="true" />
+              <Coins className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span className="hidden sm:inline whitespace-nowrap">Unlock ({coinCost} coins)</span>
             </button>
           </div>
         ) : (
-          <div className="flex gap-2">
+          <div className="flex gap-[var(--space-3xs)]">
             <button
               type="button"
               onClick={() => onBuyWithRealMoney && onBuyWithRealMoney(book)}
-              className="flex-1 btn btn-secondary whitespace-nowrap px-2"
+              className="flex-1 btn btn-secondary whitespace-nowrap px-[var(--space-3xs)]"
               title="Buy permanent license"
             >
-              <CreditCard className="w-3.5 h-3.5" aria-hidden="true" />
+              <CreditCard className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               <span className="hidden sm:inline whitespace-nowrap">Buy</span>
             </button>
             <button
               type="button"
               onClick={() => onIssue(book)}
-              className="flex-1 btn btn-primary whitespace-nowrap px-2"
+              className="flex-1 btn btn-primary whitespace-nowrap px-[var(--space-3xs)]"
               title="Issue book for 14 days"
             >
-              <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
+              <ShieldCheck className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               <span className="hidden sm:inline whitespace-nowrap">Issue</span>
             </button>
           </div>
         )}
-
-        {/* Secondary Actions: Download PDF & AI Oracle */}
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-2 gap-[var(--space-3xs)]">
           <button
             type="button"
             onClick={handleDownloadPdf}
-            className="btn-icon p-0 surface text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+            className="p-0 rounded-[var(--radius-sm)] border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
             title="Download PDF file"
             aria-label="Download PDF"
           >
-            <Download className="w-4 h-4" aria-hidden="true" />
+            <Download className="w-4 h-4 shrink-0" aria-hidden="true" />
           </button>
           <button
             type="button"
             onClick={() => onOpenOracle(book)}
-            className="btn-icon p-0 surface text-[var(--text-secondary)] hover:text-[var(--accent-primary)]"
+            className="p-0 rounded-[var(--radius-sm)] border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--accent-primary)] transition-colors"
             title="Ask AI Obsidian Oracle for deep analysis"
             aria-label="Ask the Oracle"
           >
-            <Lock className="w-4 h-4" aria-hidden="true" />
+            <Lock className="w-4 h-4 shrink-0" aria-hidden="true" />
           </button>
         </div>
       </div>
-    </div>
+    </article>
   );
 };

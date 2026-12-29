@@ -1,2 +1,16 @@
-◇ injected env (1) from .env // tip: ⌘ enable debugging { debug: true }
+◇ injected env (1) from .env // tip: ⌘ override existing { override: true }
 Gothic Library Server running at http://0.0.0.0:3000
+7:45:11 pm [vite] (client) hmr update /src/components/PremiumLibrary.tsx, /src/index.css
+7:45:11 pm [vite] (client) page reload server.out
+7:45:11 pm [vite] (client) page reload server.out
+7:45:11 pm [vite] (client) page reload server.out
+7:49:03 pm [vite] (client) page reload src/components/WelcomeBanner.tsx
+7:49:03 pm [vite] (client) page reload server.out
+7:49:03 pm [vite] (client) page reload server.out
+7:49:03 pm [vite] (client) page reload server.out
+7:49:07 pm [vite] (client) page reload src/components/LiveChatBanner.tsx
+7:49:07 pm [vite] (client) page reload server.out
+7:49:07 pm [vite] (client) page reload server.out
+7:49:07 pm [vite] (client) page reload server.out
+
+C:\KUSHAL\project\THE OBSIDIAN ATHENAEUM>

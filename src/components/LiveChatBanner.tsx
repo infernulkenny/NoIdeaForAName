@@ -66,8 +66,8 @@ export const LiveChatBanner: React.FC<LiveChatBannerProps> = ({
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2">
             <MessageSquare className="w-4 h-4 text-emerald-400 shrink-0" />
-            <span className="text-sm font-bold text-emerald-300">
-              💬 Real-Time Friend Chat — Open Now!
+            <span className="font-ui text-[var(--text-meta-size)] font-semibold text-[var(--text-primary)] whitespace-nowrap">
+              Real-Time Friend Chat — Open Now!
             </span>
             <span className="hidden sm:flex items-center gap-1 text-xs font-mono text-emerald-400/70 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded-full">
               <Wifi className="w-3 h-3" />

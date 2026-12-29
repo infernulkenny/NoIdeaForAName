@@ -1,5 +1,5 @@
-import React, { useState, useRef, useEffect } from 'react';
-import { BookOpen, Search, Heart, Moon, Star } from 'lucide-react';
+import React, { useState, useRef, useEffect, useMemo } from 'react';
+import { Moon, Star, BookOpen, Search, Heart, ChevronRight } from 'lucide-react';
 import { Book, IssuedBook, UserAccount } from '../types';
 import { BookCard } from './BookCard';
 
@@ -64,11 +64,6 @@ export const PremiumLibrary: React.FC<PremiumLibraryProps> = ({
   const searchRef = useRef<HTMLInputElement>(null);
   const decodeDoneRef = useRef(false);
 
-  // Focus search input when category changes
-  useEffect(() => {
-    searchRef.current?.focus();
-  }, [selectedCategory]);
-
   // Text decode (one hero headline, once per session) — 400ms character resolve
   const [revealIndex, setRevealIndex] = useState(0);
   const HERO_TEXT = 'The Archives';
@@ -98,7 +93,29 @@ export const PremiumLibrary: React.FC<PremiumLibraryProps> = ({
   const heroHeadline = HERO_TEXT.slice(0, revealIndex);
   const quote = getDailyQuote();
 
-  // Continue Reading: pick the first unread/unlocked book the user hasn't completed.
+  // Real counts per category (from the full books catalog)
+  const categoryCounts = useMemo(() => {
+    const counts: Record<string, number> = {};
+    books.forEach((b) => {
+      counts[b.category] = (counts[b.category] || 0) + 1;
+    });
+    return counts;
+  }, [books]);
+
+  // Group books by category for folio pockets (up to 3 covers per pocket)
+  const folioPockets = useMemo(() => {
+    const grouped: Record<string, Book[]> = {};
+    books.forEach((b) => {
+      if (!grouped[b.category]) grouped[b.category] = [];
+      grouped[b.category].push(b);
+    });
+    return Object.entries(grouped)
+      .sort((a, b) => b[1].length - a[1].length)
+      .slice(0, 6)
+      .map(([category, items]) => ({ category, items }));
+  }, [books]);
+
+  // Continue Reading: first unread/unlocked book
   const continueBook = user
     ? books.find(
         (b) =>
@@ -108,135 +125,102 @@ export const PremiumLibrary: React.FC<PremiumLibraryProps> = ({
     : books.find((b) => !b.premium);
 
   return (
-    <section className="w-full min-w-0 space-y-8">
+    <section className="w-full min-w-0 space-y-[var(--space-md)]">
 
-      {/* ─── Daily Oracle Reading — recessed excerpt folio ─── */}
-      <div className="surface-recessed shadow-[var(--shadow-pressed)] p-4 sm:p-6 md:flex md:items-center md:justify-between gap-4">
-        <div className="flex items-start sm:items-center gap-3 min-w-0">
+      {/* ─── Daily Oracle — recessed excerpt folio ─── */}
+      <div className="surface-recessed shadow-[var(--shadow-pressed)] p-[var(--space-2xs)] sm:p-[var(--space-md)] md:flex md:items-center md:justify-between gap-[var(--space-xs)]">
+        <div className="flex items-start sm:items-center gap-[var(--space-xs)] min-w-0">
           <Moon className="w-5 h-5 text-[var(--accent-primary)] shrink-0" aria-hidden="true" />
           <div className="min-w-0">
-            <p className="font-ui text-meta text-[var(--text-secondary)] uppercase tracking-wider">Daily Oracle Reading</p>
-            <blockquote className="font-display text-lead text-[var(--text-primary)] italic mt-1 leading-relaxed">
-              "{quote.text}"
+            <p className="font-ui text-[var(--text-meta-size)] text-[var(--text-secondary)] uppercase tracking-[0.08em] leading-none">Daily Oracle Reading</p>
+            <blockquote className="font-display text-[var(--text-lead-size)] text-[var(--text-primary)] italic mt-[var(--space-3xs)] leading-relaxed">
+              {quote.text}
             </blockquote>
-            <p className="font-mono text-meta text-[var(--text-muted)] mt-2">{quote.author}</p>
+            <p className="font-mono text-[var(--text-meta-size)] text-[var(--text-muted)] mt-[var(--space-2xs)]">{quote.author}</p>
           </div>
         </div>
-        <div className="hidden md:flex flex-col items-end gap-1 shrink-0">
+        <div className="hidden md:flex flex-col items-end gap-[var(--space-3xs)] shrink-0">
           <Star className="w-5 h-5 text-[var(--accent-secondary-strong)]" aria-hidden="true" />
-          <p className="font-ui text-meta text-[var(--text-muted)] whitespace-nowrap">Return tomorrow for a new prophecy</p>
+          <p className="font-ui text-[var(--text-meta-size)] text-[var(--text-muted)] whitespace-nowrap">Return tomorrow for a new prophecy</p>
         </div>
       </div>
 
-      {/* ─── Hero Masthead — "The Archives" merged with Continue Reading card ─── */}
-      <div className="surface shadow-[var(--shadow-raised)] rounded-[var(--radius-lg)] overflow-hidden border border-[var(--border-hairline)] w-full min-w-0">
-        <div className="px-5 sm:px-10 py-7 sm:py-8 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 border-b border-[var(--border-hairline)]">
-          <div className="flex items-center gap-3 min-w-0">
-            <span className="surface-recessed p-1.5 rounded-[var(--radius-sm)] flex items-center justify-center shrink-0">
-              <BookOpen className="w-5 h-5 text-[var(--accent-primary)]" aria-hidden="true" />
-            </span>
+      {/* ─── Continue Reading strip ─── */}
+      {continueBook && (
+        <div className="bg-[var(--bg-recessed)] border-x border-x-[var(--border-hairline)] border-b border-[var(--border-hairline)] p-[var(--space-2xs)] sm:p-[var(--space-md)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-[var(--space-xs)] min-w-0">
+          <div className="flex items-center gap-[var(--space-xs)] min-w-0">
+            <div className="relative shrink-0 aspect-[2/3] w-20 sm:w-24 h-24 sm:h-32 overflow-hidden rounded-[var(--radius-sm)] border border-[var(--border-hairline)] bg-[var(--bg-surface)]">
+              <img
+                src={continueBook.image}
+                alt={continueBook.title}
+                className="w-full h-full object-cover"
+                loading="lazy"
+              />
+            </div>
             <div className="min-w-0">
-              <h2 className="font-display text-4xl md:text-5xl tracking-tight font-semibold text-[var(--text-primary)] leading-none whitespace-nowrap">
-                {heroHeadline}
-              </h2>
-              <p className="font-ui text-meta text-[var(--text-secondary)] italic mt-1.5 leading-tight">
-                Forbidden tomes &amp; silent scholars
+              <p className="font-ui text-[var(--text-meta-size)] text-[var(--text-secondary)] uppercase tracking-[0.08em] leading-none mb-0">Continue Reading</p>
+              <h3 className="font-display text-[var(--text-title-sm-size)] text-[var(--text-primary)] leading-tight line-clamp-2">
+                {continueBook.title}
+              </h3>
+              <p className="font-ui text-[var(--text-meta-size)] text-[var(--text-secondary)] italic leading-none mt-[var(--space-3xs)]">
+                by {continueBook.author}
               </p>
             </div>
           </div>
-          <div className="flex-1 w-full lg:max-w-md relative min-w-0">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-muted)]" aria-hidden="true" />
-            <input
-              ref={searchRef}
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search titles, authors, themes…"
-              aria-label="Search the archives"
-              className="input pl-9 w-full min-w-0"
-            />
-          </div>
-        </div>
-
-        {/* Continue Reading strip — full-width horizontal utility bar */}
-        {continueBook && (
-          <div className="bg-[var(--bg-recessed)] border-x border-x-[var(--border-hairline)] border-b border-[var(--border-hairline)] px-5 sm:px-10 py-5 sm:py-6 flex flex-col sm:flex-row sm:items-center gap-4 sm:justify-between min-w-0">
-            <div className="flex items-center gap-3.5 min-w-0 sm:min-w-[260px]">
-              <div className="relative shrink-0 aspect-[2/3] w-20 sm:w-24 h-24 sm:h-32 overflow-hidden rounded-[var(--radius-sm)] border border-[var(--border-hairline)] bg-[var(--bg-surface)]">
-                <img
-                  src={continueBook.image}
-                  alt={continueBook.title}
-                  className="w-full h-full object-cover"
-                  loading="lazy"
-                  onError={(e) => {
-                    (e.target as HTMLImageElement).src =
-                      'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="300" height="450"><rect width="100%" height="100%" fill="%23E5DBC7"/><text x="50%" y="50%" font-family="serif" font-size="16" fill="%23594E43" text-anchor="middle">Tome</text></svg>';
-                  }}
-                />
-              </div>
-              <div className="min-w-0">
-                <p className="font-ui text-xs text-[var(--text-secondary)] uppercase tracking-wider leading-none mb-0.5">
-                  Continue Reading
-                </p>
-                <h3 className="font-display text-title-sm text-[var(--text-primary)] leading-tight line-clamp-2">
-                  {continueBook.title}
-                </h3>
-                <p className="font-ui text-meta text-[var(--text-secondary)] italic leading-none mt-1">
-                  by {continueBook.author}
-                </p>
-              </div>
-            </div>
-            <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-3 w-full sm:w-auto min-w-0">
+          <div className="flex flex-col sm:flex-row items-center gap-[var(--space-xs)] w-full sm:w-auto min-w-0">
+            <button
+              type="button"
+              onClick={() => onReadPdf(continueBook)}
+              className="flex-1 sm:flex-none btn btn-primary whitespace-nowrap sm:px-6 py-[var(--space-2xs)]"
+            >
+              <span className="hidden sm:inline whitespace-nowrap">Open Reader</span>
+              <span className="sm:hidden">Read</span>
+            </button>
+            {user && (
               <button
                 type="button"
-                onClick={() => onReadPdf(continueBook)}
-                className="flex-1 sm:flex-none btn btn-primary whitespace-nowrap sm:px-6 py-2.5 sm:py-3"
+                onClick={() => onToggleFavorite(continueBook.id)}
+                className="flex-1 sm:flex-none btn btn-secondary whitespace-nowrap sm:px-6 py-[var(--space-2xs)]"
               >
-                <span className="hidden sm:inline whitespace-nowrap">Open Reader</span>
-                <span className="sm:hidden">Read</span>
+                <Heart className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span className="hidden sm:inline whitespace-nowrap">
+                  {favorites.includes(continueBook.id) ? 'Saved' : 'Save'}
+                </span>
               </button>
-              {user && (
-                <button
-                  type="button"
-                  onClick={() => onToggleFavorite(continueBook.id)}
-                  className="flex-1 sm:flex-none btn btn-secondary whitespace-nowrap sm:px-6 py-2.5 sm:py-3"
-                >
-                  <Heart className="w-4 h-4 shrink-0" aria-hidden="true" />
-                  <span className="hidden sm:inline whitespace-nowrap">
-                    {favorites.includes(continueBook.id) ? 'Saved' : 'Save'}
-                  </span>
-                  <span className="sm:hidden">♡</span>
-                </button>
-              )}
-            </div>
+            )}
           </div>
-        )}
-      </div>
+        </div>
+      )}
 
-      {/* ─── Category Index — wrapping pills, never clipped ─── */}
-      <div className="flex flex-col md:flex-row md:items-start gap-2.5 w-full min-w-0">
-        <span className="font-ui text-meta text-[var(--text-muted)] uppercase tracking-wider whitespace-nowrap md:pt-1.5 shrink-0">
+      {/* ─── Filters — scrollable row with real counts ─── */}
+      <div className="flex flex-col md:flex-row md:items-start gap-[var(--space-xs)] w-full min-w-0">
+        <span className="font-ui text-[var(--text-meta-size)] text-[var(--text-muted)] uppercase tracking-[0.08em] whitespace-nowrap shrink-0">
           Browse by Realm
         </span>
-        <div className="flex flex-wrap items-center gap-2 min-w-0">
-          {categories.map((cat) => (
-            <button
-              key={cat}
-              type="button"
-              onClick={() => setSelectedCategory(cat)}
-              className={`px-3 py-1.5 rounded-[var(--radius-pill)] border border-[var(--border-hairline)] text-[var(--text-meta-size)] font-medium whitespace-nowrap transition-all shadow-[var(--shadow-raised)] ${selectedCategory === cat
-                ? 'bg-[var(--bg-surface)] border-[var(--border-hairline)] text-[var(--text-primary)]'
-                : 'text-[var(--text-secondary)] hover:bg-[var(--bg-recessed)] hover:border-[var(--border-hairline)]'
-              }`}
-            >
-              {cat}
-            </button>
-          ))}
+        <div className="flex flex-wrap items-center gap-[var(--space-xs)] min-w-0 overflow-x-auto scrollbar-hide pb-[var(--space-3xs)]">
+          {categories.map((cat) => {
+            const count = categoryCounts[cat] || 0;
+            const active = selectedCategory === cat;
+            return (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => setSelectedCategory(cat)}
+                className={`flex-shrink-0 px-[var(--space-xs)] py-[0.125rem] rounded-[var(--radius-pill)] border whitespace-nowrap text-[var(--text-meta-size)] font-medium transition-colors ${
+                  active
+                    ? 'bg-[var(--accent-primary)] border-[var(--accent-primary)] text-[var(--on-accent)] shadow-[var(--shadow-raised)]'
+                    : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--control-border)] hover:bg-[var(--bg-elevated)]'
+                }`}
+              >
+                {cat} <span className="font-mono opacity-80">{count}</span>
+              </button>
+            );
+          })}
           {showFavoritesOnly && (
             <button
               type="button"
               onClick={() => setShowFavoritesOnly(false)}
-              className="px-3 py-1.5 rounded-[var(--radius-pill)] border border-[var(--status-error)] bg-[var(--status-error-soft)] text-[var(--status-error)] text-[var(--text-meta-size)] font-medium whitespace-nowrap transition-all inline-flex items-center gap-1.5"
+              className="flex-shrink-0 px-[var(--space-xs)] py-[0.125rem] rounded-[var(--radius-pill)] border border-[var(--status-error)] bg-[var(--status-error-soft)] text-[var(--status-error)] text-[var(--text-meta-size)] font-medium whitespace-nowrap inline-flex items-center gap-[var(--space-3xs)]"
             >
               <Heart className="w-4 h-4" aria-hidden="true" />
               <span className="whitespace-nowrap">Clear Favorites</span>
@@ -245,11 +229,104 @@ export const PremiumLibrary: React.FC<PremiumLibraryProps> = ({
         </div>
       </div>
 
+      {/* ─── Folio pockets — material moment ─── */}
+      <div className="flex flex-col gap-[var(--space-xs)]">
+        <span className="font-ui text-[var(--text-meta-size)] text-[var(--text-secondary)] uppercase tracking-[0.08em] whitespace-nowrap">Folios</span>
+
+        {/* Mobile: horizontal snap-scroll row */}
+        <div className="flex gap-[var(--space-xs)] overflow-x-auto scrollbar-hide snap-mandatory pb-[var(--space-3xs)] sm:hidden">
+          {folioPockets.map(({ category, items }) => (
+            <div
+              key={category}
+              className="snap-start flex-shrink-0 w-[220px] flex flex-col gap-[var(--space-xs)]"
+            >
+              <div className="relative aspect-[3/4] overflow-hidden rounded-[var(--radius-xs)] border border-[var(--border-hairline)] bg-[var(--bg-surface)] shadow-[var(--shadow-raised)] group">
+                <div className="absolute inset-0 bg-[var(--bg-surface)]/80 backdrop-blur-sm group-hover:bg-[var(--bg-surface)]/40 transition-colors" />
+                <div className="absolute inset-0 flex items-end p-[var(--space-xs)]">
+                  {items.slice(0, 3).map((b, i) => (
+                    <img
+                      key={b.id}
+                      src={b.image}
+                      alt={b.title}
+                      className="h-20 object-cover transform transition-transform"
+                      style={{ rotate: i === 0 ? '-3deg' : i === 1 ? '2deg' : '-1deg' }}
+                      loading="lazy"
+                    />
+                  ))}
+                </div>
+                <div className="absolute top-1 left-1 w-2 h-2 bg-[var(--brass)] rotate-45 opacity-70" aria-hidden="true" />
+                <div className="absolute top-1 right-1 w-2 h-2 bg-[var(--brass)] -rotate-45 opacity-70" aria-hidden="true" />
+              </div>
+              <div>
+                <p className="font-display text-[var(--text-title-sm-size)] text-[var(--text-primary)] leading-tight line-clamp-1">{category}</p>
+                <p className="font-mono text-[var(--text-meta-size)] text-[var(--text-muted)]">{items.length} items</p>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Tablet+: wrapping grid (2 tablet, 3 sm, 4 lg desktop) */}
+        <div className="hidden sm:grid sm:grid-cols-2 lg:grid-cols-4 gap-[var(--space-xs)] w-full min-w-0">
+          {folioPockets.map(({ category, items }) => (
+            <div
+              key={category}
+              className="flex flex-col gap-[var(--space-xs)]"
+            >
+              <div className="relative aspect-[3/4] overflow-hidden rounded-[var(--radius-xs)] border border-[var(--border-hairline)] bg-[var(--bg-surface)] shadow-[var(--shadow-raised)] group">
+                <div className="absolute inset-0 bg-[var(--bg-surface)]/80 backdrop-blur-sm group-hover:bg-[var(--bg-surface)]/40 transition-colors" />
+                <div className="absolute inset-0 flex items-end p-[var(--space-xs)]">
+                  {items.slice(0, 3).map((b, i) => (
+                    <img
+                      key={b.id}
+                      src={b.image}
+                      alt={b.title}
+                      className="h-24 object-cover transform transition-transform"
+                      style={{ rotate: i === 0 ? '-3deg' : i === 1 ? '2deg' : '-1deg' }}
+                      loading="lazy"
+                    />
+                  ))}
+                </div>
+                <div className="absolute top-1 left-1 w-2 h-2 bg-[var(--brass)] rotate-45 opacity-70" aria-hidden="true" />
+                <div className="absolute top-1 right-1 w-2 h-2 bg-[var(--brass)] -rotate-45 opacity-70" aria-hidden="true" />
+              </div>
+              <div>
+                <p className="font-display text-[var(--text-title-sm-size)] text-[var(--text-primary)] leading-tight line-clamp-1">{category}</p>
+                <p className="font-mono text-[var(--text-meta-size)] text-[var(--text-muted)]">{items.length} items</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* ─── Catalog header — title + count + hairline ─── */}
+      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-[var(--space-xs)] border-b border-[var(--border-hairline)] pb-[var(--space-xs)]">
+        <div className="flex flex-col gap-0">
+          <h2 className="font-display text-[var(--text-title-size)] text-[var(--text-primary)] leading-none">
+            {heroHeadline || 'The Archives'}
+          </h2>
+          <p className="font-mono text-[var(--text-meta-size)] text-[var(--text-muted)]">
+            {books.length} manuscript{books.length !== 1 ? 's' : ''} in the catalog
+          </p>
+        </div>
+        <div className="flex items-center gap-[var(--space-xs)] min-w-0">
+          <Search className="w-4 h-4 text-[var(--text-muted)] shrink-0" aria-hidden="true" />
+          <input
+            ref={searchRef}
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search titles, authors, themes…"
+            aria-label="Search the archives"
+            className="input pl-[var(--space-xs)] w-full min-w-0 md:w-64"
+          />
+        </div>
+      </div>
+
       {books.length === 0 ? (
-        <div className="surface-recessed shadow-[var(--shadow-pressed)] rounded-[var(--radius-lg)] p-10 text-center border border-[var(--border-hairline)] w-full">
-          <BookOpen className="mb-4 w-12 h-12 text-[var(--text-muted)] mx-auto" aria-hidden="true" />
-          <h3 className="font-display text-title text-[var(--text-primary)] mb-2">The shelves are silent here.</h3>
-          <p className="font-ui text-body text-[var(--text-secondary)] max-w-[var(--measure)] mx-auto mb-6">
+        <div className="surface-recessed shadow-[var(--shadow-pressed)] rounded-[var(--radius-md)] p-[var(--space-lg)] text-center border border-[var(--border-hairline)] w-full">
+          <BookOpen className="mb-[var(--space-xs)] w-8 h-8 text-[var(--text-muted)] mx-auto" aria-hidden="true" />
+          <h3 className="font-display text-[var(--text-title)] text-[var(--text-primary)] mb-[var(--space-2xs)]">The shelves are silent here.</h3>
+          <p className="font-ui text-[var(--text-body-size)] text-[var(--text-secondary)] max-w-[var(--measure)] mx-auto mb-[var(--space-md)]">
             No manuscripts match your search or favorite criteria. Try another realm or clear the favorites filter.
           </p>
           <button
@@ -261,9 +338,9 @@ export const PremiumLibrary: React.FC<PremiumLibraryProps> = ({
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 w-full min-w-0">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-[var(--space-md)] w-full min-w-0">
           {books.map((book) => (
-            <div key={book.id} className="min-w-0 h-full">
+            <div key={book.id} className="min-w-0">
               <BookCard
                 book={book}
                 issuedBook={issuedBooks.find((i) => i.title === book.title)}
