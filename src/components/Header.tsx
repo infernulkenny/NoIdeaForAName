@@ -143,17 +143,15 @@ export const Header: React.FC<HeaderProps> = ({
   const isVillain = theme.supportsVillainMode && (setIsVillainMode || isVillainMode);
 
   return (
-    <header className="border-b border-[var(--border-hairline)] bg-[var(--bg-header)] sticky top-0 z-[50]">
-      {/* Slim masthead: serif wordmark | nav | recessed search | theme */}
-      <div className="w-full max-w-[1440px] mx-auto px-[var(--space-xs)] sm:px-[var(--space-sm)] py-[var(--space-xs)] sm:py-[var(--space-sm)]">
+    <header className="border-b border-[var(--border-hairline)] bg-[var(--bg-header)] sticky top-0 z-[50] backdrop-blur-md supports-[backdrop-filter]:bg-[var(--bg-header)]/90">
+      {/* Slim masthead: serif wordmark | nav | recessed search | theme toggle */}
+      <div className="w-full max-w-[1440px] mx-auto px-[var(--space-xs)] sm:px-[var(--space-sm)] py-[var(--space-xs)] sm:py-[var(--space-sm)] min-w-0">
         <div className="flex flex-col lg:flex-row items-center justify-between gap-[var(--space-xs)] lg:gap-[var(--space-sm)] min-w-0">
 
           {/* Brand — serif wordmark */}
-          <div className="flex items-center gap-[var(--space-xs)] cursor-pointer min-w-0" onClick={() => setActiveTab('library')}>
+          <div className="flex items-center gap-[var(--space-xs)] cursor-pointer min-w-0 shrink-0" onClick={() => setActiveTab('library')} role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === 'Enter') setActiveTab('library'); }} aria-label="Go home to The Obsidian Athenaeum">
             <div className="flex items-center justify-center shrink-0 rounded-[var(--radius-sm)] shadow-[var(--shadow-raised)]" style={{ background: 'var(--bg-surface)' }}>
-              <span style={{ color: 'var(--accent-primary)' }}>
-                <span className="font-display text-[var(--text-title-sm-size)] font-semibold text-[var(--text-primary)]">Ω</span>
-              </span>
+              <span className="font-display text-[var(--text-title-sm-size)] font-semibold text-[var(--accent-primary)] leading-none">Ω</span>
             </div>
             <div className="hidden sm:flex flex-col items-start min-w-0">
               <h1 className="font-display text-[var(--text-title-size)] tracking-tight font-semibold text-[var(--text-primary)] leading-none truncate max-w-full">
@@ -180,6 +178,7 @@ export const Header: React.FC<HeaderProps> = ({
                     ? 'bg-[var(--accent-primary)] border-[var(--accent-primary)] text-[var(--on-accent)] shadow-[var(--shadow-raised)]'
                     : 'border-transparent bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--control-border)] hover:bg-[var(--bg-elevated)]'
                 }`}
+                aria-current={activeTab === tab.id ? 'page' : undefined}
               >
                 <tab.icon className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span>{tab.label}</span>
@@ -203,7 +202,7 @@ export const Header: React.FC<HeaderProps> = ({
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search titles, authors, themes…"
                 aria-label="Search titles, authors, themes"
-                className="bento-search pl-10 w-full min-w-0"
+                className="input pl-10 w-full min-w-0"
               />
             </div>
 
@@ -214,6 +213,7 @@ export const Header: React.FC<HeaderProps> = ({
                   onClick={onOpenProfile}
                   className="flex items-center gap-[var(--space-xs)] group/prof hover:opacity-90 transition text-left"
                   title="View & edit Profile"
+                  aria-label="View profile"
                 >
                   <span className="surface-recessed rounded-[var(--radius-pill)] flex items-center justify-center p-0">
                     <AvatarGlyph kind={user.avatar} size={20} decorative className="text-[var(--text-secondary)]" />
@@ -230,6 +230,7 @@ export const Header: React.FC<HeaderProps> = ({
                   onClick={onOpenWheel}
                   className="flex items-center gap-[var(--space-3xs)] px-[var(--space-xs)] py-[0.15rem] rounded-[var(--radius-pill)] text-[var(--text-meta-size)] font-mono font-medium transition-colors border border-[var(--accent-primary)] bg-[var(--accent-primary-soft)] text-[var(--accent-primary)]"
                   title="Obsidian Coins Balance"
+                  aria-label="Obsidian Coins Balance"
                 >
                   <Coins className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                   <span className="hidden sm:inline whitespace-nowrap numeric">{user.coins ?? 200}</span>
@@ -260,6 +261,7 @@ export const Header: React.FC<HeaderProps> = ({
                 type="button"
                 onClick={onOpenAuth}
                 className="flex items-center gap-[var(--space-xs)] px-4 py-[var(--space-2xs)] rounded-[var(--radius-sm)] bg-[var(--accent-primary)] text-[var(--on-accent)] font-ui text-[var(--text-body-size)] font-medium whitespace-nowrap shadow-[var(--shadow-raised)] transition-colors"
+                aria-label="Enter Vault"
               >
                 <UserCheck className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span className="hidden sm:inline whitespace-nowrap">Enter Vault</span>
@@ -286,7 +288,7 @@ export const Header: React.FC<HeaderProps> = ({
 
       {/* VILLAIN MODE TICKER BANNER — "Crimson Proscription" (gothic only) */}
       {isVillainMode && (
-        <div className="border border-[var(--status-error)] bg-[var(--status-error-soft)] py-[var(--space-xs)] px-[var(--space-xs)] text-center overflow-hidden">
+        <div className="border border-[var(--status-error)] bg-[var(--status-error-soft)] py-[var(--space-xs)] px-[var(--space-xs)] text-center overflow-hidden" role="status" aria-live="polite">
           <div className="flex items-center justify-center gap-[var(--space-xs)] text-[var(--text-meta-size)] font-mono text-[var(--status-error)] uppercase tracking-[0.08em]">
             <Skull className="w-4 h-4 shrink-0" aria-hidden="true" />
             <span>VILLAIN MODE ACTIVE:</span>
@@ -318,6 +320,7 @@ export const Header: React.FC<HeaderProps> = ({
                 type="button"
                 onClick={onOpenFriends}
                 className="flex items-center gap-[var(--space-xs)] px-[var(--space-xs)] py-[var(--space-2xs)] rounded-[var(--radius-sm)] border border-[var(--accent-primary)] bg-[var(--accent-primary-soft)] text-[var(--accent-primary)] text-[var(--text-meta-size)] font-medium whitespace-nowrap transition-colors"
+                aria-label="Lounge"
               >
                 <Users className="w-4 h-4 shrink-0 text-[var(--accent-primary)]" aria-hidden="true" />
                 <span className="hidden sm:inline whitespace-nowrap">Lounge</span>

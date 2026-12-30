@@ -3,7 +3,7 @@ import { BOOKS_DATA } from './data/books';
 import { Book, IssuedBook, UserAccount, BookNote, ReadingSession } from './types';
 import { useTheme } from './themes/ThemeContext';
 import { Header } from './components/Header';
-import { DarkEditorialHero } from './components/DarkEditorialHero';
+import { FlagshipHero } from './components/FlagshipHero';
 import { DarkBentoGrid } from './components/DarkBentoGrid';
 import { LightGoldenRatioLayout } from './components/LightGoldenRatioLayout';
 import { MobileBentoUI } from './components/MobileBentoUI';
@@ -762,7 +762,7 @@ export default function App() {
               <div className="w-full max-w-[1440px] mx-auto px-4 md:px-8 py-6 space-y-8 min-w-0 overflow-x-hidden">
                 {/* ── HOME / HERO SECTION (always shown on Library tab) ── */}
                 {activeTab === 'library' && (
-                  <DarkEditorialHero
+                  <FlagshipHero
                     searchQuery={searchQuery}
                     setSearchQuery={setSearchQuery}
                     mode={mode}
