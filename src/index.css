@@ -1,75 +1,21 @@
 ﻿/* ============================================================
-   Hallmark stamp — The Obsidian Athenaeum
-   genre: atmospheric · theme: Obsidian Athenaeum (by request)
-   hero: folio masthead "The Archives" · nav: raised sticky pill · footer: folio rule
-   imagery: typographic covers, warm parchment, midnight ink · signature: brass hairline + recessed reading wells
-   axes: warm/parchment + midnight-ink/serif + spatial-UI · posture: committed · contrast: pass · fold: pass · v1.0.0
+   Hallmark stamp â€” The Obsidian Athenaeum
+   genre: atmospheric Â· theme: Obsidian Athenaeum (by request)
+   hero: folio masthead "The Archives" Â· nav: raised sticky pill Â· footer: folio rule
+   imagery: typographic covers, warm parchment, midnight ink Â· signature: brass hairline + recessed reading wells
+   axes: warm/parchment + midnight-ink/serif + spatial-UI Â· posture: committed Â· contrast: pass Â· fold: pass Â· v1.0.0
    ============================================================ */
 
-/* ── Tailwind (imported utility engine) ────────────────────── */
+/* â”€â”€ Tailwind (imported utility engine) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€*/
 @import "tailwindcss";
 
-/* ── Token system — Light (vellum/parchment) & Dark (midnight-ink) ── */
+/* â”€â”€ Token system â€” Light (vellum/parchment) & Dark (midnight-ink) â”€â”€â”€â”€â”€â”€*/
 :root,
 [data-mode='light'] {
   color-scheme: light;
 
-  /* ── 1. Brand hue & chroma anchors ── */
-  --hue-neutral: 28;
-  --hue-accent: 160;
-
-  /* ── 2. Light mode surface ladder (warm parchment, never sterile #FFFFFF) ── */
+  /* Required core â€” verbatim per brief (golden-ratio library palette) */
   --bg-canvas: #F4F2ED;
-  --bg-canvas: oklch(0.962 0.008 var(--hue-neutral));
-  --bg-sunken: #ECE9E1;
-  --bg-sunken: oklch(0.935 0.010 var(--hue-neutral));
-  --bg-elevated: #FAF9F6;
-  --bg-elevated: oklch(0.982 0.005 var(--hue-neutral));
-  --bg-popover: #FFFFFF;
-  --bg-popover: oklch(0.995 0.002 var(--hue-neutral));
-
-  /* ── 3. Ink hierarchy (tinted carbon) ── */
-  --ink-primary: #141519;
-  --ink-primary: oklch(0.195 0.008 var(--hue-neutral));
-  --ink-secondary: #484C56;
-  --ink-secondary: oklch(0.415 0.012 var(--hue-neutral));
-  --ink-muted: #6C717E;
-  --ink-muted: oklch(0.545 0.014 var(--hue-neutral));
-  --ink-on-accent: #FAF9F6;
-  --ink-on-accent: oklch(0.985 0.004 var(--hue-neutral));
-
-  /* ── 4. Loud accent (10% budget only) — library green ── */
-  --accent-primary: #2F5E40;
-  --accent-primary: oklch(0.435 0.135 var(--hue-accent));
-  --accent-hover: #274E35;
-  --accent-hover: oklch(0.385 0.135 var(--hue-accent));
-  --accent-active: #1F3D2A;
-  --accent-active: oklch(0.335 0.125 var(--hue-accent));
-  --accent-subtle: rgba(47, 94, 64, 0.12);
-
-  /* ── 5. Structural borders & hairlines ── */
-  --border-subtle: rgba(20, 21, 25, 0.08);
-  --border-default: rgba(20, 21, 25, 0.14);
-  --border-strong: rgba(20, 21, 25, 0.26);
-
-  /* ── 6. Functional semantic states ── */
-  --state-success: oklch(0.58 0.16 150);
-  --state-success-bg: oklch(0.58 0.16 150 / 0.12);
-  --state-warning: oklch(0.72 0.16 75);
-  --state-warning-bg: oklch(0.72 0.16 75 / 0.14);
-  --state-danger: oklch(0.57 0.21 25);
-  --state-danger-bg: oklch(0.57 0.21 25 / 0.12);
-  --state-info: oklch(0.58 0.16 250);
-  --state-info-bg: oklch(0.58 0.16 250 / 0.12);
-
-  /* ── 7. Realistic multi-layer elevation shadows ── */
-  --shadow-xs: 0 1px 2px rgba(15, 17, 22, 0.05);
-  --shadow-sm: 0 1px 2px rgba(15, 17, 22, 0.04), 0 4px 12px rgba(15, 17, 22, 0.06);
-  --shadow-md: 0 2px 4px rgba(15, 17, 22, 0.04), 0 12px 28px -6px rgba(15, 17, 22, 0.10);
-  --shadow-lg: 0 4px 8px rgba(15, 17, 22, 0.05), 0 24px 56px -12px rgba(15, 17, 22, 0.18);
-  --shadow-lift: 0 8px 16px rgba(15, 17, 22, 0.08), 0 32px 64px -16px rgba(15, 17, 22, 0.24);
-
-  /* ── Supporting semantic aliases (kept from prior design system) ── */
   --bg-surface: #FBF8F1;
   --bg-recessed: #E7DECB;
   --bg-card: #FFFFFF;
@@ -79,8 +25,8 @@
   --control-border: #867862;
   --text-primary: #141318;
   --text-secondary: #474552;
-  --text-muted: #63606E;
   --leather: #4A3426;
+  --accent-primary: #543FD6;
   --on-accent: #FBF8F1;
   --accent-secondary: #8E322A;
   --brass: #A87F3D;
@@ -89,7 +35,28 @@
   --shadow-raised: 0 4px 12px rgba(45, 34, 22, 0.12);
   --shadow-pressed: inset 0 2px 6px rgba(45, 34, 22, 0.10);
 
+  /* â”€â”€ Dark-Mode Bento Grid tokens (additive; dark mode overrides below) â”€â”€*/
+  --bento-canvas: #080608;
+  --bento-card: #121015;
+  --bento-border: 1px solid rgba(255, 255, 255, 0.08);
+  --bento-card-radius: 18px;
+  --bento-elevated: #1A1720;
+  --bento-elevated-border: 1px solid rgba(255, 255, 255, 0.12);
+  --bento-recessed: #0C0A0E;
+  --bento-recessed-border: 1px solid rgba(255, 255, 255, 0.06);
+  --bento-text-primary: #F8F9F4;
+  --bento-text-secondary: #9A96A6;
+  --bento-glow-indigo: #181756;
+  --bento-glow-violet: #423FAD;
+  --bento-glow-terracotta: #B74328;
+  --bento-editorial-bg: #F6D860;
+  --bento-editorial-ink: #141218;
+  --bento-cover-ratio: 2 / 3;
+
+  /* Supporting â€” library palette */
+  --bg-elevated: #EBE8E0;
   --bg-header: rgba(242, 236, 223, 0.94);
+  --text-muted: #63606E;
   --text-on-accent: #FBF8F1;
   --accent-primary-hover: #473BC0;
   --accent-primary-soft: rgba(47, 94, 64, 0.12);
@@ -99,6 +66,7 @@
   --status-success-soft: rgba(47, 94, 64, 0.14);
   --status-error-soft: rgba(158, 38, 34, 0.12);
   --text-on-status: #FBF8F1;
+  --border-strong: #C8C4B8;
   --focus-ring: var(--accent-primary);
   --scrim: rgba(36, 29, 23, 0.55);
   --shadow-floating: 0 8px 24px rgba(45, 34, 22, 0.14);
@@ -107,7 +75,7 @@
   --scrollbar-thumb: rgba(45, 34, 22, 0.24);
   --scrollbar-thumb-hover: rgba(47, 94, 64, 0.55);
 
-  /* ── Spatial scale (4, 8, 13, 21, 34, 55px) ── */
+  /* Spatial scale per brief: 4, 8, 13, 21, 34, 55px */
   --space-3xs: 0.25rem;   /* 4px */
   --space-2xs: 0.5rem;    /* 8px */
   --space-xs: 0.8125rem;  /* 13px */
@@ -115,14 +83,14 @@
   --space-md: 2.125rem;   /* 34px */
   --space-lg: 3.4375rem;  /* 55px */
 
-  /* ── Radii ── */
+  /* Radii per brief: 3px covers, 6px controls, 10px panels */
   --radius-xs: 3px;
   --radius-sm: 6px;
   --radius-md: 10px;
   --radius-lg: 10px;
   --radius-pill: 999px;
 
-  /* ── Motion ── */
+  /* Motion: 150-350ms, transform/opacity, cubic-bezier(0.22,1,0.36,1) */
   --dur-fast: 150ms;
   --dur-base: 240ms;
   --dur-slow: 320ms;
@@ -131,22 +99,14 @@
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
 
-  /* ── Misc ── */
+  /* Misc */
   --page-max: 82rem;
   --gutter: clamp(1rem, 4vw, 2.618rem);
   --section-gap: clamp(2.618rem, 5vw, 4.236rem);
   --measure: 65ch;
   --touch-min: 2.75rem;
 
-  /* ── Typographic scale ── */
-  --text-meta-size: 0.875rem;    /* 14px minimum */
-  --text-body-size: 1rem;        /* 16px body */
-  --text-lead-size: 1.25rem;     /* 20px */
-  --text-title-sm-size: 1.625rem; /* 26px */
-  --text-title-size: 2.0625rem;  /* 33px */
-  --text-headline-size: 2.625rem; /* 42px */
-
-  /* ── Legacy aliases ── */
+  /* Legacy aliases (migrate to new tokens, remove at end) */
   --bg-base: var(--bg-canvas);
   --card: var(--bg-surface);
   --border: var(--border-hairline);
@@ -155,77 +115,30 @@
   --accent-second: var(--accent-secondary);
   --error: var(--status-error);
   --text-muted-legacy: var(--text-muted);
+
+  /* Light-mode bento overrides â€” crisp cards on light canvas */
+  --bento-card: #FFFFFF;
+  --bento-elevated: #EBE8E0;
+  --bento-recessed: #F5F4F0;
+  --bento-text-primary: #141318;
+  --bento-text-secondary: #474552;
+  --bento-border: 1px solid #DDD9CE;
+  --bento-recessed-border: 1px solid #DDD9CE;
 }
 
 [data-mode='dark'] {
   color-scheme: dark;
 
-  /* ── 1. Brand hue & chroma anchors ── */
-  --hue-neutral: 28;
-  --hue-accent: 160;
-
-  /* ── 2. Dark mode surface ladder (midnight ink, lightness steps UP as surfaces rise) ── */
-  --bg-canvas: #12151E;
-  --bg-canvas: oklch(0.165 0.008 var(--hue-neutral));
-  --bg-sunken: #0D1017;
-  --bg-sunken: oklch(0.135 0.008 var(--hue-neutral));
-  --bg-elevated: #1A1F2C;
-  --bg-elevated: oklch(0.205 0.010 var(--hue-neutral));
-  --bg-popover: #1D212C;
-  --bg-popover: oklch(0.248 0.012 var(--hue-neutral));
-
-  /* ── 3. Softened high-contrast ink ── */
-  --ink-primary: #F1F2F6;
-  --ink-primary: oklch(0.955 0.006 var(--hue-neutral));
-  --ink-secondary: #A4AAB8;
-  --ink-secondary: oklch(0.735 0.014 var(--hue-neutral));
-  --ink-muted: #767D8E;
-  --ink-muted: oklch(0.585 0.016 var(--hue-neutral));
-  --ink-on-accent: #171310;
-
-  /* ── 4. Slightly lifted accent for dark-surface legibility ── */
-  --accent-primary: #86B896;
-  --accent-primary: oklch(0.645 0.205 var(--hue-accent));
-  --accent-hover: #A8CFAE;
-  --accent-hover: oklch(0.705 0.195 var(--hue-accent));
-  --accent-active: #7FD1A8;
-  --accent-active: oklch(0.745 0.195 var(--hue-accent));
-  --accent-subtle: rgba(134, 184, 150, 0.14);
-
-  /* ── 5. Structural borders & hairlines ── */
-  --border-subtle: rgba(255, 255, 255, 0.06);
-  --border-default: rgba(255, 255, 255, 0.11);
-  --border-strong: rgba(255, 255, 255, 0.20);
-
-  /* ── 6. Functional semantic states ── */
-  --state-success: oklch(0.58 0.16 150);
-  --state-success-bg: oklch(0.58 0.16 150 / 0.12);
-  --state-warning: oklch(0.72 0.16 75);
-  --state-warning-bg: oklch(0.72 0.16 75 / 0.14);
-  --state-danger: oklch(0.57 0.21 25);
-  --state-danger-bg: oklch(0.57 0.21 25 / 0.12);
-  --state-info: oklch(0.58 0.16 250);
-  --state-info-bg: oklch(0.58 0.16 250 / 0.12);
-
-  /* ── 7. Elevation shadows ── */
-  --shadow-xs: 0 1px 2px rgba(8, 5, 3, 0.45);
-  --shadow-sm: 0 1px 2px rgba(8, 5, 3, 0.4), 0 4px 12px rgba(8, 5, 3, 0.6);
-  --shadow-md: 0 2px 4px rgba(8, 5, 3, 0.4), 0 12px 28px -6px rgba(8, 5, 3, 0.72);
-  --shadow-lg: 0 4px 8px rgba(8, 5, 3, 0.45), 0 24px 56px -12px rgba(8, 5, 3, 0.78);
-  --shadow-lift: 0 8px 16px rgba(8, 5, 3, 0.5), 0 32px 64px -16px rgba(8, 5, 3, 0.82);
-
-  /* ── Supporting semantic aliases ── */
+  /* Required core â€” verbatim per brief (golden-ratio library palette) */
+  --bg-canvas: #171310;
   --bg-surface: #221C17;
   --bg-recessed: #100D0B;
-  --bg-card: #1A1F2C;
-  --bg-card-elevated: #202737;
-  --bg-input: #1A1F2C;
   --line: #3A3027;
   --control-border: #7D6F5E;
-  --text-primary: #F4EFE6;
-  --text-secondary: #C4BAA8;
-  --text-muted: #A99F8E;
+  --text-primary: #EDE5D6;
+  --text-secondary: #B3A692;
   --leather: #6B4C37;
+  --accent-primary: #86B896;
   --on-accent: #171310;
   --accent-secondary: #E08A7C;
   --brass: #C99A4E;
@@ -234,8 +147,28 @@
   --shadow-raised: 0 8px 20px rgba(8, 5, 3, 0.6);
   --shadow-pressed: inset 0 2px 6px rgba(8, 5, 3, 0.45);
 
-  --bg-header: rgba(18, 21, 30, 0.94);
-  --text-on-accent: #0D1017;
+  /* Supporting â€” library palette */
+  --bg-elevated: #221C17;
+  --bg-header: rgba(23, 19, 16, 0.94);
+
+  /* â”€â”€ Dark-Mode Bento Grid tokens (dark overrides) â”€â”€*/
+  --bento-canvas: #080608;
+  --bento-card: #121015;
+  --bento-border: 1px solid rgba(255, 255, 255, 0.08);
+  --bento-card-radius: 18px;
+  --bento-elevated: #1A1720;
+  --bento-elevated-border: 1px solid rgba(255, 255, 255, 0.12);
+  --bento-recessed: #0C0A0E;
+  --bento-recessed-border: 1px solid rgba(255, 255, 255, 0.06);
+  --bento-text-primary: #F8F9F4;
+  --bento-text-secondary: #9A96A6;
+  --bento-glow-indigo: #181756;
+  --bento-glow-violet: #423FAD;
+  --bento-glow-terracotta: #B74328;
+  --bento-editorial-bg: #F6D860;
+  --bento-editorial-ink: #141218;
+  --text-muted: #B3A692;
+  --text-on-accent: #171310;
   --accent-primary-hover: #A8CFAE;
   --accent-primary-soft: rgba(134, 184, 150, 0.14);
   --accent-secondary-strong: #B05A4E;
@@ -244,15 +177,16 @@
   --status-success-soft: rgba(134, 184, 150, 0.14);
   --status-error-soft: rgba(229, 115, 104, 0.12);
   --text-on-status: #171310;
+  --border-strong: #7D6F5E;
   --focus-ring: var(--accent-primary);
-  --scrim: rgba(6, 8, 13, 0.72);
+  --scrim: rgba(0, 0, 0, 0.72);
   --shadow-floating: 0 12px 28px rgba(8, 5, 3, 0.7);
   --selection-bg: rgba(134, 184, 150, 0.28);
-  --selection-text: #F4EFE6;
+  --selection-text: #EDE5D6;
   --scrollbar-thumb: rgba(237, 229, 214, 0.22);
   --scrollbar-thumb-hover: rgba(134, 184, 150, 0.6);
 
-  /* ── Spatial scale ── */
+  /* Spatial scale per brief: 4, 8, 13, 21, 34, 55px */
   --space-3xs: 0.25rem;
   --space-2xs: 0.5rem;
   --space-xs: 0.8125rem;
@@ -260,14 +194,14 @@
   --space-md: 2.125rem;
   --space-lg: 3.4375rem;
 
-  /* ── Radii ── */
+  /* Radii per brief: 3px covers, 6px controls, 10px panels */
   --radius-xs: 3px;
   --radius-sm: 6px;
   --radius-md: 10px;
   --radius-lg: 10px;
   --radius-pill: 999px;
 
-  /* ── Motion ── */
+  /* Motion: 150-350ms */
   --dur-fast: 150ms;
   --dur-base: 240ms;
   --dur-slow: 320ms;
@@ -276,22 +210,14 @@
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
 
-  /* ── Misc ── */
+  /* Misc */
   --page-max: 82rem;
   --gutter: clamp(1rem, 4vw, 2.618rem);
   --section-gap: clamp(2.618rem, 5vw, 4.236rem);
   --measure: 65ch;
   --touch-min: 2.75rem;
 
-  /* ── Typographic scale ── */
-  --text-meta-size: 0.875rem;
-  --text-body-size: 1rem;
-  --text-lead-size: 1.25rem;
-  --text-title-sm-size: 1.625rem;
-  --text-title-size: 2.0625rem;
-  --text-headline-size: 2.625rem;
-
-  /* ── Legacy aliases ── */
+  /* Legacy aliases */
   --bg-base: var(--bg-canvas);
   --card: var(--bg-surface);
   --border: var(--border-hairline);
@@ -302,18 +228,16 @@
   --text-muted-legacy: var(--text-muted);
 }
 
-/* ── Tailwind inline theme (maps tokens to utilities) ── */
+/* â”€â”€ Tailwind inline theme (maps tokens to utilities) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€*/
 @theme inline {
   --color-bg-canvas: var(--bg-canvas);
   --color-bg-surface: var(--bg-surface);
   --color-bg-recessed: var(--bg-recessed);
   --color-bg-elevated: var(--bg-elevated);
-  --color-bg-popover: var(--bg-popover);
   --color-text-primary: var(--text-primary);
   --color-text-secondary: var(--text-secondary);
   --color-text-muted: var(--text-muted);
   --color-border-hairline: var(--border-hairline);
-  --color-border-default: var(--border-default);
   --color-border-strong: var(--border-strong);
   --color-line: var(--line);
   --color-control-border: var(--control-border);
@@ -334,14 +258,26 @@
   --color-focus-ring: var(--focus-ring);
   --color-scrim: var(--scrim);
 
+  /* â”€â”€ Dark-Mode Bento Grid tokens â”€â”€*/
+  --color-bento-canvas: var(--bento-canvas);
+  --color-bento-card: var(--bento-card);
+  --color-bento-elevated: var(--bento-elevated);
+  --color-bento-recessed: var(--bento-recessed);
+  --color-bento-text-primary: var(--bento-text-primary);
+  --color-bento-text-secondary: var(--bento-text-secondary);
+  --color-bento-glow-indigo: var(--bento-glow-indigo);
+  --color-bento-glow-violet: var(--bento-glow-violet);
+  --color-bento-glow-terracotta: var(--bento-glow-terracotta);
+  --color-bento-editorial-bg: var(--bento-editorial-bg);
+  --color-bento-editorial-ink: var(--bento-editorial-ink);
+
   --font-display: "EB Garamond", Georgia, "Times New Roman", serif;
-  --font-ui: "Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
-  --font-mono: "Fira Code", ui-monospace, Consolas, monospace;
+  --font-ui: "Source Sans 3", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: "Source Sans 3", ui-monospace, Consolas, monospace;
 
   --shadow-raised: var(--shadow-raised);
   --shadow-floating: var(--shadow-floating);
   --shadow-pressed: var(--shadow-pressed);
-  --shadow-lift: var(--shadow-lift);
 
   --radius-xs: var(--radius-xs);
   --radius-sm: var(--radius-sm);
@@ -349,13 +285,12 @@
   --radius-lg: var(--radius-lg);
   --radius-pill: var(--radius-pill);
 
-  --text-meta: var(--text-meta-size);
-  --text-body: var(--text-body-size);
-  --text-lead: var(--text-lead-size);
-  --text-title-sm: var(--text-title-sm-size);
-  --text-title: var(--text-title-size);
-  --text-headline: var(--text-headline-size);
+  /* NOTE: Do not register named spacing tokens (--spacing-sm, --spacing-md,
+     --spacing-xl, â€¦) inside @theme â€” Tailwind v4 then resolves max-w-md /
+     max-w-xl to those spacing values, collapsing max-width containers.
+     The raw --space-* custom properties in :root remain for arbitrary values. */
 
+  /* Container scale for max-w-{xsâ€¦7xl} utilities. */
   --container-xs: 20rem;
   --container-sm: 24rem;
   --container-md: 28rem;
@@ -367,9 +302,17 @@
   --container-5xl: 64rem;
   --container-6xl: 72rem;
   --container-7xl: 80rem;
+
+  --text-meta: var(--text-meta-size);
+  --text-body: var(--text-body-size);
+  --text-lead: var(--text-lead-size);
+  --text-title-sm: var(--text-title-sm-size);
+  --text-title: var(--text-title-size);
+  --text-headline: var(--text-headline-size);
+  --text-display: var(--text-display-size);
 }
 
-/* ── Base ── */
+/* â”€â”€ Base â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€*/
 *,
 *::before,
 *::after {
@@ -385,7 +328,7 @@ html {
 body {
   margin: 0;
   font-family: var(--font-ui);
-  font-size: var(--text-body-size);
+  font-size: var(--text-body-size, 1rem);
   font-weight: 400;
   line-height: 1.618;
   color: var(--text-primary);
@@ -410,12 +353,16 @@ a:hover {
   color: var(--accent-secondary-strong);
 }
 
-::selection {
-  background: var(--selection-bg);
-  color: var(--selection-text);
+/* â”€â”€ Typography scale â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€*/
+:root {
+  --text-meta-size: 0.875rem;   /* 14px minimum */
+  --text-body-size: 1rem;        /* 16px body */
+  --text-lead-size: 1.25rem;     /* 20px */
+  --text-title-sm-size: 1.625rem; /* 26px */
+  --text-title-size: 2.0625rem;  /* 33px */
+  --text-headline-size: 2.625rem; /* 42px */
 }
 
-/* ── Typography scale ── */
 h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-display);
   font-weight: 600;
@@ -425,7 +372,7 @@ h1, h2, h3, h4, h5, h6 {
   color: var(--text-primary);
 }
 
-.text-display { font-size: var(--text-headline-size); line-height: 1.05; }
+.text-display { font-size: var(--text-display-size); line-height: 1.05; }
 .text-headline { font-size: var(--text-headline-size); line-height: 1.08; }
 .text-title { font-size: var(--text-title-size); line-height: 1.18; }
 .text-title-sm { font-size: var(--text-title-sm-size); line-height: 1.2; }
@@ -442,16 +389,7 @@ h1, h2, h3, h4, h5, h6 {
   font-feature-settings: "zero" 1, "tnum" 1;
 }
 
-/* Zero-orphan rules for headlines & body */
-h1, h2, h3, h4, .display-heading, .card-title, .slide-title {
-  text-wrap: balance;
-}
-
-p, li, blockquote, .body-copy, .caption, .lead {
-  text-wrap: pretty;
-}
-
-/* ── Buttons (neumorphic, never wrap) ── */
+/* â”€â”€ Buttons (neumorphic, never wrap) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€*/
 .btn {
   display: inline-flex;
   align-items: center;
@@ -482,22 +420,18 @@ p, li, blockquote, .body-copy, .caption, .lead {
   box-shadow: var(--shadow-pressed);
 }
 
-.btn:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
-}
-
 .btn-primary {
   background: var(--accent-primary);
-  color: var(--on-accent);
-  border-color: var(--accent-hover);
+  color: var(--text-on-accent);
+  border-color: var(--accent-primary-hover);
   box-shadow: var(--shadow-raised);
 }
 .btn-primary:hover:not(:disabled) {
-  background: var(--accent-hover);
+  background: var(--accent-primary-hover);
 }
-.btn-primary:active:not(:disabled) {
-  background: var(--accent-active);
+.btn-primary:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
 }
 
 .btn-secondary {
@@ -546,7 +480,7 @@ p, li, blockquote, .body-copy, .caption, .lead {
   }
 }
 
-/* ── Inputs & selects (recessed wells) ── */
+/* â”€â”€ Inputs & selects (recessed wells) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€*/
 .input,
 select,
 textarea {
@@ -576,7 +510,7 @@ textarea:focus {
 }
 select {
   appearance: none;
-  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23141519'%3e%3cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3e%3c/svg%3e");
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23231D18'%3e%3cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3e%3c/svg%3e");
   background-repeat: no-repeat;
   background-position: right 0.875rem center;
   background-size: 1rem;
@@ -585,7 +519,7 @@ select {
   background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23F4EFE6'%3e%3cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3e%3c/svg%3e");
 }
 
-/* ── Surfaces ── */
+/* â”€â”€ Surfaces â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€*/
 .surface {
   background: var(--bg-surface);
   border: 1px solid var(--border-hairline);
@@ -607,7 +541,7 @@ select {
   box-shadow: var(--shadow-floating);
 }
 
-/* ── Divider (folio hairline) ── */
+/* â”€â”€ Divider (folio hairline) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .divider {
   height: 1px;
   background: var(--border-hairline);
@@ -632,7 +566,7 @@ select {
 .divider-double::before { top: 0; }
 .divider-double::after { bottom: 0; }
 
-/* ── Scrollbar ── */
+/* â”€â”€ Scrollbar â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€*/
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
@@ -650,13 +584,13 @@ select {
   background: var(--scrollbar-thumb-hover);
 }
 
-/* ── Focus-visible global ── */
+/* â”€â”€ Focus-visible global â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€*/
 :focus-visible {
   outline: 2px solid var(--focus-ring);
   outline-offset: 3px;
 }
 
-/* ── Reduced motion ── */
+/* â”€â”€ Reduced motion â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€*/
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -668,54 +602,460 @@ select {
   }
 }
 
-/* ── Surface grain (tactile film grain over hero gradients) ── */
-.surface-grain {
+
+/* -- Dark-Mode Bento Grid Primitives -----------------------------------*/
+.bento-canvas {
+  background: var(--bento-canvas);
+  color: var(--bento-text-primary);
+}
+
+/* Bento card surface — primary card with inner border + rounded corners */
+.bento-card {
   position: relative;
+  background: var(--bento-card);
+  border: var(--bento-border);
+  border-radius: var(--bento-card-radius);
+  overflow: hidden;
+  transition: border-color var(--dur-base) var(--ease-out),
+    transform var(--dur-base) var(--ease-out);
   isolation: isolate;
 }
-.surface-grain::after {
-  content: "";
+.bento-card:hover {
+  border-color: rgba(255, 255, 255, 0.18);
+  transform: translateY(-2px);
+}
+
+/* Elevated / interactive surface */
+.bento-elevated {
+  background: var(--bento-elevated);
+  border: var(--bento-elevated-border);
+  border-radius: var(--bento-card-radius);
+}
+
+/* Recessed input & search well */
+.bento-recessed {
+  background: var(--bento-recessed);
+  border: var(--bento-recessed-border);
+  border-radius: var(--bento-card-radius);
+}
+
+/* Cover well — 2:3 book cover ratio with overflow-hidden for scale hover */
+.bento-cover {
+  position: relative;
+  aspect-ratio: var(--bento-cover-ratio);
+  width: 100%;
+  overflow: hidden;
+  background: var(--bento-card);
+}
+.bento-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform var(--dur-base) var(--ease-out);
+}
+.bento-card:hover .bento-cover img {
+  transform: scale(1.02);
+}
+
+/* Bottom gradient scrim on cover art */
+.bento-scrim {
   position: absolute;
   inset: 0;
-  z-index: 1;
+  background: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.55) 100%);
   pointer-events: none;
-  opacity: 0.045;
-  mix-blend-mode: overlay;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-size: 180px 180px;
 }
 
-/* ── Visually hidden (skip links) ── */
-.sr-only {
+/* Ambient radial mesh glow behind featured cards (subtle) */
+.bento-glow {
   position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border-width: 0;
+  inset: -20%;
+  z-index: 0;
+  opacity: 0.35;
+  filter: blur(48px);
+  pointer-events: none;
+}
+.bento-glow-indigo {
+  background: radial-gradient(600px 400px at 20% 20%, var(--bento-glow-indigo), transparent 60%);
+}
+.bento-glow-violet {
+  background: radial-gradient(500px 350px at 80% 30%, var(--bento-glow-violet), transparent 60%);
+}
+.bento-glow-terracotta {
+  background: radial-gradient(450px 300px at 50% 80%, var(--bento-glow-terracotta), transparent 60%);
 }
 
-/* Ensure Skip link can be focused and revealed on focus */
-a.sr-only:focus {
-  position: static;
-  width: auto;
-  height: auto;
-  padding: 0.5rem 0.75rem;
-  margin: 0.5rem;
-  overflow: visible;
-  clip: auto;
-  white-space: normal;
-  top: 0.5rem;
-  left: 0.5rem;
-  z-index: 100;
-  background: var(--bg-surface);
-  border: 1px solid var(--border-hairline);
-  border-radius: var(--radius-sm);
-  color: var(--text-primary);
-  text-decoration: none;
-  box-shadow: var(--shadow-floating);
-  font-size: var(--text-body-size);
+/* Editorial callout tile — high-contrast warm canary */
+.bento-editorial {
+  background: var(--bento-editorial-bg);
+  color: var(--bento-editorial-ink);
+  border-radius: var(--bento-card-radius);
+  overflow: hidden;
 }
+
+/* Bento grid architecture */
+.bento-grid {
+  display: grid;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+  gap: 1rem;
+}
+@media (min-width: 768px) {
+  .bento-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1440px) {
+  .bento-grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+}
+
+/* Typography pairings for bento */
+.font-bento-display {
+  font-family: var(--font-display);
+}
+.font-bento-ui {
+  font-family: var(--font-ui);
+}
+
+/* Pill-shaped search input */
+.bento-search {
+  width: 100%;
+  padding: 0.875rem 1.25rem;
+  font-family: var(--font-ui);
+  font-size: var(--text-body-size);
+  border: var(--bento-recessed-border);
+  border-radius: 9999px;
+  background: var(--bento-recessed);
+  color: var(--bento-text-primary);
+  transition: border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
+}
+.bento-search::placeholder {
+  color: var(--bento-text-secondary);
+  opacity: 0.8;
+}
+.bento-search:focus {
+  outline: none;
+  border-color: rgba(255, 255, 255, 0.18);
+}
+
+/* Small line-clamp helpers preserved across sizes */
+.bento-title {
+  font-family: var(--font-display);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.bento-author {
+  font-family: var(--font-ui);
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   CRAZY TRANSITIONS — over-the-top motion system
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ── Glitch text animation ── */
+@keyframes glitch-anim {
+  0% { clip-path: inset(22% 0 48% 0); transform: translate(-2px, 1px); }
+  20% { clip-path: inset(65% 0 10% 0); transform: translate(2px, -1px); }
+  40% { clip-path: inset(10% 0 80% 0); transform: translate(-1px, 2px); }
+  60% { clip-path: inset(85% 0 5% 0); transform: translate(1px, -1px); }
+  80% { clip-path: inset(30% 0 70% 0); transform: translate(-2px, 1px); }
+  100% { clip-path: inset(10% 0 90% 0); transform: translate(1px, -2px); }
+}
+
+.glitch-text {
+  position: relative;
+  display: inline-block;
+  will-change: transform;
+}
+
+.glitch-text::before,
+.glitch-text::after {
+  content: attr(data-glitch);
+  position: absolute;
+  top: 0; left: 0; width: 100%; height: 100%;
+  background: var(--bg-canvas);
+  overflow: hidden;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0% 100%);
+}
+
+.glitch-text::before {
+  left: 2px;
+  text-shadow: -1px 0 #ff00c1;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0% 100%);
+  animation: glitch-anim 2.5s infinite linear alternate-reverse;
+  color: #ff00c1;
+  z-index: 1;
+}
+
+.glitch-text::after {
+  left: -2px;
+  text-shadow: -1px 0 #00fff9;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0% 100%);
+  animation: glitch-anim 3s infinite linear alternate;
+  color: #00fff9;
+  z-index: 1;
+}
+
+/* ── Page entrance wipe ── */
+@keyframes pageWipe {
+  0% { transform: scaleX(1); }
+  100% { transform: scaleX(0); }
+}
+
+.page-wipe {
+  position: fixed;
+  top: 0; left: 0; width: 100vw; height: 100vh;
+  background: var(--bg-canvas);
+  z-index: 9999;
+  transform-origin: left;
+  animation: pageWipe 1.2s cubic-bezier(0.77, 0, 0.175, 1) forwards;
+}
+
+/* ── Section reveal on scroll ── */
+.reveal-section {
+  opacity: 0;
+  transform: translateY(60px) scale(0.95);
+  transition: all 1.2s cubic-bezier(0.22, 1, 0.36, 1) 0.1s;
+  will-change: opacity, transform;
+}
+
+.reveal-section.is-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+/* Staggered reveals for direct children */
+.reveal-stagger > * {
+  opacity: 0;
+  transform: translateY(40px);
+  transition: all 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.reveal-stagger.is-visible > * {
+  opacity: 1;
+  transform: translateY(0);
+}
+.reveal-stagger.is-visible > *:nth-child(1) { transition-delay: 0.05s; }
+.reveal-stagger.is-visible > *:nth-child(2) { transition-delay: 0.15s; }
+.reveal-stagger.is-visible > *:nth-child(3) { transition-delay: 0.25s; }
+.reveal-stagger.is-visible > *:nth-child(4) { transition-delay: 0.35s; }
+.reveal-stagger.is-visible > *:nth-child(5) { transition-delay: 0.45s; }
+.reveal-stagger.is-visible > *:nth-child(6) { transition-delay: 0.55s; }
+.reveal-stagger.is-visible > *:nth-child(7) { transition-delay: 0.65s; }
+.reveal-stagger.is-visible > *:nth-child(8) { transition-delay: 0.75s; }
+
+/* ── 3D Card tilt ── */
+.card-tilt {
+  transform-style: preserve-3d;
+  transition: transform 0.1s ease-out;
+  will-change: transform;
+}
+
+/* ── Magnetic button ── */
+.magnetic {
+  transition: transform 0.1s ease-out;
+  will-change: transform;
+}
+
+/* ── Glow orb cursor follower ── */
+.glow-orb {
+  position: fixed;
+  z-index: -5;
+  pointer-events: none;
+  border-radius: 50%;
+  filter: blur(100px);
+  transition: left 0.1s ease, top 0.1s ease;
+  will-change: left, top;
+}
+
+/* ── Scroll-driven stretch / warp ── */
+.scroll-stretch {
+  transition: transform 0.05s linear;
+  transform-origin: top center;
+  will-change: transform;
+}
+
+/* ── Hover explode (book covers) ── */
+.hover-explode {
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+.hover-explode:hover {
+  transform: scale(1.12) rotate(2deg);
+}
+
+/* ── Blob background animation ── */
+@keyframes blob-morph {
+  0% { border-radius: 40% 60% 70% 30% / 45% 55% 45% 55%; transform: scale(1) translate(0, 0); }
+  33% { border-radius: 70% 30% 50% 50% / 60% 40% 60% 40%; transform: scale(1.1) translate(20px, -10px); }
+  66% { border-radius: 30% 70% 40% 60% / 50% 60% 30% 50%; transform: scale(0.9) translate(-20px, 20px); }
+  100% { border-radius: 40% 60% 70% 30% / 45% 55% 45% 55%; transform: scale(1) translate(0, 0); }
+}
+
+.blob {
+  animation: blob-morph 8s ease-in-out infinite;
+  will-change: border-radius, transform;
+}
+
+/* ── Text gradient sweep ── */
+@keyframes gradient-sweep {
+  0% { background-position: 200% center; }
+  100% { background-position: -200% center; }
+}
+
+.gradient-sweep {
+  background: linear-gradient(90deg, #6852EB, #E08A7C, #F5B942, #6852EB);
+  background-size: 300% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: gradient-sweep 4s linear infinite;
+}
+
+/* ── Bounce-in for modals/cards ── */
+@keyframes bounceIn {
+  0% { transform: scale(0.3); opacity: 0; }
+  50% { transform: scale(1.05); opacity: 1; }
+  70% { transform: scale(0.9); }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.bounce-in {
+  animation: bounceIn 0.7s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+
+/* ── Spin-reveal on load ── */
+@keyframes spinReveal {
+  0% { transform: rotate(-180deg) scale(0.5); opacity: 0; }
+  100% { transform: rotate(0deg) scale(1); opacity: 1; }
+}
+
+.spin-reveal {
+  animation: spinReveal 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* ── Wave text reveal ── */
+@keyframes wave {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-12px); }
+}
+
+.wave-text > span {
+  display: inline-block;
+  animation: wave 1.2s ease-in-out infinite;
+  will-change: transform;
+}
+.wave-text > span:nth-child(odd) { animation-delay: 0.2s; }
+.wave-text > span:nth-child(even) { animation-delay: 0.4s; }
+.wave-text > span:nth-child(3) { animation-delay: 0.6s; }
+
+/* ── Glitch border on focus ── */
+.glitch-border:focus {
+  animation: glitch-border 0.4s infinite;
+}
+@keyframes glitch-border {
+  0% { border-color: #ff00c1; box-shadow: 0 0 10px #ff00c1; }
+  50% { border-color: #00fff9; box-shadow: 0 0 20px #00fff9; }
+  100% { border-color: #ff00c1; box-shadow: 0 0 10px #ff00c1; }
+}
+
+/* ── Cursor sparkle trail ── */
+.sparkle {
+  position: fixed;
+  pointer-events: none;
+  z-index: 9999;
+  width: 8px; height: 8px;
+  background: radial-gradient(circle, #fff, transparent);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  animation: sparkleFade 0.6s ease-out forwards;
+  will-change: transform, opacity;
+}
+
+@keyframes sparkleFade {
+  0% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+  100% { transform: translate(-50%, -50%) scale(0); opacity: 0; }
+}
+
+/* ── Reduced motion overrides ── */
+@media (prefers-reduced-motion: reduce) {
+  .glitch-text::before,
+  .glitch-text::after,
+  .blob,
+  .wave-text > span,
+  .gradient-sweep,
+  .sparkle {
+    animation: none !important;
+  }
+  .reveal-section,
+  .reveal-stagger > * {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
+/* ── Section divider wave ── */
+.section-wave {
+  position: relative;
+  overflow: hidden;
+}
+.section-wave::after {
+  content: '';
+  position: absolute;
+  left: 0; bottom: -1px; width: 100%; height: 60px;
+  background: url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 1440 120%22%3E%3Cpath fill=%22%23070609%22 fill-opacity=%221%22 d=%22M0,48 C144,58 288,39 432,53 C576,68 720,84 864,74 C1008,64 1152,39 1296,39 L1440,39 L1440,0 L0,0 Z%22/%3E%3C/svg%3E');
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-position: bottom;
+  z-index: 10;
+  transform: scaleY(-1);
+}
+
+/* ── Floating animation ── */
+@keyframes float {
+  0% { transform: translateY(0px); }
+  50% { transform: translateY(-20px); }
+  100% { transform: translateY(0px); }
+}
+
+.float {
+  animation: float 6s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* ── Pulse glow ── */
+@keyframes pulseGlow {
+  0%, 100% { box-shadow: 0 0 20px rgba(104, 82, 235, 0.4), 0 0 40px rgba(104, 82, 235, 0.2); }
+  50% { box-shadow: 0 0 40px rgba(104, 82, 235, 0.8), 0 0 80px rgba(104, 82, 235, 0.4); }
+}
+
+.pulse-glow {
+  animation: pulseGlow 4s ease-in-out infinite;
+}
+
+/* ── Shine sweep on cards ── */
+.card-shine {
+  position: relative;
+  overflow: hidden;
+}
+.card-shine::before {
+  content: '';
+  position: absolute;
+  top: 0; left: -100%; width: 50%; height: 100%;
+  background: linear-gradient(120deg, transparent, rgba(255,255,255,0.15), transparent);
+  transform: skewX(-25deg);
+  transition: none;
+}
+.card-shine:hover::before {
+  left: 100%;
+  transition: left 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+

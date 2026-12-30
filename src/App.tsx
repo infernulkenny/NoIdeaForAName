@@ -5,6 +5,9 @@ import { useTheme } from './themes/ThemeContext';
 import { Header } from './components/Header';
 import { FlagshipHero } from './components/FlagshipHero';
 import { DarkBentoGrid } from './components/DarkBentoGrid';
+import { MountainBackground } from './components/MountainBackground';
+import { PageWarp, GlowOrb, SectionWipe } from './components/CrazyTransitions';
+import { SparkleTrail } from './components/SparkleTrail';
 import { LightGoldenRatioLayout } from './components/LightGoldenRatioLayout';
 import { MobileBentoUI } from './components/MobileBentoUI';
 import { BookCard } from './components/BookCard';
@@ -672,25 +675,30 @@ export default function App() {
 
   return (
     <ToastHost>
-      <div
-        className="min-h-screen font-ui antialiased flex flex-col justify-between bento-canvas"
-        style={{
-          background: isVillainMode ? 'var(--status-error-soft)' : 'var(--bento-canvas)',
-          color: isVillainMode ? 'var(--status-error)' : 'var(--bento-text-primary)',
-        }}
-      >
-        {/* Skip link for keyboard users */}
-        <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-[100] surface p-2 text-meta">
-          Skip to main content
-        </a>
-
-        {/* Container Wrapper for App Frame Mode */}
+      <PageWarp>
+        <MountainBackground />
+        <GlowOrb />
+        <SparkleTrail />
+        {/* Page entrance wipe */}
+        <div className="page-wipe" aria-hidden="true" />
         <div
-          className={isMobileFrame ? 'max-w-md mx-auto my-6 surface overflow-hidden shadow-[var(--shadow-floating)] min-h-[840px] relative border border-[var(--border-hairline)]' : 'w-full min-w-0'}
+          className="min-h-screen font-ui antialiased flex flex-col justify-between relative scroll-stretch"
           style={{
-            borderColor: isVillainMode ? 'var(--status-error)' : 'var(--border-hairline)',
+            color: isVillainMode ? 'var(--status-error)' : 'var(--bento-text-primary)',
           }}
         >
+          {/* Skip link for keyboard users */}
+          <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-[100] surface p-2 text-meta">
+            Skip to main content
+          </a>
+
+          {/* Container Wrapper for App Frame Mode */}
+          <div
+            className={isMobileFrame ? 'max-w-md mx-auto my-6 surface overflow-hidden shadow-[var(--shadow-floating)] min-h-[840px] relative border border-[var(--border-hairline)]' : 'w-full min-w-0'}
+            style={{
+              borderColor: isVillainMode ? 'var(--status-error)' : 'var(--border-hairline)',
+            }}
+          >
           {/* Header */}
           <Header
             user={user}
@@ -776,6 +784,13 @@ export default function App() {
                     onContinueReading={handleContinueReading}
                     featuredBook={BOOKS_DATA.length > 0 ? BOOKS_DATA[0] : null}
                   />
+                )}
+
+                {/* Section wave divider between hero and discovery */}
+                {activeTab === 'library' && (
+                  <SectionWipe className="w-full max-w-[1440px] mx-auto px-4 md:px-8 py-2">
+                    <div className="h-24" />
+                  </SectionWipe>
                 )}
 
                 {/* ── BOOKS & DISCOVERY SECTION ── */}
@@ -1073,6 +1088,7 @@ export default function App() {
         {/* Theme Switcher Floating Picker */}
         <ThemeSwitcher />
       </div>
+      </PageWarp>
     </ToastHost>
   );
 }

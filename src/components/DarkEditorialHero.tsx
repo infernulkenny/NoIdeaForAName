@@ -2,6 +2,7 @@ import React, { useCallback, useRef } from 'react';
 import { useTheme } from '../themes/ThemeContext';
 import { Search, Moon, Sun, User, Shield, Sparkles, BookOpen, Play, Trophy } from 'lucide-react';
 import { Book } from '../types';
+import { GlitchText, RevealOnScroll, Card3DTilt, MagneticButton } from './CrazyTransitions';
 
 interface DarkEditorialHeroProps {
   searchQuery: string;
@@ -76,31 +77,12 @@ export const DarkEditorialHero: React.FC<DarkEditorialHeroProps> = ({
   }, []);
 
   return (
-    <section className="relative min-h-[72vh] flex flex-col justify-between overflow-hidden text-[#F8F9F4]" style={{ backgroundColor: mode === 'dark' ? '#070609' : '#F4F2ED', color: mode === 'dark' ? '#F8F9F4' : '#141318' }}>
-      {/* Atmospheric monochrome mountain backdrop */}
-      <div className="absolute inset-0 z-0 pointer-events-none" style={mountainStyle} aria-hidden="true">
-        <img
-          src={heroMountain}
-          alt=""
-          className="absolute inset-0 w-full h-full object-cover opacity-20 grayscale"
-          loading="lazy"
-          decoding="async"
-          onError={(e) => {
-            const img = e.target as HTMLImageElement;
-            img.style.opacity = '0';
-            img.parentElement?.classList.add('mountain-fallback');
-          }}
-          aria-hidden="true"
-        />
-        {/* Fallback CSS mountain-mist gradient when image fails to load */}
-        <div className={`absolute inset-0 ${mode === 'dark' ? 'bg-[#070609]' : 'bg-[#F4F2ED]'}`} />
-      </div>
-
-      {/* Vertical dark gradient scrim (dark mode) / subtle mist overlay (light mode) */}
-      <div className="absolute inset-0 z-1 pointer-events-none" style={{
+    <section className="relative min-h-[72vh] flex flex-col justify-between overflow-hidden text-[#F8F9F4] bg-transparent">
+      {/* Vertical soft scrim so text stays readable over the moving mountain range */}
+      <div className="absolute inset-0 z-0 pointer-events-none" style={{
         background: mode === 'dark'
-          ? 'linear-gradient(to bottom, rgba(7,6,9,0.55) 0%, rgba(7,6,9,0.88) 70%, #070609 100%)'
-          : 'linear-gradient(to bottom, rgba(255,255,255,0.55) 0%, rgba(255,255,255,0.88) 70%, #F4F2ED 100%)',
+          ? 'linear-gradient(to bottom, rgba(7,6,9,0.35) 0%, rgba(7,6,9,0.75) 70%, rgba(7,6,9,0.92) 100%)'
+          : 'linear-gradient(to bottom, rgba(244,242,237,0.35) 0%, rgba(244,242,237,0.75) 70%, rgba(244,242,237,0.92) 100%)',
       }} aria-hidden="true" />
 
       <div className="relative z-20">
@@ -110,7 +92,7 @@ export const DarkEditorialHero: React.FC<DarkEditorialHeroProps> = ({
             <div className="flex items-center justify-between gap-4 flex-wrap">
               {/* Brand */}
               <div className="flex items-center gap-2 min-w-0 cursor-pointer" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} role="button" tabIndex={-1} aria-label="THE OBSIDIAN ATHENAEUM home">
-                <div className="w-8 h-8 rounded-full bg-[#6852EB] flex items-center justify-center shrink-0">
+                <div className="w-8 h-8 rounded-full bg-[#6852EB] flex items-center justify-center shrink-0 float pulse-glow">
                   <span className="text-xs font-bold text-white">Ω</span>
                 </div>
                 <div className="hidden sm:block min-w-0">
@@ -252,48 +234,55 @@ export const DarkEditorialHero: React.FC<DarkEditorialHeroProps> = ({
         </nav>
 
         {/* Centered Hero Focal Point */}
-        <div className="relative z-30 flex-1 flex flex-col items-center justify-center px-6 text-center min-h-[48vh] max-w-3xl mx-auto pt-20">
-          <h2 className="text-4xl sm:text-6xl font-bold tracking-[-0.03em] text-[#F8F9F4] max-w-3xl mx-auto leading-[1.05] mb-6 drop-shadow-lg">
-            A curated sanctuary for timeless books and nocturnal reading.
-          </h2>
-          <p className="text-base sm:text-lg text-[#9E9CAC] max-w-xl mx-auto mt-4 leading-relaxed">
-            Discover, read, and collect the finest literary works across every genre. A library built for the analytical mind and the nocturnal reader.
-          </p>
+        <RevealOnScroll delay={0} y={60}>
+          <div className="relative z-30 flex-1 flex flex-col items-center justify-center px-6 text-center min-h-[48vh] max-w-3xl mx-auto pt-20">
+            <h2 className="text-4xl sm:text-6xl font-bold tracking-[-0.03em] text-[#F8F9F4] max-w-3xl mx-auto leading-[1.05] mb-6 drop-shadow-lg">
+              <GlitchText delay={200}>A curated sanctuary for timeless books</GlitchText>
+              <span className="text-[#F8F9F4]"> and nocturnal reading.</span>
+            </h2>
+            <p className="text-base sm:text-lg text-[#9E9CAC] max-w-xl mx-auto mt-4 leading-relaxed">
+              Discover, read, and collect the finest literary works across every genre. A library built for the analytical mind and the nocturnal reader.
+            </p>
 
-          {/* Integrated Hero Search Pill + Dual CTA Row */}
-          <form onSubmit={onSearchSubmit} className="mt-10 w-full max-w-lg mx-auto flex flex-col sm:flex-row gap-3 items-center">
-            <div className="relative flex-1 min-w-0">
-              <Search
-                className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-[#9E9CAC] shrink-0"
-                aria-hidden="true"
-              />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                onSubmit={(e) => e.preventDefault()}
-                placeholder="Search the catalog…"
-                aria-label="Search catalog"
-                className="w-full px-5 py-3.5 rounded-full bg-[#111015]/90 backdrop-blur-md border border-white/15 text-[#F8F9F4] placeholder-[#9E9CAC] focus:outline-none focus:border-[#6852EB] transition-colors min-w-0"
-              />
-            </div>
-            <button
-              type="button"
-              onClick={handleExploreCatalog}
-              className="flex-1 sm:flex-none px-6 py-3.5 rounded-full bg-[#6852EB] text-xs font-bold text-white uppercase tracking-wider hover:bg-[#5B46D4] transition-colors whitespace-nowrap"
-            >
-              Explore Catalog
-            </button>
-            <button
-              type="button"
-              onClick={handleContinueReading}
-              className="flex-1 sm:flex-none px-6 py-3.5 rounded-full bg-white/5 border border-white/10 text-xs font-medium text-[#F8F9F4] hover:bg-white/10 transition-colors whitespace-nowrap"
-            >
-              <Play className="w-3.5 h-3.5 mr-1.5" aria-hidden="true" />
-              Continue Reading
-            </button>
-          </form>
-        </div>
+            {/* Integrated Hero Search Pill + Dual CTA Row */}
+            <form onSubmit={onSearchSubmit} className="mt-10 w-full max-w-lg mx-auto flex flex-col sm:flex-row gap-3 items-center">
+              <div className="relative flex-1 min-w-0">
+                <Search
+                  className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-[#9E9CAC] shrink-0"
+                  aria-hidden="true"
+                />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  onSubmit={(e) => e.preventDefault()}
+                  placeholder="Search the catalog…"
+                  aria-label="Search catalog"
+                  className="w-full px-5 py-3.5 rounded-full bg-[#111015]/90 backdrop-blur-md border border-white/15 text-[#F8F9F4] placeholder-[#9E9CAC] focus:outline-none focus:border-[#6852EB] transition-colors min-w-0 glitch-border"
+                />
+              </div>
+              <MagneticButton strength={0.4} className="flex-1 sm:flex-none px-6 py-3.5 rounded-full bg-[#6852EB] text-xs font-bold text-white uppercase tracking-wider hover:bg-[#5B46D4] transition-colors whitespace-nowrap magnetic pulse-glow shadow-[var(--shadow-raised)]">
+                <button
+                  type="button"
+                  onClick={handleExploreCatalog}
+                  className="flex items-center gap-2"
+                >
+                  Explore Catalog <Sparkles className="w-4 h-4" aria-hidden="true" />
+                </button>
+              </MagneticButton>
+              <MagneticButton strength={0.3} className="flex-1 sm:flex-none px-6 py-3.5 rounded-full bg-white/5 border border-white/10 text-xs font-medium text-[#F8F9F4] hover:bg-white/10 transition-colors whitespace-nowrap magnetic">
+                <button
+                  type="button"
+                  onClick={handleContinueReading}
+                  className="flex items-center gap-2"
+                >
+                  <Play className="w-3.5 h-3.5 mr-1.5" aria-hidden="true" />
+                  Continue Reading
+                </button>
+              </MagneticButton>
+            </form>
+          </div>
+        </RevealOnScroll>
 
         {/* Anchor section so Catalog/Collections links can scroll here */}
         <div ref={booksSectionRef} id="books-discovery" className="pb-24" />
