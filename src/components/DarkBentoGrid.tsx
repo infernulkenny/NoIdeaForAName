@@ -195,8 +195,8 @@ export const DarkBentoGrid: React.FC<DarkBentoGridProps> = ({
   return (
     <section className="w-full min-w-0 text-[#F8F9F4] bg-transparent">
       {/* Dark-Mode Bento Grid (>=1024px) */}
-      <div className="max-w-[1440px] mx-auto px-6 py-12">
-        <div className="grid grid-cols-12 gap-4">
+      <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 py-10">
+        <div className="grid grid-cols-1 md:grid-cols-6 lg:grid-cols-12 gap-5 items-start">
           {/* ===== LEFT COLUMN (col-span-3) ===== */}
           <div className="col-span-3 flex flex-col gap-4 min-w-0 reveal-stagger">
             {/* 1. Featured Book Showcase (Warm Amber Glow) */}
@@ -375,8 +375,8 @@ export const DarkBentoGrid: React.FC<DarkBentoGridProps> = ({
           </div>
 
           {/* ===== CENTER SHOWCASE (col-span-6, grid-cols-2) ===== */}
-          <RevealOnScroll delay={150} y={40}>
-            <div className="col-span-6 grid grid-cols-2 gap-4 min-w-0">
+          <RevealOnScroll delay={150} y={40} className="col-span-6 md:col-span-6 lg:col-span-6 min-w-0 w-full">
+            <div className="grid grid-cols-2 gap-4 min-w-0 w-full">
             {/* 1. Wide Editorial Collection Banner (col-span-2) */}
             <div
               className="col-span-2 relative overflow-hidden aspect-[16/9] group flex items-end cursor-pointer"
@@ -629,8 +629,8 @@ export const DarkBentoGrid: React.FC<DarkBentoGridProps> = ({
           </RevealOnScroll>
 
           {/* ===== RIGHT SIDEBAR (col-span-3) ===== */}
-          <RevealOnScroll delay={300} y={40}>
-            <div className="col-span-3 flex flex-col gap-4 min-w-0">
+          <RevealOnScroll delay={300} y={40} className="col-span-3 md:col-span-3 lg:col-span-3 min-w-0 w-full">
+            <div className="flex flex-col gap-4 min-w-0 w-full">
             {/* 1. Browse Authors Utility Card */}
             <div className="relative overflow-hidden p-6 flex flex-col gap-4 min-h-[320px]">
               <div className="absolute inset-0 z-0 opacity-20">

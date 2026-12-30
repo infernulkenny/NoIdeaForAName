@@ -253,8 +253,10 @@ const PageWarp: React.FC<PageWarpProps> = ({ children }) => {
   }, []);
 
   // Warp scale & skew based on scroll velocity — creates a stretch feeling
-  const scale = 1 + Math.min(scrollY * 0.00015, 0.06);
-  const skewY = Math.sin(scrollY * 0.002) * 1.5;
+  // Clamp on mobile (<768px) so it never causes horizontal overflow or sideways scrolling
+  const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
+  const scale = isMobile ? 1 : 1 + Math.min(scrollY * 0.00015, 0.06);
+  const skewY = isMobile ? 0 : Math.sin(scrollY * 0.002) * 1.5;
 
   return (
     <div
@@ -263,6 +265,8 @@ const PageWarp: React.FC<PageWarpProps> = ({ children }) => {
         transform: `scale(${scale}) skewY(${skewY}deg)`,
         transformOrigin: 'top center',
         transition: 'transform 0.05s linear',
+        maxWidth: '100%',
+        overflow: 'hidden',
       }}
     >
       {children}

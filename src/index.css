@@ -122,8 +122,30 @@
   --bento-recessed: #F5F4F0;
   --bento-text-primary: #141318;
   --bento-text-secondary: #474552;
-  --bento-border: 1px solid #DDD9CE;
-  --bento-recessed-border: 1px solid #DDD9CE;
+  --bento-border: 1px solid #DCD8CC;
+  --bento-recessed-border: 1px solid #DCD8CC;
+
+  /* Vibrant luminous accents (light mode) */
+  --accent-violet: #8B5CF6;
+  --accent-magenta: #F43F5E;
+  --accent-teal: #38BDF8;
+  --accent-amber: #FBBF24;
+  --shadow-violet: 0 12px 32px -8px rgba(139, 92, 246, 0.42);
+  --shadow-magenta: 0 14px 34px -10px rgba(244, 63, 94, 0.28);
+  --shadow-teal: 0 12px 30px -10px rgba(56, 189, 248, 0.25);
+  --shadow-light-violet: 0 10px 28px -8px rgba(84, 63, 214, 0.10);
+}
+
+/* Vibrant luminous accents (dark mode) */
+[data-mode='dark'] {
+  --accent-violet: #6852EB;
+  --accent-magenta: #E04F8A;
+  --accent-teal: #14B8A6;
+  --accent-amber: #F59E0B;
+  --shadow-violet: 0 12px 32px -8px rgba(104, 82, 235, 0.42);
+  --shadow-magenta: 0 14px 34px -10px rgba(224, 79, 138, 0.28);
+  --shadow-teal: 0 12px 30px -10px rgba(20, 184, 166, 0.25);
+  --shadow-light-violet: 0 10px 28px -8px rgba(84, 63, 214, 0.10);
 }
 
 [data-mode='dark'] {
@@ -272,8 +294,8 @@
   --color-bento-editorial-ink: var(--bento-editorial-ink);
 
   --font-display: "EB Garamond", Georgia, "Times New Roman", serif;
-  --font-ui: "Source Sans 3", "Segoe UI", system-ui, -apple-system, sans-serif;
-  --font-mono: "Source Sans 3", ui-monospace, Consolas, monospace;
+  --font-ui: "Inter", "Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Fira Code", Consolas, monospace;
 
   --shadow-raised: var(--shadow-raised);
   --shadow-floating: var(--shadow-floating);
@@ -387,6 +409,63 @@ h1, h2, h3, h4, h5, h6 {
 .numeric {
   font-variant-numeric: slashed-zero tabular-nums;
   font-feature-settings: "zero" 1, "tnum" 1;
+}
+
+/* Global slashed zeroes — every 0 across the app gets a diagonal slash */
+*,
+*::before,
+*::after {
+  font-variant-numeric: slashed-zero tabular-nums;
+  font-feature-settings: "zero" 1, "tnum" 1;
+}
+
+/* Strict zero sideways scroll — clamp everything at the viewport */
+html, body, #root {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+body {
+  overflow-x: hidden;
+}
+
+/* Global single-line non-squeezed buttons */
+button,
+a.btn,
+.btn,
+[role="button"] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* Flex rows and grid children must not push beyond their container */
+.min-w-0, .flex, .grid > *, [class*="grid-cols"] > * {
+  min-width: 0;
+}
+
+/* Ensure search inputs and tag containers don't overflow */
+input[type="search"],
+input,
+.tag-container,
+.flex-wrap,
+.flex {
+  min-w: 0;
+}
+
+/* Link hover underline for lib */
+a {
+  color: var(--accent-primary);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+  transition: color var(--dur-fast) var(--ease-out);
+}
+a:hover {
+  color: var(--accent-secondary-strong);
 }
 
 /* â”€â”€ Buttons (neumorphic, never wrap) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€*/
@@ -1031,6 +1110,14 @@ select {
   will-change: transform;
 }
 
+/* ── Dark bottom gradient scrim for photo/art-backed cards ── */
+.card-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(8,8,12,0.92) 0%, rgba(8,8,12,0.52) 55%, rgba(8,8,12,0.18) 100%);
+  pointer-events: none;
+}
+
 /* ── Pulse glow ── */
 @keyframes pulseGlow {
   0%, 100% { box-shadow: 0 0 20px rgba(104, 82, 235, 0.4), 0 0 40px rgba(104, 82, 235, 0.2); }
@@ -1039,6 +1126,12 @@ select {
 
 .pulse-glow {
   animation: pulseGlow 4s ease-in-out infinite;
+}
+
+/* ── Pulse ring for Liquid Heart ── */
+@keyframes pulseRing {
+  0% { transform: scale(0.8); opacity: 1; }
+  100% { transform: scale(1.6); opacity: 0; }
 }
 
 /* ── Shine sweep on cards ── */

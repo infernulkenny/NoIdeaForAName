@@ -8,6 +8,7 @@ import { DarkBentoGrid } from './components/DarkBentoGrid';
 import { MountainBackground } from './components/MountainBackground';
 import { PageWarp, GlowOrb, SectionWipe } from './components/CrazyTransitions';
 import { SparkleTrail } from './components/SparkleTrail';
+import { DailyQuestion } from './components/DailyQuestion';
 import { LightGoldenRatioLayout } from './components/LightGoldenRatioLayout';
 import { MobileBentoUI } from './components/MobileBentoUI';
 import { BookCard } from './components/BookCard';
@@ -39,6 +40,9 @@ import { AlternateEndingModal } from './components/AlternateEndingModal';
 import { OverseerModal } from './components/OverseerModal';
 import { GossipFeedModal } from './components/GossipFeedModal';
 import { AICodingTutor } from './components/AICodingTutor';
+import { LoginPage } from './components/LoginPage';
+import { HomePage } from './components/HomePage';
+import { BookstorePage } from './components/BookstorePage';
 import { Skull } from 'lucide-react';
 import { ToastHost, noticeBus } from './components/ui/ToastHost';
 
@@ -143,6 +147,7 @@ export default function App() {
   const [selectedCategory, setSelectedCategory] = useState('All Categories');
   const [showFavoritesOnly, setShowFavoritesOnly] = useState(false);
   const [activeTab, setActiveTab] = useState<'library' | 'vault' | 'ciphers'>('library');
+  const [currentPage, setCurrentPage] = useState<'login' | 'home' | 'bookstore'>('login');
   const [lastReadBook, setLastReadBook] = useState<Book | null>(null);
 
   // Modal States
@@ -768,9 +773,17 @@ export default function App() {
               />
             ) : (
               <div className="w-full max-w-[1440px] mx-auto px-4 md:px-8 py-6 space-y-8 min-w-0 overflow-x-hidden">
-                {/* ── HOME / HERO SECTION (always shown on Library tab) ── */}
-                {activeTab === 'library' && (
-                  <FlagshipHero
+                {/* ── PAGE ROUTING ── */}
+                {currentPage === 'login' && (
+                  <LoginPage
+                    onEnterHome={() => setCurrentPage('home')}
+                    onOpenAuth={() => setIsAuthOpen(true)}
+                    mode={mode}
+                    toggleMode={toggleMode}
+                  />
+                )}
+                {currentPage === 'home' && (
+                  <HomePage
                     searchQuery={searchQuery}
                     setSearchQuery={setSearchQuery}
                     mode={mode}
@@ -780,126 +793,37 @@ export default function App() {
                     onOpenFriends={() => setIsFriendsOpen(true)}
                     onOpenOverseer={() => setIsOverseerOpen(true)}
                     onOpenAuth={() => setIsAuthOpen(true)}
-                    onScrollToCatalog={handleScrollToCatalog}
                     onContinueReading={handleContinueReading}
                     featuredBook={BOOKS_DATA.length > 0 ? BOOKS_DATA[0] : null}
+                    onEnterBookstore={() => setCurrentPage('bookstore')}
+                    onToggleFavorite={handleToggleFavorite}
+                    onReadPdf={(b) => { setLastReadBook(b); setSelectedPdfBook(b); }}
                   />
                 )}
-
-                {/* Section wave divider between hero and discovery */}
-                {activeTab === 'library' && (
-                  <SectionWipe className="w-full max-w-[1440px] mx-auto px-4 md:px-8 py-2">
-                    <div className="h-24" />
-                  </SectionWipe>
-                )}
-
-                {/* ── BOOKS & DISCOVERY SECTION ── */}
-                {activeTab === 'library' && (
-                  <>
-                    {/* Token Discount Panel (kept) */}
-                    <TokenDiscountPanel
-                      user={user}
-                      onApplyTokenSuccess={handleApplyTokenSuccess}
-                      onApplyRngDiscountSuccess={handleApplyRngDiscountSuccess}
-                      onOpenAuth={() => setIsAuthOpen(true)}
-                      onDeductCoins={handleDeductCoins}
-                      allBooks={BOOKS_DATA}
-                    />
-
-                    {mode === 'dark' && window.innerWidth >= 1024 ? (
-                      <DarkBentoGrid
-                        books={filteredBooks}
-                        user={user}
-                        issuedBooks={issuedBooks}
-                        favorites={favorites}
-                        searchQuery={searchQuery}
-                        setSearchQuery={setSearchQuery}
-                        selectedCategory={selectedCategory}
-                        setSelectedCategory={setSelectedCategory}
-                        categories={CATEGORIES}
-                        showFavoritesOnly={showFavoritesOnly}
-                        setShowFavoritesOnly={setShowFavoritesOnly}
-                        onToggleFavorite={handleToggleFavorite}
-                        onIssue={handleIssueBook}
-                        onReturn={handleReturnBook}
-                        onReadPdf={(b) => { setLastReadBook(b); setSelectedPdfBook(b); }}
-                        onOpenOracle={(b) => setSelectedOracleBook(b)}
-                        onUnlockWithCoins={handleUnlockWithCoins}
-                        onBuyWithRealMoney={(b) => setSelectedPaymentBook(b)}
-                        onScrollToCatalog={handleScrollToCatalog}
-                      />
-                    ) : mode === 'light' && window.innerWidth >= 1024 ? (
-                      <LightGoldenRatioLayout
-                        books={filteredBooks}
-                        user={user}
-                        issuedBooks={issuedBooks}
-                        favorites={favorites}
-                        searchQuery={searchQuery}
-                        setSearchQuery={setSearchQuery}
-                        selectedCategory={selectedCategory}
-                        setSelectedCategory={setSelectedCategory}
-                        categories={CATEGORIES}
-                        showFavoritesOnly={showFavoritesOnly}
-                        setShowFavoritesOnly={setShowFavoritesOnly}
-                        onToggleFavorite={handleToggleFavorite}
-                        onIssue={handleIssueBook}
-                        onReturn={handleReturnBook}
-                        onReadPdf={(b) => { setLastReadBook(b); setSelectedPdfBook(b); }}
-                        onOpenOracle={(b) => setSelectedOracleBook(b)}
-                        onUnlockWithCoins={handleUnlockWithCoins}
-                        onBuyWithRealMoney={(b) => setSelectedPaymentBook(b)}
-                        onScrollToCatalog={handleScrollToCatalog}
-                      />
-                    ) : (
-                      <MobileBentoUI
-                        books={filteredBooks}
-                        user={user}
-                        issuedBooks={issuedBooks}
-                        favorites={favorites}
-                        searchQuery={searchQuery}
-                        setSearchQuery={setSearchQuery}
-                        selectedCategory={selectedCategory}
-                        setSelectedCategory={setSelectedCategory}
-                        categories={CATEGORIES}
-                        showFavoritesOnly={showFavoritesOnly}
-                        setShowFavoritesOnly={setShowFavoritesOnly}
-                        onToggleFavorite={handleToggleFavorite}
-                        onIssue={handleIssueBook}
-                        onReturn={handleReturnBook}
-                        onReadPdf={(b) => { setLastReadBook(b); setSelectedPdfBook(b); }}
-                        onOpenOracle={(b) => setSelectedOracleBook(b)}
-                        onUnlockWithCoins={handleUnlockWithCoins}
-                        onBuyWithRealMoney={(b) => setSelectedPaymentBook(b)}
-                        mode={mode}
-                        toggleMode={toggleMode}
-                        onOpenProfile={() => setIsProfileOpen(true)}
-                        onOpenFriends={() => setIsFriendsOpen(true)}
-                        onOpenOverseer={() => setIsOverseerOpen(true)}
-                        onOpenAuth={() => setIsAuthOpen(true)}
-                        activeTab={activeTab}
-                        setActiveTab={setActiveTab}
-                      />
-                    )}
-                  </>
-                )}
-
-                {activeTab === 'vault' && (
-                  <IssuedBooksVault
+                {currentPage === 'bookstore' && (
+                  <BookstorePage
+                    books={BOOKS_DATA}
+                    user={user}
                     issuedBooks={issuedBooks}
-                    allBooks={BOOKS_DATA}
-                    user={user}
-                    onReturnBook={handleReturnBook}
-                    onReadPdf={(b) => setSelectedPdfBook(b)}
-                    onOpenAuth={() => setIsAuthOpen(true)}
-                  />
-                )}
-
-                {activeTab === 'ciphers' && (
-                  <CryptogramVault
-                    user={user}
-                    onApplyTokenSuccess={handleApplyTokenSuccess}
-                    onOpenAuth={() => setIsAuthOpen(true)}
-                    onAwardCoins={(amt) => handleAddCoins(amt, 'Cryptogram Cipher Deciphered')}
+                    favorites={favorites}
+                    searchQuery={searchQuery}
+                    setSearchQuery={setSearchQuery}
+                    selectedCategory={selectedCategory}
+                    setSelectedCategory={setSelectedCategory}
+                    categories={CATEGORIES}
+                    showFavoritesOnly={showFavoritesOnly}
+                    setShowFavoritesOnly={setShowFavoritesOnly}
+                    onToggleFavorite={handleToggleFavorite}
+                    onIssue={handleIssueBook}
+                    onReturn={handleReturnBook}
+                    onReadPdf={(b) => { setLastReadBook(b); setSelectedPdfBook(b); }}
+                    onOpenOracle={(b) => setSelectedOracleBook(b)}
+                    onUnlockWithCoins={handleUnlockWithCoins}
+                    onBuyWithRealMoney={(b) => setSelectedPaymentBook(b)}
+                    mode={mode}
+                    toggleMode={toggleMode}
+                    onEnterHome={() => setCurrentPage('home')}
+                    onEnterLogin={() => setCurrentPage('login')}
                   />
                 )}
               </div>
